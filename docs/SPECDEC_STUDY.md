@@ -1,5 +1,16 @@
 # Speculative decoding study: stories15M / xc7s50
 
+> **Under review (December 2026): do not rely on the conclusion below.** The acceptance sequences are fine, but the decision rests
+> on three mistakes:
+>
+> 1. The speed model multiplies the whole 12,338,619-cycle pass by k+1. About 10.7M of those cycles load weights, and one load
+>    can serve every token in a pass. Only the remaining 1.65M cycles repeat per token.
+> 2. The stories260K drafter generates one continuation from the prompt and is compared by position (`tools/specdec/measure.py`,
+>    `host_drafts` and `draft_tokens`). It never re-syncs to the accepted text, so its acceptance rate is not meaningful.
+> 3. The bottom line quotes the "combined" drafter (1.03-1.04 tokens per pass). The static trigram row reaches 1.32.
+>
+> The study will be redone with a corrected cost model and a drafter that re-syncs.
+
 ## Bottom line
 
 Do not build speculative RTL from this result. The measured lossless acceptance
@@ -23,7 +34,7 @@ The pruned-vocabulary stream range is **ESTIMATED** from the requested
 - Greedy generation wall time: 628.06 s total, with per-prompt timings in the
   sequence artifact. The requested Python 3.11 path was inaccessible/not
   present; the available interpreter was
-  `C:/Users/bhask/AppData/Local/Python/bin/python.exe`, Python 3.14.4,
+  a local Python, Python 3.14.4,
   NumPy 2.4.4.
 - The raw study and sequence artifacts are
   `bench/results/specdec_study.json` and

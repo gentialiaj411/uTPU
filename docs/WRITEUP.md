@@ -98,7 +98,7 @@ Fix: remap each BSTORE payload into a unique durable span in
 `[0, 14144)` and relocate RUN destinations into `[14144, 16384)` before A5
 fill. After remap, A5-once + control-only is **bit-exact** for N=3
 inferences (`steady_state_attribution.json`). This is a real
-verification finding, not a footnote — see CLAIMS_MATRIX row.
+verification finding, not a footnote — see [claims matrix](../archive/compiler_lab/CLAIMS_MATRIX.md) row.
 
 ## 6. Predictability: CUDA vs uTPU cost models
 

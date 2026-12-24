@@ -16,7 +16,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 CLAIMS_PATH = ROOT / "claims" / "claims.json"
-DOCS = [ROOT / "README.md", ROOT / "RESUME_CLAIMS.md", ROOT / "CLAIMS_MATRIX.md", ROOT / "INTERVIEW_GUIDE.md"]
+LAB = ROOT / "archive" / "compiler_lab"
+DOCS = [ROOT / "README.md", LAB / "README.md", LAB / "RESUME_CLAIMS.md", LAB / "CLAIMS_MATRIX.md", LAB / "INTERVIEW_GUIDE.md"]
 AUTOTUNER = ROOT / "bench" / "results" / "pruned_autotuner_replay.json"
 
 
@@ -44,6 +45,10 @@ def _format(value, fmt, obj):
     kind = fmt["kind"]
     if kind == "int":
         return f"{int(value)}{fmt.get('suffix', '')}"
+    if kind == "grouped_int":
+        return f"{round(float(value)):,}"
+    if kind == "rate":
+        return f"{float(fmt['numerator']) / float(value):.{int(fmt['decimals'])}f}"
     if kind == "ratio":
         den_spec = fmt["denominator"]
         den = len(_lookup(obj, den_spec[4:])) if den_spec.startswith("len:") else _lookup(obj, den_spec)
@@ -67,7 +72,7 @@ def test_autotuner_claim_matches_committed_replay_artifact():
     assert round(summary["search_reduction_x"], 2) == 3.12
     assert summary["max_quality_regression_pct"] < 0.5
     claim = "3.12x candidate-count reduction over a 16-schedule (threads x unroll) menu on calibration replay, max regression <0.5%"
-    for path in (ROOT / "README.md", ROOT / "RESUME_CLAIMS.md", ROOT / "INTERVIEW_GUIDE.md"):
+    for path in (LAB / "README.md", LAB / "RESUME_CLAIMS.md", LAB / "INTERVIEW_GUIDE.md"):
         assert claim in path.read_text(encoding="utf-8"), path
 
 
@@ -75,7 +80,7 @@ def test_claim_docs_reject_stale_or_unsupported_wording():
     text = "\n".join(path.read_text(encoding="utf-8") for path in DOCS)
     assert "3.25x" not in text
     assert "4.92` measured candidates" not in text
-    assert "87.5%** median modeled FLOP reduction" not in (ROOT / "RESUME_CLAIMS.md").read_text(encoding="utf-8")
+    assert "87.5%** median modeled FLOP reduction" not in (LAB / "RESUME_CLAIMS.md").read_text(encoding="utf-8")
     assert "liveness-based memory-plan analysis" in text
     assert "16-bit instruction words; INT4/INT8 datapath" in text
 

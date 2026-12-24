@@ -595,4 +595,4 @@ Sequence rule (decision): one sequence is positions 0,1,2,... in order. `next` a
 - "Gate exit 0" in the M4 to M6 entries describes the artifacts present in that run. It does not by itself show that the current RTL passes.
 
 ## Integration closure
-Owner sequential simulations, fault suites, synthesis and implementation completed. Fresh strict gate passes with unmet []; comment-only GEMV stale-artifact demonstration fails and restoring original bytes passes. Simulation/implementation evidence does not constitute a hardware inference claim. See INTEGRATION_PROGRESS.md and build/sprint_logs.
+Owner sequential simulations, fault suites, synthesis and implementation completed. Fresh strict gate passes with unmet []; comment-only GEMV stale-artifact demonstration fails and restoring original bytes passes. Simulation/implementation evidence does not constitute a hardware inference claim. See archive/sprint/INTEGRATION_PROGRESS.md and build/sprint_logs.

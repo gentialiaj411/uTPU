@@ -7,7 +7,7 @@ This is the first-power-on runbook for `xc7s50csga324-1` with the S25FL128S 16 M
 2. **Create the packed model image.**
 
    ```powershell
-   $py='C:\Users\bhask\AppData\Local\Programs\Python\Python311\python.exe'
+   $py='python'   # Python 3.11
    & $py tools/decode/pack_decode_image.py --model 15m
    ```
 

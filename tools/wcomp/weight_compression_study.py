@@ -9,10 +9,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PY = Path(r"C:\Users\bhask\AppData\Local\Programs\Python\Python311\python.exe")
-FULL = Path(r"C:\Users\bhask\Documents\PROJECTS\uTPU\build\decode\decode_image_15m\image.bin")
+FULL = ROOT / "build/decode/decode_image_15m/image.bin"
 FULL_PARAMS = FULL.with_name("params.json")
-PRUNED = Path(r"C:\Users\bhask\Documents\PROJECTS\uTPU-vocabprune\build\vocabprune\vocab_8192.image.bin")
+PRUNED = ROOT / "build/vocabprune/vocab_8192.image.bin"
 PRUNED_PARAMS = PRUNED.with_name("vocab_8192.image.params.json")
 
 ALIGN = 16

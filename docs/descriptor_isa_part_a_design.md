@@ -99,7 +99,7 @@ If Part A removes the non-bstore/non-compute remainder and **bstore survives**:
 `ceiling = 6523 / (5197 + 709) = 6523 / 5906 =` **≤ 1.104×**
 
 After an 8× BSTORE write-arm speedup first (ordering locked in
-`improvement_plan.md`): residual ≈ 1976 cycles, Part A's 617 become ~31% ⇒
+`archive/compiler_lab/improvement_plan.md`): residual ≈ 1976 cycles, Part A's 617 become ~31% ⇒
 Part A then yields ~**1.45×** (compounds). Grade sequencer claims against the
 **named multi-layer** ceiling, not isolated-GEMM 2.96×.
 
@@ -111,7 +111,7 @@ until a post-descriptor (and preferably post-bstore-fix) attribution shows
 material `load` share. Approach A stays parked.
 
 > Naming note: earlier handoff text called this “Phase 5 descriptor ISA.”
-> In `improvement_plan.md` today, Phase 5 is 16×16 packing and stream-descriptor
+> In `archive/compiler_lab/improvement_plan.md` today, Phase 5 is 16×16 packing and stream-descriptor
 > ops appear under Phase 7. Treat this document as the **Part A design gate**
 > for the descriptor/sequencer work regardless of phase number renumbering.
 

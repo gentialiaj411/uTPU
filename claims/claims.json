@@ -5,7 +5,9 @@
     "fixed": "value * scale, printed with `decimals`, prefixed by `prefix` and suffixed by `suffix`",
     "int": "integer value printed with no decimals, followed by `suffix`",
     "ratio": "integer numerator / integer denominator (denominator is a field or len:<path>)",
-    "upper_bound": "value must be strictly below `threshold`; printed as <threshold followed by `suffix`"
+    "upper_bound": "value must be strictly below `threshold`; printed as <threshold followed by `suffix`",
+    "grouped_int": "value rounded to an integer, printed with thousands separators",
+    "rate": "numerator / value, printed with `decimals`"
   },
   "claims": [
     {
@@ -20,15 +22,15 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "candidate-count reduction over a 16-schedule"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "candidate-count reduction over a 16-schedule"
         },
         {
-          "doc": "INTERVIEW_GUIDE.md",
+          "doc": "archive/compiler_lab/INTERVIEW_GUIDE.md",
           "anchor": "candidate-count reduction over a 16-schedule"
         }
       ]
@@ -45,15 +47,15 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "candidate-count reduction over a 16-schedule"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "candidate-count reduction over a 16-schedule"
         },
         {
-          "doc": "INTERVIEW_GUIDE.md",
+          "doc": "archive/compiler_lab/INTERVIEW_GUIDE.md",
           "anchor": "candidate-count reduction over a 16-schedule"
         }
       ]
@@ -69,11 +71,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "generalization on unseen shapes"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "held-out CUDA log_R"
         }
       ]
@@ -90,11 +92,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "generalization on unseen shapes"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "held-out CUDA log_R"
         }
       ]
@@ -111,19 +113,19 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "CUDA held-out mean regret"
         },
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "generalization on unseen shapes"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "CUDA comparison is 16-candidate"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "held-out CUDA log_R"
         }
       ]
@@ -140,7 +142,7 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "generalization on unseen shapes"
         }
       ]
@@ -157,11 +159,11 @@
       },
       "refs": [
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "CUDA cost-model regression gate"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "median absolute percent error within 8.98%"
         }
       ]
@@ -178,7 +180,7 @@
       },
       "refs": [
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "CUDA cost-model regression gate"
         }
       ]
@@ -194,15 +196,15 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "uTPU cycle cost model"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "uTPU cycle cost model held-out"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "uTPU cycle cost-model held-out"
         }
       ]
@@ -219,15 +221,15 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "uTPU cycle cost model"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "uTPU cycle cost model held-out"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "uTPU cycle cost-model held-out"
         }
       ]
@@ -244,19 +246,19 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Determinism vs GPU:"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "modeled median latency"
         },
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "showed zero FPGA cycle variance"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Determinism vs GPU tail latency"
         }
       ]
@@ -271,7 +273,7 @@
       },
       "refs": [
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Determinism vs GPU tail latency"
         }
       ]
@@ -286,7 +288,7 @@
       },
       "refs": [
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Determinism vs GPU tail latency"
         }
       ]
@@ -303,19 +305,19 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "DSP rightsizing and Artix-7 timing"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Artix-7 A7-100T"
         },
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "showed zero FPGA cycle variance"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Determinism vs GPU tail latency"
         }
       ]
@@ -332,19 +334,19 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "BSTORE write-arm widening"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "BSTORE_WIDTH=8` delivers"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "E2e vs pre-widen"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "BSTORE write-arm widen (implemented"
         }
       ]
@@ -359,11 +361,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "BSTORE write-arm widening"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Multi-layer reference attribution"
         }
       ]
@@ -378,11 +380,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "BSTORE write-arm widening"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Multi-layer reference attribution"
         }
       ]
@@ -400,11 +402,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Steady-state compute share"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Buffer-resident weights (A5): steady-state compute share"
         }
       ]
@@ -422,11 +424,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Steady-state compute share"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Buffer-resident weights (A5): steady-state compute share"
         }
       ]
@@ -441,11 +443,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Steady-state compute share"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Buffer-resident weights (A5): steady-state compute share"
         }
       ]
@@ -463,11 +465,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Instruction-stream attribution"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Instruction-stream dominates"
         }
       ]
@@ -485,7 +487,7 @@
       },
       "refs": [
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "RTL FSM cycle attribution"
         }
       ]
@@ -503,15 +505,15 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Instruction-stream attribution"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Instruction-stream dominates"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "RTL FSM cycle attribution"
         }
       ]
@@ -529,11 +531,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Instruction-stream attribution"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "RTL FSM cycle attribution"
         }
       ]
@@ -551,7 +553,7 @@
       },
       "refs": [
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "RTL FSM cycle attribution"
         }
       ]
@@ -567,15 +569,15 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Instruction capacity:"
         },
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Board-fit audit:"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Instruction BRAM capacity"
         }
       ]
@@ -591,15 +593,15 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Instruction capacity:"
         },
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Board-fit audit:"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Instruction BRAM capacity"
         }
       ]
@@ -615,7 +617,7 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Board-fit audit:"
         }
       ]
@@ -631,7 +633,7 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Board-fit audit:"
         }
       ]
@@ -648,11 +650,11 @@
       },
       "refs": [
         {
-          "doc": "README.md",
+          "doc": "archive/compiler_lab/README.md",
           "anchor": "Scheduler RTL cycle cross-check"
         },
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Scheduler + allocator"
         }
       ]
@@ -669,7 +671,7 @@
       },
       "refs": [
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "pooled launch reduction"
         }
       ]
@@ -686,7 +688,7 @@
       },
       "refs": [
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "2-PE K-split FC1"
         }
       ]
@@ -704,11 +706,11 @@
       },
       "refs": [
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Deployed INT8 accuracy"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Deployed INT8 accuracy"
         }
       ]
@@ -726,11 +728,11 @@
       },
       "refs": [
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Deployed INT8 accuracy"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Deployed INT8 accuracy"
         }
       ]
@@ -748,7 +750,7 @@
       },
       "refs": [
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "Deployed INT8 accuracy"
         }
       ]
@@ -766,11 +768,11 @@
       },
       "refs": [
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "CIFAR-10 all-conv CNN"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "CIFAR-10 all-conv CNN runs"
         }
       ]
@@ -788,11 +790,11 @@
       },
       "refs": [
         {
-          "doc": "RESUME_CLAIMS.md",
+          "doc": "archive/compiler_lab/RESUME_CLAIMS.md",
           "anchor": "CIFAR-10 all-conv CNN"
         },
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "CIFAR-10 all-conv CNN runs"
         }
       ]
@@ -809,7 +811,7 @@
       },
       "refs": [
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Artix PROG_DEPTH / BUFFER_SIZE capacity sweep"
         }
       ]
@@ -824,7 +826,7 @@
       },
       "refs": [
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Artix PROG_DEPTH / BUFFER_SIZE capacity sweep"
         }
       ]
@@ -841,7 +843,7 @@
       },
       "refs": [
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Architectural batch ceiling"
         }
       ]
@@ -856,8 +858,218 @@
       },
       "refs": [
         {
-          "doc": "CLAIMS_MATRIX.md",
+          "doc": "archive/compiler_lab/CLAIMS_MATRIX.md",
           "anchor": "Architectural batch ceiling"
+        }
+      ]
+    },
+    {
+      "id": "decoder_flash_full_cycles",
+      "claim": "21,744,985",
+      "artifact": "bench/results/decode_e2e_rtl_15m_kv4_p1_qspiddr.json",
+      "field": "cycles_per_token_mean",
+      "format": {
+        "kind": "grouped_int"
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| Full vocabulary, flash model |"
+        }
+      ]
+    },
+    {
+      "id": "decoder_flash_full_toks",
+      "claim": "2.30",
+      "artifact": "bench/results/decode_e2e_rtl_15m_kv4_p1_qspiddr.json",
+      "field": "cycles_per_token_mean",
+      "format": {
+        "kind": "rate",
+        "numerator": 50000000,
+        "decimals": 2
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| Full vocabulary, flash model |"
+        }
+      ]
+    },
+    {
+      "id": "decoder_flash_pruned_cycles",
+      "claim": "13,559,450",
+      "artifact": "bench/results/vocab_prune_ddr_rtl.json",
+      "field": "cycles_per_token_mean",
+      "format": {
+        "kind": "grouped_int"
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| **8,192-token vocabulary, flash model** |"
+        }
+      ]
+    },
+    {
+      "id": "decoder_flash_pruned_toks",
+      "claim": "3.69",
+      "artifact": "bench/results/vocab_prune_ddr_rtl.json",
+      "field": "cycles_per_token_mean",
+      "format": {
+        "kind": "rate",
+        "numerator": 50000000,
+        "decimals": 2
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| **8,192-token vocabulary, flash model** |"
+        }
+      ]
+    },
+    {
+      "id": "decoder_ideal_full_cycles",
+      "claim": "12,338,619",
+      "artifact": "bench/results/decode_e2e_rtl_15m_kv4_p1.json",
+      "field": "cycles_per_token_mean",
+      "format": {
+        "kind": "grouped_int"
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| Full vocabulary, ideal 1 byte/cycle weight stream |"
+        }
+      ]
+    },
+    {
+      "id": "decoder_ideal_full_toks",
+      "claim": "4.05",
+      "artifact": "bench/results/decode_e2e_rtl_15m_kv4_p1.json",
+      "field": "cycles_per_token_mean",
+      "format": {
+        "kind": "rate",
+        "numerator": 50000000,
+        "decimals": 2
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| Full vocabulary, ideal 1 byte/cycle weight stream |"
+        }
+      ]
+    },
+    {
+      "id": "decoder_ideal_pruned_cycles",
+      "claim": "7,734,699",
+      "artifact": "bench/results/vocab_prune_rtl.json",
+      "field": "cycles_per_token_mean",
+      "format": {
+        "kind": "grouped_int"
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| 8,192-token vocabulary, ideal 1 byte/cycle weight stream |"
+        }
+      ]
+    },
+    {
+      "id": "decoder_ideal_pruned_toks",
+      "claim": "6.46",
+      "artifact": "bench/results/vocab_prune_rtl.json",
+      "field": "cycles_per_token_mean",
+      "format": {
+        "kind": "rate",
+        "numerator": 50000000,
+        "decimals": 2
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| 8,192-token vocabulary, ideal 1 byte/cycle weight stream |"
+        }
+      ]
+    },
+    {
+      "id": "decoder_stream_bytes",
+      "claim": "10,684,413",
+      "artifact": "bench/results/decode_e2e_rtl_15m_kv4_p1_qspiddr.json",
+      "field": "stream_bytes_per_token",
+      "format": {
+        "kind": "grouped_int"
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "Each token streams"
+        }
+      ]
+    },
+    {
+      "id": "decoder_float_perplexity",
+      "claim": "3.043",
+      "artifact": "bench/results/numerics_v2_15m_context.json",
+      "field": "configs[name=ctx128_kv4].float_perplexity",
+      "format": {
+        "kind": "fixed",
+        "decimals": 3
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| Float model |"
+        }
+      ]
+    },
+    {
+      "id": "decoder_board_perplexity",
+      "claim": "3.437",
+      "artifact": "bench/results/numerics_v2_15m_context.json",
+      "field": "configs[name=ctx128_kv4].perplexity",
+      "format": {
+        "kind": "fixed",
+        "decimals": 3
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "| Board configuration ("
+        }
+      ]
+    },
+    {
+      "id": "decoder_perplexity_gap",
+      "claim": "12.9%",
+      "artifact": "bench/results/numerics_v2_15m_context.json",
+      "field": "configs[name=ctx128_kv4].delta_vs_same_context_float",
+      "format": {
+        "kind": "fixed",
+        "scale": 100,
+        "decimals": 1,
+        "suffix": "%"
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "worse than float"
+        }
+      ]
+    },
+    {
+      "id": "decoder_prune_bpb_cost",
+      "claim": "0.36%",
+      "artifact": "bench/results/vocab_prune_study.json",
+      "field": "decision.candidates.8192.integer_bpb_delta_pct",
+      "format": {
+        "kind": "fixed",
+        "decimals": 2,
+        "suffix": "%"
+      },
+      "refs": [
+        {
+          "doc": "README.md",
+          "anchor": "costs a further"
         }
       ]
     }

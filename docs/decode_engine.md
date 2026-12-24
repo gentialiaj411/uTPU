@@ -1,5 +1,9 @@
 # R4 decode engine microarchitecture
 
+> **Speed and build numbers below are from 2026-10-27 and are out of date.** Since then the image was compacted, a DDR flash
+> reader was added, the 15M model was simulated through the flash model, and bitstreams were built. The [README](../README.md) has the
+> current numbers. The unit and sequencer descriptions still match the RTL.
+
 ## As built (2026-10-27): RTL simulation and implementation only
 
 Nothing in this section has run on hardware. No bitstream has been generated. Sources: `rtl/decode/top_decode.sv`,

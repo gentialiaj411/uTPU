@@ -8,11 +8,11 @@ Date: 2026-11-07. Every result below is labeled MEASURED, DERIVED, ESTIMATED, or
 
 ## Frequency maps (**MEASURED**)
 
-The llama2.c tokenizer was streamed over `C:\Users\bhask\Documents\PROJECTS\uTPU-codesign\build\codesign\data\train_sample_256MiB.txt`, 268,435,178 bytes (SHA-256 `25943627765881018888a7f8a44174fc91450ee20c208535bd10e93ff9e55dbf`). It produced 71,013,221 token occurrences and 11,468 distinct IDs. Each map is ordered as original IDs 0, 1, 2; byte fallback IDs 3..258; then descending frequency with original-ID ascending as the tie-break. The maps are saved at `tools/vocabprune/idmaps/idmap_{2048,4096,6144,8192}.json`.
+The llama2.c tokenizer was streamed over `uTPU-codesign\build\codesign\data\train_sample_256MiB.txt`, 268,435,178 bytes (SHA-256 `25943627765881018888a7f8a44174fc91450ee20c208535bd10e93ff9e55dbf`). It produced 71,013,221 token occurrences and 11,468 distinct IDs. Each map is ordered as original IDs 0, 1, 2; byte fallback IDs 3..258; then descending frequency with original-ID ascending as the tie-break. The maps are saved at `tools/vocabprune/idmaps/idmap_{2048,4096,6144,8192}.json`.
 
 ## Fixed-text quality (**MEASURED**)
 
-The eval file is `C:\Users\bhask\Documents\PROJECTS\uTPU-codesign\build\codesign\eval_text.txt`, 261,818 bytes, 323 documents, SHA-256 `c8191cfe5a461bc825b3e3326a2921dfe978a63878b4c14547033b7217adea17`. Documents are split on `<|endoftext|>`; each document is scored in non-overlapping 128-token windows with a reset at each window. The denominator is all fixed-text UTF-8 bytes. Out-of-K tokens are expanded to their UTF-8 byte fallback rows before scoring. Candidate float uses the original float checkpoint and restricted kept-row softmax. Candidate integer uses the numerics_v2 export, KV4 `RunQIntegerLlama`, exact byte-expanded input, and a pruned classifier row slice.
+The eval file is `uTPU-codesign\build\codesign\eval_text.txt`, 261,818 bytes, 323 documents, SHA-256 `c8191cfe5a461bc825b3e3326a2921dfe978a63878b4c14547033b7217adea17`. Documents are split on `<|endoftext|>`; each document is scored in non-overlapping 128-token windows with a reset at each window. The denominator is all fixed-text UTF-8 bytes. Out-of-K tokens are expanded to their UTF-8 byte fallback rows before scoring. Candidate float uses the original float checkpoint and restricted kept-row softmax. Candidate integer uses the numerics_v2 export, KV4 `RunQIntegerLlama`, exact byte-expanded input, and a pruned classifier row slice.
 
 | K | fallback of original eval tokens | float bpb | integer KV4 bpb | full argmax outside K | integer eval tokens |
 |---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ The board client should load `idmap_8192.json`. Prompt encoding runs the normal 
 
 ## Reproduction
 
-Python used: `C:\Users\bhask\Documents\PROJECTS\uTPU-codesign\build\codesign\venv\Scripts\python.exe` (Python 3.14.4, NumPy 2.5.4, PyTorch 2.11.0+cu128, CUDA visible). Icarus is `C:\iverilog\bin`, `UTPU_SIM=icarus`.
+Python used: `uTPU-codesign\build\codesign\venv\Scripts\python.exe` (Python 3.14.4, NumPy 2.5.4, PyTorch 2.11.0+cu128, CUDA visible). Icarus is `C:\iverilog\bin`, `UTPU_SIM=icarus`.
 
 ```powershell
 python tools/vocabprune/study.py --maps

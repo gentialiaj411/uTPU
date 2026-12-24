@@ -27,7 +27,6 @@ from tools.decode.harness import load_runtime_260k
 from firmware.host.numerics_v2.runq_runtime import RunQIntegerLlama
 
 
-PYTHON_REQUESTED = r"C:\Users\bhask\AppData\Local\Programs\Python\Python311\python.exe"
 SEED = 0
 PROMPT_COUNT = 50
 MAX_SEQ = 128
@@ -406,7 +405,6 @@ def main():
         "status": "pass", "labels": {"acceptance": "MEASURED_OFFLINE",
         "greedy_wall_time": "MEASURED", "speed": "DERIVED",
         "hardware": "MEASURED", "estimates": "ESTIMATED"},
-        "python_requested": PYTHON_REQUESTED,
         "python_used": sys.executable, "python_version": sys.version,
         "numpy": np.__version__, "model": "stories15M",
         "board_config": {"kv_bits": 4, "max_seq": MAX_SEQ,
