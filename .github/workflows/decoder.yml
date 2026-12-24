@@ -46,8 +46,42 @@ jobs:
           python tools/ci/native_sim.py tools/decode/run_decode_rtl.py --model 260k --gen 2 --define GEMV_MUTATE --output build/ci/e2e_mutant.json || true
           python -c "import json; r = json.load(open('build/ci/e2e_mutant.json')); assert r['status'] == 'fail' and r['logit_mismatches'] > 0, r['summary']"
 
+      - name: Build the C++ engine
+        run: |
+          sudo apt-get install -y cmake ninja-build
+          cmake -S engine -B build/engine -G Ninja
+          cmake --build build/engine
+
+      - name: Vector kernels match the scalar kernels
+        run: ctest --test-dir build/engine --output-on-failure
+
+      - name: Engine matches the NumPy reference on every logit
+        run: python -m pytest tests/test_engine.py -q -rs
+
+      - name: Hardware and engine agree on every logit for the full context
+        run: |
+          python tools/engine/cosim.py --model 260k --kv-bits 8 --output build/ci/cosim_kv8.json
+          python tools/engine/cosim.py --model 260k --kv-bits 4 --output build/ci/cosim_kv4.json
+
+      - name: The lockstep check catches a broken multiplier lane
+        run: |
+          python tools/engine/cosim.py --model 260k --steps 2 --define GEMV_MUTATE --output build/ci/cosim_mutant.json || true
+          python -c "import json; r = json.load(open('build/ci/cosim_mutant.json')); assert r['status'] == 'fail' and r['mismatches'] > 0, r"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: decoder-results
           path: build/ci/*.json
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kernel tests under address and undefined behaviour sanitizers
+        run: |
+          sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
+          cmake -S engine -B build/asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DUTPU_SANITIZE=ON
+          cmake --build build/asan
+          ctest --test-dir build/asan --output-on-failure

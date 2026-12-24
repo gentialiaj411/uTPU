@@ -57,6 +57,7 @@ lets a 128-token context fit on chip. Cutting the vocabulary to 8,192 tokens cos
 
 - **Unit level:** each block is bit-exact against the integer runtime, using captures from real decodes plus rounding-tie and range cases.
 - **End to end:** every logit, token and argmax is compared, through both an ideal stream and a datasheet-based flash model.
+- **Lockstep:** the [C++ engine](engine/README.md) matches the integer runtime exactly and runs beside the simulated hardware, comparing every logit as it appears.
 - **Fault injection:** 109 deliberate RTL bugs. 99 are caught, and the other 10 have a written argument that they cannot change behavior.
 - **Provenance:** each result records hashes of the sources that produced it. `tools/decode_gate.py` fails if any of them changed.
 - **README numbers:** the speed and quality figures above are checked against the saved results by `firmware/host/test_claim_drift.py`.
@@ -95,6 +96,7 @@ The 15M model, synthesis and board steps are in [docs/REPRODUCE_DECODE.md](docs/
 | path | contents |
 |---|---|
 | `rtl/decode/`, `rtl/board/` | The LLM decoder and its board wrapper |
+| `engine/`, `tools/engine/` | C++ engine with AVX2 and AVX-VNNI kernels, its Python binding and the hardware co-simulation |
 | `firmware/host/numerics_v2/` | Integer reference model, quantization and export |
 | `tools/decode/`, `tools/board/` | Verification runners, evidence gate, board programming and host client |
 | `docs/` | [Microarchitecture](docs/decode_engine.md), [numerics](docs/numerics_v2.md), studies, [known issues](docs/KNOWN_ISSUES.md) |
