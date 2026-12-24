@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at_utc": "2026-11-11T01:06:04.552883+00:00",
-    "artifact_count": 120,
+    "generated_at_utc": "2026-12-24T21:58:57.534330+00:00",
+    "artifact_count": 121,
     "claim_count": 86,
     "artifacts": [
       "bench/results/_buffer_resident_fashion_rtl20.json",
@@ -48,6 +48,7 @@
       "bench/results/decode_fault_injection.json",
       "bench/results/decode_gemv15_rtl.json",
       "bench/results/decode_gemv_rtl.json",
+      "bench/results/decode_position_cycles.json",
       "bench/results/decode_qspi_ddr_rtl.json",
       "bench/results/decode_qspi_rtl.json",
       "bench/results/decode_residual_rtl.json",
@@ -99,9 +100,9 @@
       "bench/results/scheduler_rtl_crosscheck.json",
       "bench/results/scheduler_rtl_crosscheck_bigmlp.json",
       "bench/results/selection_ab.json",
-      "bench/results/specdec_host_drafts.json",
       "bench/results/specdec_sequences.json",
       "bench/results/specdec_study.json",
+      "bench/results/specdec_written_prompts.json",
       "bench/results/steady_state_attribution.json",
       "bench/results/stream_pack.json",
       "bench/results/superopt_payoff.json",

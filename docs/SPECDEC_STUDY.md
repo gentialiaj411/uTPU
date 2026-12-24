@@ -1,138 +1,106 @@
-# Speculative decoding study: stories15M / xc7s50
+# Speculative decoding study
 
-> **Under review (December 2026): do not rely on the conclusion below.** The acceptance sequences are fine, but the decision rests
-> on three mistakes:
->
-> 1. The speed model multiplies the whole 12,338,619-cycle pass by k+1. About 10.7M of those cycles load weights, and one load
->    can serve every token in a pass. Only the remaining 1.65M cycles repeat per token.
-> 2. The stories260K drafter generates one continuation from the prompt and is compared by position (`tools/specdec/measure.py`,
->    `host_drafts` and `draft_tokens`). It never re-syncs to the accepted text, so its acceptance rate is not meaningful.
-> 3. The bottom line quotes the "combined" drafter (1.03-1.04 tokens per pass). The static trigram row reaches 1.32.
->
-> The study will be redone with a corrected cost model and a drafter that re-syncs.
+**Question.** Almost all of the decoder's time goes to reading weights from flash. If the PC guesses the next few tokens and the
+FPGA checks them all in one read of the weights, how much faster is it?
 
-## Bottom line
+**Answer.** About **1.56x** (95% interval 1.54 to 1.58) with four tokens per pass, compared with the same design checking one
+token per pass. That is on prompts that open like the TinyStories stories. On 40 other prompts it is **1.47x** (1.42 to 1.51).
+The guesses come from a lookup table on the PC, and the output text is identical to ordinary decoding.
 
-Do not build speculative RTL from this result. The measured lossless acceptance
-is too low: the best combined drafter emits only 1.032--1.043 tokens per
-verify pass for k=1--6. Under the existing full-vocabulary cost model, k=1 is
-the only plausible design point, and it is a small win only at 0.25 B/cycle.
+All speeds here are calculated from simulated cycle counts. Nothing has been built or run on a board yet.
 
-All acceptance values below are **MEASURED_OFFLINE**: one bit-exact
-`RunQIntegerLlama` greedy sequence was generated per prompt, then every
-drafter and k was evaluated against that saved sequence. Speed values are
-**DERIVED** from those measurements and the existing RTL cycle/stream data.
-The pruned-vocabulary stream range is **ESTIMATED** from the requested
-5.9--6.6M bytes/token range; it is not a hardware measurement.
+## Results
 
-## Reproducibility
+8,192-token vocabulary, INT4 KV cache, 50 MHz, flash at 0.5 byte per cycle, 96-token context, serial link and PC time included.
+300 test prompts. "Today" is the current design (3.51 tokens per second in this setup). "Overlapped" also loads the next weight
+tile while computing the current one, still with one token per pass (3.60 tokens per second, 1.03x).
 
-- 50 TinyStories validation story openings, selected with fixed seed 0 and
-  listed in `bench/results/specdec_sequences.json`.
-- `stories15M`, KV4, maximum sequence length 128, stop at EOS. All 50 sampled
-  sequences reached length 128; no EOS occurred.
-- Greedy generation wall time: 628.06 s total, with per-prompt timings in the
-  sequence artifact. The requested Python 3.11 path was inaccessible/not
-  present; the available interpreter was
-  a local Python, Python 3.14.4,
-  NumPy 2.4.4.
-- The raw study and sequence artifacts are
-  `bench/results/specdec_study.json` and
-  `bench/results/specdec_sequences.json`.
+Four tokens per pass (one real, up to three guesses):
 
-## Acceptance: emitted tokens per verify pass
+| where the guesses come from | tokens per pass | vs today | vs overlapped |
+|---|---:|---:|---:|
+| Copying from earlier in the text | 1.11 | 1.10x | 1.08x |
+| Trigram table, 1 MB of stories | 1.55 | 1.43x | 1.39x |
+| 5-gram table, 1 MB of stories | 1.58 | 1.44x | 1.40x |
+| **5-gram table, 20 MB of stories** | **1.80** | **1.60x** | **1.56x** |
+| 260K model | 1.82 | 1.61x | 1.57x |
+| 260K model, 5-gram table and copying together | 1.91 | 1.63x | 1.59x |
+| 5-gram table that also saw the 15M model's own output | 1.92 | 1.72x | 1.68x |
+| Perfect guesses (upper limit) | 4.00 | 3.32x | 3.24x |
 
-The table reports mean emitted tokens, including the bonus token, with a 95%
-CI over the 50 prompt-level means. Exact accepted/emitted histograms for every
-row are in `specdec_study.json` under `distribution_accepted_tokens` and
-`distribution_emitted_tokens`.
+The table does as well as the neural drafter and is far simpler, so it is the one to use. The row trained on the model's own
+output is probably flattering: its prompts resemble the test prompts, and the model tends to fall into the same stories.
 
-| drafter | k=1 | k=2 | k=3 | k=4 | k=6 |
-|---|---:|---:|---:|---:|---:|
-| context n=1 | 1.126 [1.115,1.138] | 1.159 [1.144,1.174] | 1.167 [1.151,1.183] | 1.171 [1.153,1.188] | 1.172 [1.154,1.190] |
-| context n=2 | 1.062 [1.053,1.071] | 1.080 [1.069,1.092] | 1.086 [1.073,1.099] | 1.089 [1.075,1.103] | 1.092 [1.077,1.106] |
-| context n=3 | 1.031 [1.024,1.037] | 1.039 [1.030,1.048] | 1.043 [1.033,1.054] | 1.046 [1.035,1.056] | 1.047 [1.036,1.059] |
-| context n=4 | 1.016 [1.012,1.021] | 1.021 [1.015,1.027] | 1.024 [1.017,1.030] | 1.024 [1.017,1.031] | 1.025 [1.018,1.033] |
-| static bigram | 1.151 [1.139,1.163] | 1.173 [1.157,1.188] | 1.176 [1.161,1.192] | 1.176 [1.161,1.192] | 1.176 [1.161,1.192] |
-| static trigram | 1.233 [1.217,1.250] | 1.305 [1.280,1.330] | 1.316 [1.289,1.343] | 1.319 [1.292,1.347] | 1.321 [1.293,1.350] |
-| stories260K host draft | 1.017 [1.014,1.020] | 1.018 [1.015,1.022] | 1.018 [1.015,1.022] | 1.018 [1.015,1.022] | 1.019 [1.015,1.022] |
-| combined: context n=4, then host | 1.033 [1.028,1.038] | 1.039 [1.032,1.046] | 1.042 [1.035,1.049] | 1.043 [1.035,1.050] | 1.044 [1.036,1.052] |
+How the 20 MB table does when the assumptions change:
 
-The combined emitted-token histograms (all passes) are: k=1 `{1:5620,
-2:190}`; k=2 `{1:5609, 2:113, 3:55}`; k=3 `{1:5596, 2:116, 3:24,
-4:25}`; k=4 `{1:5599, 2:112, 3:22, 4:14, 5:11}`; k=6 `{1:5593,
-2:110, 3:22, 4:14, 5:3, 6:6, 7:2}`.
+| setup | tokens per pass limit | vs today | vs overlapped |
+|---|---:|---:|---:|
+| 96-token context | 2 | 1.43x | 1.40x |
+| 96-token context | 3 | 1.56x | 1.52x |
+| 96-token context | 4 | 1.60x | 1.56x |
+| 96-token context | 8 | 1.61x | 1.57x |
+| 128-token context | 2 | 1.41x | 1.37x |
+| 128-token context | 4 | 1.55x | 1.51x |
+| 96-token context, flash twice as fast | 4 | 1.56x | 1.40x |
+| 96-token context, vector units twice as fast | 4 | 1.79x | 1.70x |
+| 96-token context, prompts that are not story openings | 4 | 1.51x | 1.47x |
 
-The static tables were built from `models/llama2c/TinyStories-train.slice.txt`
-(1,048,576 bytes, 277,097 token IDs), using the last successor for repeated
-keys within each story record. The bigram table has 4,504 entries / 36,032
-packed bytes; the trigram table has 51,906 entries / 622,872 packed bytes.
-These belong in host RAM or
-flash, not scarce BRAM. The host draft UART model counts 1 command byte, 2k
-candidate bytes, and a 2-byte response header: 5, 7, 9, 11, and 15 bytes per
-round for k=1,2,3,4,6 at 115200 8N1.
+- **More than four tokens is not worth it.** Long runs of correct guesses are rare.
+- **Faster flash shrinks the gain**, because less time is spent waiting for weights. The absolute speed still rises.
+- **The vector units set the price of a guess.** An extra token in a pass costs about 0.5 million cycles early in the text, 1.0 to
+  1.2 million at position 50 and about 2 million at position 120. Loading the weights takes 13.2 million. Nearly all of it is attention, RMSNorm and SwiGLU, which handle one number at a time. The matrix
+  math for extra tokens fits inside the loading time.
 
-## Speed model
+## Will it fit?
 
-The derived model is
+Estimates, not synthesis results. Today's build uses 67 of 75 block RAMs. A second tile buffer needs about 4, and each extra token
+needs about 4 for its own working memory. Two tokens per pass would use all 8 that are free. Four need about 16, so the context
+would have to drop from 128 to 96 tokens, which frees about 12.
 
-`tok/s = tokens_per_pass * 50,000,000 /
-max(stream_bytes / B_per_cycle, 12,338,619 * (k+1))`.
+## Method
 
-The full-vocabulary stream is 10,684,413 bytes/token. The following uses the
-combined drafter's measured acceptance; entries are mean tok/s with the same
-95% CI propagated from tokens/pass.
+**Text.** The C++ engine wrote greedy text from the first eight tokens of TinyStories validation stories, each opening used once,
+up to 128 tokens. 100 prompts were used to choose settings and 300 others to report results. Greedy decoding always gives the
+same text, so a guess is accepted exactly when it matches that text. `tests/test_specdec.py` confirms this with real multi-token
+passes, including dropping rejected guesses.
 
-| k | 0.25 B/cycle | 0.5 B/cycle | 1.0 B/cycle |
-|---:|---:|---:|---:|
-| 1 | 1.209 [1.202,1.215] | 2.093 [2.082,2.104] | 2.093 [2.082,2.104] |
-| 2 | 1.216 [1.208,1.224] | 1.404 [1.394,1.413] | 1.404 [1.394,1.413] |
-| 3 | 1.056 [1.048,1.063] | 1.056 [1.048,1.063] | 1.056 [1.048,1.063] |
-| 4 | 0.845 [0.839,0.851] | 0.845 [0.839,0.851] | 0.845 [0.839,0.851] |
-| 6 | 0.605 [0.600,0.609] | 0.605 [0.600,0.609] | 0.605 [0.600,0.609] |
+**Drafters.** Each one starts again from the accepted text on every pass. Tables leave out every story that shares its opening
+with one of the 400 prompts. The 260K model has its own 512-token vocabulary, so its guesses are turned into text and encoded
+again. If the text matches but the tokens differ, the guess counts as wrong. A drafter stops guessing when its estimated chance
+of being right falls below a limit chosen on the 100 development prompts. The 15M model is never used to guess: the PC would then
+be doing all the work.
 
-For the **ESTIMATED** pruned-vocabulary stream (5.9--6.6M bytes/token), the
-mean tok/s range is:
+**Cycles** (`tools/specdec/cost.py`). The model follows the weight stream tile by tile through the 4,096-byte FIFO. A tile is loaded
+once per pass and computed once per token. Everything between matrices repeats for every token. Its constants come from one
+simulation, the full vocabulary with an ideal weight stream. It then predicts the other three saved runs (slower flash, smaller
+vocabulary, and both) to within 0.02%. The cost of later positions comes from a new co-simulation of all 128 positions
+(`bench/results/decode_position_cycles.json`), in which all 4,096,000 logits also matched the C++ engine. It showed that attention
+costs 10,800 more cycles per position, plus 25,956 more at every 16th.
 
-| k | 0.25 B/cycle | 0.5 B/cycle | 1.0 B/cycle |
-|---:|---:|---:|---:|
-| 1 | 1.957--2.093 | 2.093 | 2.093 |
-| 2 | 1.404 | 1.404 | 1.404 |
-| 3 | 1.056 | 1.056 | 1.056 |
-| 4 | 0.845 | 0.845 | 0.845 |
-| 6 | 0.605 | 0.605 | 0.605 |
+**Link and PC.** 115,200 baud. A pass with several tokens sends 3 bytes plus 2 per token and gets 12 back, a proposed format.
+The PC's drafting time is measured in Python: 0.08 ms per pass for the table, 4 ms for the 260K model.
 
-For reference, the corresponding greedy baseline is 1.170, 2.340, and
-4.052 tok/s at 0.25, 0.5, and 1.0 B/cycle. Thus even k=1 loses at the two
-faster full-vocabulary points; the 0.25-B/cycle gain is only about 3.2%.
+## Limits
 
-For the **ESTIMATED** 5.9--6.6M-byte/token classifier stream, k=1 gives
-1.957--2.093 tok/s at 0.25 B/cycle and 2.093 tok/s at 0.5/1.0 B/cycle. At
-0.25 B/cycle the corresponding greedy range is 1.894--2.119 tok/s, so the
-estimated k=1 change spans -1.2% to +3.3%. k=3 is 1.056 tok/s at all three
-rates and does not gain. Compute and stream are therefore close only for k=1
-at the slow pruned-vocabulary point; no design point has a robust gain.
+- The model of a multi-token pass assumes control logic that does not exist yet, with no extra cycles for it. It also assumes a
+  small buffer for the RMSNorm weights.
+- USB delay is left out. It would slow every design once per pass, so leaving it out does not favor speculation.
+- The 40 other prompts were written for this check. They are still simple sentences, because this model only writes children's stories.
+- The full-vocabulary rows in the saved results reuse guesses measured with the smaller vocabulary.
 
-The existing implementation result was rechecked in
-`bench/results/boolean_top_impl.json`: 73 DSP48 of 120 and 67 BRAM36 of 75,
-timing met. Time-multiplexed speculative estimates are k=1: 73 DSP and
-approximately 71--75 BRAM36; k=3: 73 DSP and approximately 75--83 BRAM36.
-These added-resource figures are **ESTIMATED**, not a speculative RTL build.
+## What was wrong with the first version
 
-## Verification and status
+It said no, for three reasons that did not hold. It charged a full weight load for every guess. Its 260K drafter wrote one
+continuation at the start and never looked at the accepted text again. And its conclusion quoted a weak drafter instead of the
+best one it had measured.
 
-The two existing golden `verify_k` tests pass. A new differential test runs
-`verify_k` end-to-end over three saved prompts and compares every pass's
-accepted/output sequence with the offline computation; it passes.
+## Reproduce
 
-**NOT RUN:** speculative RTL simulation, speculative RTL synthesis/build,
-board UART measurement, and pruned-vocabulary hardware measurement. No RTL,
-constraints, decode numerics, or `decode_gate.py` files were changed.
+```
+python tools/engine/cosim.py --model 15m         # 30 minutes; per-position cycles are in build/cosim/15m_kv4/run.log
+python tools/specdec/study.py                    # 25 minutes; --reuse reruns only the cost model
+python tools/specdec/written_prompts.py
+python -m pytest tests/test_specdec.py -q
+```
 
-## Recommendation
-
-Do not build speculative RTL yet. If a follow-up build is forced, start with
-k=1 time multiplexing only, and treat 1.207 tok/s [1.201,1.214] at 0.25
-B/cycle as the derived full-vocabulary expectation for the combined drafter;
-it is not a robust improvement over greedy decoding. The k=3 point is likely
-over the BRAM limit and is slower in the derived model.
+Results: `bench/results/specdec_study.json`, `specdec_sequences.json`, `specdec_written_prompts.json`, `decode_position_cycles.json`.
