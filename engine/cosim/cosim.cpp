@@ -1,6 +1,8 @@
-// Runs rtl/decode/top_decode.sv and the C++ engine side by side and compares every logit as the hardware emits it.
+// Runs the RTL decoder and the C++ engine side by side and compares every logit as the hardware emits it.
 //   cosim BUNDLE STEPS TOKEN [TOKEN...]     prompt tokens first, then the engine's own greedy choice
-// The weight stream is ideal: one byte per cycle, not valid during a seek, like FLASH_IDEAL in run_decode_rtl.py.
+// The weight stream comes from one of two places, chosen when tools/engine/cosim.py generates the module cosim_top:
+//   ideal   this file serves one byte per cycle, not valid during a seek, like FLASH_IDEAL in run_decode_rtl.py
+//   ddr     the real flash reader, pad registers and a timed model of the flash chip, all inside cosim_top (COSIM_DDR)
 // Built and run by tools/engine/cosim.py. Exit status: 0 all equal, 1 mismatch, 2 error.
 #include <algorithm>
 #include <cstdio>
@@ -12,7 +14,7 @@
 #include <type_traits>
 #include <vector>
 
-#include "Vtop_decode.h"
+#include "Vcosim_top.h"
 #include "engine.hpp"
 #include "verilated.h"
 
@@ -50,23 +52,39 @@ public:
             const int index = top_->logit_idx;
             const auto value = static_cast<int32_t>(top_->logit_val);
             tick();
+            if (context_.gotFinish()) throw std::runtime_error("the simulation stopped early");
             if (valid) on_logit(index, value);
             if (top_->done) return cycles;
         }
         throw std::runtime_error("the hardware never finished the token");
     }
     int token_out() const { return top_->token_out; }
+    bool scale_error() const { return top_->kv_scale_err; }
 
 private:
     void tick() {
         top_->clk = 0;
         drive();
+        settle();
         const bool seek = top_->seek_req, taken = top_->st_valid && top_->st_ready;
         const uint32_t address = top_->seek_addr;
         top_->clk = 1;
         top_->eval();
         if (seek) at_ = address; else if (taken) ++at_;
         drive();
+        settle();
+    }
+    // Half a clock period passes. The flash model changes its pins in the middle of it, as the real chip does.
+    void settle() {
+#ifdef COSIM_DDR
+        const uint64_t end = now_ + 1000;   // 1 ns in steps of 1 ps: the flash model's times are scaled by ten, like FLASH_QSPI
+        while (top_->eventsPending() && top_->nextTimeSlot() < end) {
+            context_.time(top_->nextTimeSlot());
+            top_->eval();
+        }
+        now_ = end;
+        context_.time(now_);
+#endif
     }
     void drive() {
         top_->st_data = at_ < image_.size() ? image_[at_] : 0;
@@ -75,7 +93,9 @@ private:
         top_->eval();
     }
 
-    std::unique_ptr<Vtop_decode> top_ = std::make_unique<Vtop_decode>();
+    uint64_t now_ = 0;
+    VerilatedContext context_;
+    std::unique_ptr<Vcosim_top> top_ = std::make_unique<Vcosim_top>(&context_);
     std::vector<uint8_t> image_;
     std::size_t at_ = 0;
 };
@@ -106,6 +126,7 @@ int main(int argc, char** argv) try {
         });
         if (emitted != vocab) report("logit count", emitted, vocab);
         if (hardware.token_out() != engine.argmax()) report("next token", hardware.token_out(), engine.argmax());
+        if (hardware.scale_error()) report("KV scale too large for its field", 1, 0);
         total += cycles;
         longest = std::max(longest, cycles);
         std::printf("STEP position=%d token=%d next=%d cycles=%llu\n", position, token, engine.argmax(), static_cast<unsigned long long>(cycles));
