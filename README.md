@@ -86,7 +86,7 @@ The 15M model, synthesis and board steps are in [docs/REPRODUCE_DECODE.md](docs/
 | idea | result | decision |
 |---|---|---|
 | [Smaller vocabulary](docs/VOCAB_PRUNE_STUDY.md) | 1.60x faster, 0.36% worse bits per byte | Adopted |
-| [Speculative decoding](docs/SPECDEC_STUDY.md) | 1.56x faster with four tokens per pass (calculated; 1.47x on unfamiliar prompts) | To be decided |
+| [Speculative decoding](docs/SPECDEC_STUDY.md) | 1.56x faster with four tokens per pass (calculated; 1.47x on unfamiliar prompts) | Adopted, not built yet |
 | [INT4 for more weights](docs/INT4_STUDY.md) | 25% fewer bytes, 4.9% worse bits per byte | Rejected without retraining |
 | [Weight compression](docs/WEIGHT_COMPRESSION_STUDY.md) | 5.7% faster at best with the small vocabulary | Rejected |
 | [Faster flash clock](docs/QSPI_FASTCLK_STUDY.md) | Could double bandwidth, needs calibration on the board | Waiting for the board |
