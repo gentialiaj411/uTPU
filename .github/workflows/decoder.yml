@@ -1,0 +1,53 @@
+name: Decoder
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rtl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install simulator and Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator g++ make
+          verilator --version
+          python -m pip install -r requirements-decoder.txt
+
+      - name: Check README claims against saved results
+        run: python -m pytest firmware/host/test_claim_drift.py -q
+
+      - name: Fetch the 260K model and generate lookup tables
+        run: |
+          python tools/llama2c/download.py --only stories260K/
+          python tools/decode/gen_luts.py
+
+      - name: Decoder is bit-exact with an ideal weight stream
+        run: python tools/ci/native_sim.py tools/decode/run_decode_rtl.py --model 260k --output build/ci/e2e_ideal.json
+
+      - name: Decoder is bit-exact through the DDR flash model
+        run: python tools/ci/native_sim.py tools/decode/run_decode_rtl.py --model 260k --flash qspi-ddr --output build/ci/e2e_ddr.json
+
+      - name: Cycle counts match the saved results
+        run: python tools/ci/check_cycles.py build/ci/e2e_ideal.json build/ci/e2e_ddr.json
+
+      - name: A deliberately broken multiplier lane is caught
+        run: |
+          python tools/ci/native_sim.py tools/decode/run_decode_rtl.py --model 260k --gen 2 --define GEMV_MUTATE --output build/ci/e2e_mutant.json || true
+          python -c "import json; r = json.load(open('build/ci/e2e_mutant.json')); assert r['status'] == 'fail' and r['logit_mismatches'] > 0, r['summary']"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: decoder-results
+          path: build/ci/*.json

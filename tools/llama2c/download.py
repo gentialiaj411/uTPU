@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import urllib.request
@@ -40,14 +41,22 @@ def fetch(url: str, path: Path, byte_range: str | None = None) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only", metavar="PREFIX", help="fetch only paths starting with PREFIX, e.g. stories260K/; skips the eval slice")
+    only = parser.parse_args().only
     spec = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    for item in spec["downloads"]:
+    downloads = [item for item in spec["downloads"] if not only or item["path"].startswith(only)]
+    if not downloads:
+        parser.error(f"no pinned download starts with {only!r}")
+    for item in downloads:
         path = OUT / item["path"]
         fetch(item["url"], path, item.get("range"))
         got = sha256(path)
         if item["sha256"] and got != item["sha256"]:
             raise RuntimeError(f"sha256 mismatch for {path}: {got}")
         print(f"{got}  {path.relative_to(ROOT)}")
+    if only:
+        return
     source = OUT / spec["eval_slice"]["source_path"]
     target = OUT / spec["eval_slice"]["path"]
     target.write_bytes(source.read_bytes()[: spec["eval_slice"]["bytes"]])

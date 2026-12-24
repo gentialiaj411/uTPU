@@ -1,0 +1,4 @@
+# Decoder verification (tools/decode, tools/ci). requirements.txt covers the archived CUDA benchmarks.
+numpy==2.4.6
+pytest==9.2.0
+pyserial==3.5

@@ -15,6 +15,13 @@ a scratch path.
 | Icarus Verilog (`iverilog`, `vvp`) | every RTL simulation | not recorded in any artifact (GAP) | `C:\iverilog\bin\` (hard-coded in `tools/decode/sim.py`) |
 | AMD Vivado | OOC and board-top implementation | 2025.2 (`tools/board/impl_top.py`) | `C:\AMDDesignTools\2025.2\Vivado\bin\vivado.bat` (hard-coded) |
 
+To use simulators from PATH on Linux or Windows, run any simulation runner through `tools/ci/native_sim.py` with an explicit
+`--output`. It defaults to Verilator:
+```
+python tools/ci/native_sim.py tools/decode/run_decode_rtl.py --model 15m --kv-bits 4 --output build/ci/e2e_15m.json
+```
+Icarus must be version 12; version 13 rejects the current RTL ([known issues](KNOWN_ISSUES.md)).
+
 The Windows paths are hard-coded in `tools/decode/sim.py` and `tools/board/impl_top.py`. Edit them there if the tools live
 elsewhere. `requirements.txt` pins only the CUDA benchmark stack; it does not cover this flow.
 
