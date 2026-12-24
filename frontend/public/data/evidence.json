@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at_utc": "2026-12-24T21:58:57.534330+00:00",
-    "artifact_count": 121,
+    "generated_at_utc": "2026-12-24T22:37:37.716334+00:00",
+    "artifact_count": 122,
     "claim_count": 86,
     "artifacts": [
       "bench/results/_buffer_resident_fashion_rtl20.json",
@@ -100,6 +100,7 @@
       "bench/results/scheduler_rtl_crosscheck.json",
       "bench/results/scheduler_rtl_crosscheck_bigmlp.json",
       "bench/results/selection_ab.json",
+      "bench/results/specdec_memory_budget.json",
       "bench/results/specdec_sequences.json",
       "bench/results/specdec_study.json",
       "bench/results/specdec_written_prompts.json",

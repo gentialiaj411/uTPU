@@ -1,0 +1,2165 @@
+{
+ "status": "pass",
+ "labels": {
+  "today": "implemented (Vivado)",
+  "options": "ESTIMATED, no RTL"
+ },
+ "available": 75,
+ "today": {
+  "KV cache": 56.5,
+  "attention value block": 1.0,
+  "weight tile buffer": 4.0,
+  "scratch": 4.0,
+  "flash FIFO": 1.0,
+  "half block the report does not name": 0.5
+ },
+ "kv_scale_bound": 370733,
+ "scratch_words_per_token": {
+  "today": 3264,
+  "shared": 1824
+ },
+ "options": [
+  {
+   "tokens": 2,
+   "context": 128,
+   "fifo_kib": 4,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 4.0,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 64.5,
+   "free": 10.5,
+   "bram36_without_savings": 69.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 4.7,
+     "vs_today": {
+      "speedup": 1.358,
+      "ci95": [
+       1.351,
+       1.366
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.324,
+      "ci95": [
+       1.317,
+       1.331
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.58,
+     "vs_today": {
+      "speedup": 1.322,
+      "ci95": [
+       1.3,
+       1.343
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.289,
+      "ci95": [
+       1.268,
+       1.309
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.12,
+     "vs_today": {
+      "speedup": 1.227,
+      "ci95": [
+       1.221,
+       1.233
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.103,
+      "ci95": [
+       1.098,
+       1.109
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 6.95,
+     "vs_today": {
+      "speedup": 1.197,
+      "ci95": [
+       1.179,
+       1.215
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.077,
+      "ci95": [
+       1.06,
+       1.093
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 2,
+   "context": 128,
+   "fifo_kib": 8,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 4.0,
+    "flash FIFO": 2.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 65.5,
+   "free": 9.5,
+   "bram36_without_savings": 70.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 4.77,
+     "vs_today": {
+      "speedup": 1.376,
+      "ci95": [
+       1.369,
+       1.384
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.341,
+      "ci95": [
+       1.334,
+       1.349
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.64,
+     "vs_today": {
+      "speedup": 1.34,
+      "ci95": [
+       1.318,
+       1.36
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.306,
+      "ci95": [
+       1.284,
+       1.326
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.12,
+     "vs_today": {
+      "speedup": 1.227,
+      "ci95": [
+       1.221,
+       1.233
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.103,
+      "ci95": [
+       1.098,
+       1.109
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 6.95,
+     "vs_today": {
+      "speedup": 1.197,
+      "ci95": [
+       1.179,
+       1.215
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.077,
+      "ci95": [
+       1.06,
+       1.093
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 2,
+   "context": 128,
+   "fifo_kib": 16,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 4.0,
+    "flash FIFO": 4.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 67.5,
+   "free": 7.5,
+   "bram36_without_savings": 72.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 4.89,
+     "vs_today": {
+      "speedup": 1.413,
+      "ci95": [
+       1.405,
+       1.421
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.377,
+      "ci95": [
+       1.37,
+       1.385
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.76,
+     "vs_today": {
+      "speedup": 1.376,
+      "ci95": [
+       1.353,
+       1.397
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.341,
+      "ci95": [
+       1.319,
+       1.362
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.12,
+     "vs_today": {
+      "speedup": 1.227,
+      "ci95": [
+       1.221,
+       1.233
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.103,
+      "ci95": [
+       1.098,
+       1.109
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 6.95,
+     "vs_today": {
+      "speedup": 1.197,
+      "ci95": [
+       1.179,
+       1.215
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.077,
+      "ci95": [
+       1.06,
+       1.093
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 2,
+   "context": 128,
+   "fifo_kib": 4,
+   "second_tile_buffer": true,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 4.0,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5,
+    "second tile buffer": 4.0
+   },
+   "bram36": 68.5,
+   "free": 6.5,
+   "bram36_without_savings": 73.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 4.87,
+     "vs_today": {
+      "speedup": 1.405,
+      "ci95": [
+       1.398,
+       1.413
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.37,
+      "ci95": [
+       1.363,
+       1.378
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.74,
+     "vs_today": {
+      "speedup": 1.368,
+      "ci95": [
+       1.346,
+       1.39
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.334,
+      "ci95": [
+       1.312,
+       1.355
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 8.21,
+     "vs_today": {
+      "speedup": 1.413,
+      "ci95": [
+       1.406,
+       1.421
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.271,
+      "ci95": [
+       1.264,
+       1.278
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 8.0,
+     "vs_today": {
+      "speedup": 1.379,
+      "ci95": [
+       1.357,
+       1.399
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.24,
+      "ci95": [
+       1.22,
+       1.258
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 3,
+   "context": 128,
+   "fifo_kib": 4,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 5.5,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 66.0,
+   "free": 9.0,
+   "bram36_without_savings": 73.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.09,
+     "vs_today": {
+      "speedup": 1.47,
+      "ci95": [
+       1.458,
+       1.484
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.433,
+      "ci95": [
+       1.421,
+       1.446
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.88,
+     "vs_today": {
+      "speedup": 1.41,
+      "ci95": [
+       1.378,
+       1.442
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.374,
+      "ci95": [
+       1.343,
+       1.406
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.4,
+     "vs_today": {
+      "speedup": 1.275,
+      "ci95": [
+       1.266,
+       1.284
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.146,
+      "ci95": [
+       1.139,
+       1.154
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.13,
+     "vs_today": {
+      "speedup": 1.229,
+      "ci95": [
+       1.207,
+       1.251
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.105,
+      "ci95": [
+       1.085,
+       1.125
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 3,
+   "context": 128,
+   "fifo_kib": 8,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 5.5,
+    "flash FIFO": 2.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 67.0,
+   "free": 8.0,
+   "bram36_without_savings": 74.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.16,
+     "vs_today": {
+      "speedup": 1.489,
+      "ci95": [
+       1.476,
+       1.502
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.451,
+      "ci95": [
+       1.439,
+       1.465
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.94,
+     "vs_today": {
+      "speedup": 1.427,
+      "ci95": [
+       1.395,
+       1.46
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.392,
+      "ci95": [
+       1.36,
+       1.424
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.4,
+     "vs_today": {
+      "speedup": 1.275,
+      "ci95": [
+       1.266,
+       1.284
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.146,
+      "ci95": [
+       1.139,
+       1.154
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.13,
+     "vs_today": {
+      "speedup": 1.229,
+      "ci95": [
+       1.207,
+       1.251
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.105,
+      "ci95": [
+       1.085,
+       1.125
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 3,
+   "context": 128,
+   "fifo_kib": 16,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 5.5,
+    "flash FIFO": 4.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 69.0,
+   "free": 6.0,
+   "bram36_without_savings": 76.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.29,
+     "vs_today": {
+      "speedup": 1.526,
+      "ci95": [
+       1.514,
+       1.54
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.488,
+      "ci95": [
+       1.476,
+       1.502
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.07,
+     "vs_today": {
+      "speedup": 1.464,
+      "ci95": [
+       1.43,
+       1.498
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.427,
+      "ci95": [
+       1.395,
+       1.46
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.4,
+     "vs_today": {
+      "speedup": 1.275,
+      "ci95": [
+       1.266,
+       1.284
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.146,
+      "ci95": [
+       1.139,
+       1.154
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.13,
+     "vs_today": {
+      "speedup": 1.229,
+      "ci95": [
+       1.207,
+       1.251
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.105,
+      "ci95": [
+       1.085,
+       1.125
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 3,
+   "context": 128,
+   "fifo_kib": 4,
+   "second_tile_buffer": true,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 5.5,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5,
+    "second tile buffer": 4.0
+   },
+   "bram36": 70.0,
+   "free": 5.0,
+   "bram36_without_savings": 77.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.27,
+     "vs_today": {
+      "speedup": 1.521,
+      "ci95": [
+       1.508,
+       1.536
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.483,
+      "ci95": [
+       1.471,
+       1.497
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.04,
+     "vs_today": {
+      "speedup": 1.456,
+      "ci95": [
+       1.421,
+       1.492
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.419,
+      "ci95": [
+       1.385,
+       1.454
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 8.64,
+     "vs_today": {
+      "speedup": 1.487,
+      "ci95": [
+       1.476,
+       1.499
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.337,
+      "ci95": [
+       1.327,
+       1.348
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 8.33,
+     "vs_today": {
+      "speedup": 1.435,
+      "ci95": [
+       1.406,
+       1.465
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.291,
+      "ci95": [
+       1.264,
+       1.317
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 4,
+   "context": 128,
+   "fifo_kib": 4,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 7.5,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 68.0,
+   "free": 7.0,
+   "bram36_without_savings": 76.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.19,
+     "vs_today": {
+      "speedup": 1.499,
+      "ci95": [
+       1.485,
+       1.515
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.462,
+      "ci95": [
+       1.448,
+       1.477
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.93,
+     "vs_today": {
+      "speedup": 1.425,
+      "ci95": [
+       1.386,
+       1.462
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.389,
+      "ci95": [
+       1.352,
+       1.426
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.47,
+     "vs_today": {
+      "speedup": 1.286,
+      "ci95": [
+       1.276,
+       1.296
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.156,
+      "ci95": [
+       1.148,
+       1.165
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.18,
+     "vs_today": {
+      "speedup": 1.238,
+      "ci95": [
+       1.214,
+       1.262
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.113,
+      "ci95": [
+       1.092,
+       1.135
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 4,
+   "context": 128,
+   "fifo_kib": 8,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 7.5,
+    "flash FIFO": 2.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 69.0,
+   "free": 6.0,
+   "bram36_without_savings": 77.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.26,
+     "vs_today": {
+      "speedup": 1.518,
+      "ci95": [
+       1.503,
+       1.533
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.48,
+      "ci95": [
+       1.466,
+       1.495
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.99,
+     "vs_today": {
+      "speedup": 1.442,
+      "ci95": [
+       1.404,
+       1.48
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.406,
+      "ci95": [
+       1.368,
+       1.443
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.47,
+     "vs_today": {
+      "speedup": 1.286,
+      "ci95": [
+       1.276,
+       1.296
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.156,
+      "ci95": [
+       1.148,
+       1.165
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.18,
+     "vs_today": {
+      "speedup": 1.238,
+      "ci95": [
+       1.214,
+       1.262
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.113,
+      "ci95": [
+       1.092,
+       1.135
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 4,
+   "context": 128,
+   "fifo_kib": 16,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 7.5,
+    "flash FIFO": 4.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 71.0,
+   "free": 4.0,
+   "bram36_without_savings": 79.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.39,
+     "vs_today": {
+      "speedup": 1.556,
+      "ci95": [
+       1.541,
+       1.571
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.517,
+      "ci95": [
+       1.502,
+       1.532
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.12,
+     "vs_today": {
+      "speedup": 1.479,
+      "ci95": [
+       1.439,
+       1.518
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.441,
+      "ci95": [
+       1.403,
+       1.48
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.47,
+     "vs_today": {
+      "speedup": 1.286,
+      "ci95": [
+       1.276,
+       1.296
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.156,
+      "ci95": [
+       1.148,
+       1.165
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.18,
+     "vs_today": {
+      "speedup": 1.238,
+      "ci95": [
+       1.214,
+       1.262
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.113,
+      "ci95": [
+       1.092,
+       1.135
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 4,
+   "context": 128,
+   "fifo_kib": 4,
+   "second_tile_buffer": true,
+   "memories": {
+    "KV cache": 54.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 7.5,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5,
+    "second tile buffer": 4.0
+   },
+   "bram36": 72.0,
+   "free": 3.0,
+   "bram36_without_savings": 80.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.38,
+     "vs_today": {
+      "speedup": 1.552,
+      "ci95": [
+       1.537,
+       1.568
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.513,
+      "ci95": [
+       1.499,
+       1.528
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.1,
+     "vs_today": {
+      "speedup": 1.475,
+      "ci95": [
+       1.435,
+       1.514
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.438,
+      "ci95": [
+       1.399,
+       1.476
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 8.74,
+     "vs_today": {
+      "speedup": 1.504,
+      "ci95": [
+       1.492,
+       1.517
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.353,
+      "ci95": [
+       1.342,
+       1.365
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 8.38,
+     "vs_today": {
+      "speedup": 1.444,
+      "ci95": [
+       1.412,
+       1.477
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.299,
+      "ci95": [
+       1.27,
+       1.328
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 2,
+   "context": 96,
+   "fifo_kib": 4,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 4.0,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 52.5,
+   "free": 22.5,
+   "bram36_without_savings": 57.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 4.85,
+     "vs_today": {
+      "speedup": 1.381,
+      "ci95": [
+       1.373,
+       1.391
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.346,
+      "ci95": [
+       1.338,
+       1.355
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.7,
+     "vs_today": {
+      "speedup": 1.338,
+      "ci95": [
+       1.314,
+       1.363
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.304,
+      "ci95": [
+       1.28,
+       1.329
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.42,
+     "vs_today": {
+      "speedup": 1.249,
+      "ci95": [
+       1.242,
+       1.257
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.12,
+      "ci95": [
+       1.114,
+       1.127
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.2,
+     "vs_today": {
+      "speedup": 1.213,
+      "ci95": [
+       1.192,
+       1.234
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.088,
+      "ci95": [
+       1.069,
+       1.107
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 2,
+   "context": 96,
+   "fifo_kib": 8,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 4.0,
+    "flash FIFO": 2.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 53.5,
+   "free": 21.5,
+   "bram36_without_savings": 58.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 4.92,
+     "vs_today": {
+      "speedup": 1.4,
+      "ci95": [
+       1.392,
+       1.409
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.364,
+      "ci95": [
+       1.356,
+       1.373
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.76,
+     "vs_today": {
+      "speedup": 1.356,
+      "ci95": [
+       1.331,
+       1.382
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.322,
+      "ci95": [
+       1.297,
+       1.347
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.42,
+     "vs_today": {
+      "speedup": 1.249,
+      "ci95": [
+       1.242,
+       1.257
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.12,
+      "ci95": [
+       1.114,
+       1.127
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.2,
+     "vs_today": {
+      "speedup": 1.213,
+      "ci95": [
+       1.192,
+       1.234
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.088,
+      "ci95": [
+       1.069,
+       1.107
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 2,
+   "context": 96,
+   "fifo_kib": 16,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 4.0,
+    "flash FIFO": 4.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 55.5,
+   "free": 19.5,
+   "bram36_without_savings": 60.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.05,
+     "vs_today": {
+      "speedup": 1.438,
+      "ci95": [
+       1.43,
+       1.448
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.402,
+      "ci95": [
+       1.393,
+       1.411
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.89,
+     "vs_today": {
+      "speedup": 1.394,
+      "ci95": [
+       1.368,
+       1.42
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.358,
+      "ci95": [
+       1.333,
+       1.384
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.42,
+     "vs_today": {
+      "speedup": 1.249,
+      "ci95": [
+       1.242,
+       1.257
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.12,
+      "ci95": [
+       1.114,
+       1.127
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.2,
+     "vs_today": {
+      "speedup": 1.213,
+      "ci95": [
+       1.192,
+       1.234
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.088,
+      "ci95": [
+       1.069,
+       1.107
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 2,
+   "context": 96,
+   "fifo_kib": 4,
+   "second_tile_buffer": true,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 4.0,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5,
+    "second tile buffer": 4.0
+   },
+   "bram36": 56.5,
+   "free": 18.5,
+   "bram36_without_savings": 61.0,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.02,
+     "vs_today": {
+      "speedup": 1.43,
+      "ci95": [
+       1.422,
+       1.44
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.394,
+      "ci95": [
+       1.386,
+       1.404
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 4.87,
+     "vs_today": {
+      "speedup": 1.386,
+      "ci95": [
+       1.361,
+       1.412
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.351,
+      "ci95": [
+       1.326,
+       1.376
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 8.61,
+     "vs_today": {
+      "speedup": 1.448,
+      "ci95": [
+       1.44,
+       1.458
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.299,
+      "ci95": [
+       1.291,
+       1.308
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 8.35,
+     "vs_today": {
+      "speedup": 1.406,
+      "ci95": [
+       1.381,
+       1.431
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.261,
+      "ci95": [
+       1.239,
+       1.284
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 3,
+   "context": 96,
+   "fifo_kib": 4,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 5.5,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 54.0,
+   "free": 21.0,
+   "bram36_without_savings": 60.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.29,
+     "vs_today": {
+      "speedup": 1.507,
+      "ci95": [
+       1.494,
+       1.523
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.469,
+      "ci95": [
+       1.456,
+       1.484
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.02,
+     "vs_today": {
+      "speedup": 1.431,
+      "ci95": [
+       1.392,
+       1.467
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.394,
+      "ci95": [
+       1.357,
+       1.43
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.76,
+     "vs_today": {
+      "speedup": 1.306,
+      "ci95": [
+       1.296,
+       1.318
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.171,
+      "ci95": [
+       1.163,
+       1.182
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.45,
+     "vs_today": {
+      "speedup": 1.255,
+      "ci95": [
+       1.226,
+       1.285
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.126,
+      "ci95": [
+       1.1,
+       1.152
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 3,
+   "context": 96,
+   "fifo_kib": 8,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 5.5,
+    "flash FIFO": 2.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 55.0,
+   "free": 20.0,
+   "bram36_without_savings": 61.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.36,
+     "vs_today": {
+      "speedup": 1.526,
+      "ci95": [
+       1.513,
+       1.543
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.488,
+      "ci95": [
+       1.474,
+       1.503
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.09,
+     "vs_today": {
+      "speedup": 1.449,
+      "ci95": [
+       1.41,
+       1.486
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.412,
+      "ci95": [
+       1.374,
+       1.448
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.76,
+     "vs_today": {
+      "speedup": 1.306,
+      "ci95": [
+       1.296,
+       1.318
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.171,
+      "ci95": [
+       1.163,
+       1.182
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.45,
+     "vs_today": {
+      "speedup": 1.255,
+      "ci95": [
+       1.226,
+       1.285
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.126,
+      "ci95": [
+       1.1,
+       1.152
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 3,
+   "context": 96,
+   "fifo_kib": 16,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 5.5,
+    "flash FIFO": 4.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 57.0,
+   "free": 18.0,
+   "bram36_without_savings": 63.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.5,
+     "vs_today": {
+      "speedup": 1.566,
+      "ci95": [
+       1.552,
+       1.583
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.526,
+      "ci95": [
+       1.513,
+       1.543
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.22,
+     "vs_today": {
+      "speedup": 1.487,
+      "ci95": [
+       1.447,
+       1.525
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.449,
+      "ci95": [
+       1.41,
+       1.486
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.76,
+     "vs_today": {
+      "speedup": 1.306,
+      "ci95": [
+       1.296,
+       1.318
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.171,
+      "ci95": [
+       1.163,
+       1.182
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.45,
+     "vs_today": {
+      "speedup": 1.255,
+      "ci95": [
+       1.226,
+       1.285
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.126,
+      "ci95": [
+       1.1,
+       1.152
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 3,
+   "context": 96,
+   "fifo_kib": 4,
+   "second_tile_buffer": true,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 5.5,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5,
+    "second tile buffer": 4.0
+   },
+   "bram36": 58.0,
+   "free": 17.0,
+   "bram36_without_savings": 64.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.49,
+     "vs_today": {
+      "speedup": 1.563,
+      "ci95": [
+       1.549,
+       1.58
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.524,
+      "ci95": [
+       1.51,
+       1.54
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.21,
+     "vs_today": {
+      "speedup": 1.484,
+      "ci95": [
+       1.444,
+       1.521
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.446,
+      "ci95": [
+       1.407,
+       1.483
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 9.11,
+     "vs_today": {
+      "speedup": 1.534,
+      "ci95": [
+       1.522,
+       1.548
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.375,
+      "ci95": [
+       1.365,
+       1.388
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 8.72,
+     "vs_today": {
+      "speedup": 1.469,
+      "ci95": [
+       1.434,
+       1.504
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.318,
+      "ci95": [
+       1.286,
+       1.349
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 4,
+   "context": 96,
+   "fifo_kib": 4,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 7.5,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 56.0,
+   "free": 19.0,
+   "bram36_without_savings": 63.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.42,
+     "vs_today": {
+      "speedup": 1.543,
+      "ci95": [
+       1.527,
+       1.561
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.503,
+      "ci95": [
+       1.488,
+       1.522
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.1,
+     "vs_today": {
+      "speedup": 1.452,
+      "ci95": [
+       1.409,
+       1.498
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.415,
+      "ci95": [
+       1.373,
+       1.46
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.84,
+     "vs_today": {
+      "speedup": 1.319,
+      "ci95": [
+       1.308,
+       1.332
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.183,
+      "ci95": [
+       1.174,
+       1.195
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.5,
+     "vs_today": {
+      "speedup": 1.264,
+      "ci95": [
+       1.232,
+       1.297
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.134,
+      "ci95": [
+       1.105,
+       1.163
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 4,
+   "context": 96,
+   "fifo_kib": 8,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 7.5,
+    "flash FIFO": 2.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 57.0,
+   "free": 18.0,
+   "bram36_without_savings": 64.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.49,
+     "vs_today": {
+      "speedup": 1.562,
+      "ci95": [
+       1.546,
+       1.581
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.522,
+      "ci95": [
+       1.506,
+       1.541
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.16,
+     "vs_today": {
+      "speedup": 1.471,
+      "ci95": [
+       1.426,
+       1.517
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.433,
+      "ci95": [
+       1.39,
+       1.478
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.84,
+     "vs_today": {
+      "speedup": 1.319,
+      "ci95": [
+       1.308,
+       1.332
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.183,
+      "ci95": [
+       1.174,
+       1.195
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.5,
+     "vs_today": {
+      "speedup": 1.264,
+      "ci95": [
+       1.232,
+       1.297
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.134,
+      "ci95": [
+       1.105,
+       1.163
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 4,
+   "context": 96,
+   "fifo_kib": 16,
+   "second_tile_buffer": false,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 7.5,
+    "flash FIFO": 4.0,
+    "half block the report does not name": 0.5
+   },
+   "bram36": 59.0,
+   "free": 16.0,
+   "bram36_without_savings": 66.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.63,
+     "vs_today": {
+      "speedup": 1.602,
+      "ci95": [
+       1.585,
+       1.621
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.561,
+      "ci95": [
+       1.545,
+       1.58
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.29,
+     "vs_today": {
+      "speedup": 1.508,
+      "ci95": [
+       1.463,
+       1.556
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.47,
+      "ci95": [
+       1.426,
+       1.516
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 7.84,
+     "vs_today": {
+      "speedup": 1.319,
+      "ci95": [
+       1.308,
+       1.332
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.183,
+      "ci95": [
+       1.174,
+       1.195
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 7.5,
+     "vs_today": {
+      "speedup": 1.264,
+      "ci95": [
+       1.232,
+       1.297
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.134,
+      "ci95": [
+       1.105,
+       1.163
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 4,
+   "context": 96,
+   "fifo_kib": 4,
+   "second_tile_buffer": true,
+   "memories": {
+    "KV cache": 42.0,
+    "attention value block": 1.0,
+    "weight tile buffer": 4.0,
+    "scratch": 7.5,
+    "flash FIFO": 1.0,
+    "half block the report does not name": 0.5,
+    "second tile buffer": 4.0
+   },
+   "bram36": 60.0,
+   "free": 15.0,
+   "bram36_without_savings": 67.5,
+   "speed": {
+    "stories": {
+     "tokens_per_second": 5.61,
+     "vs_today": {
+      "speedup": 1.598,
+      "ci95": [
+       1.582,
+       1.618
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.558,
+      "ci95": [
+       1.542,
+       1.577
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 5.28,
+     "vs_today": {
+      "speedup": 1.505,
+      "ci95": [
+       1.46,
+       1.552
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.467,
+      "ci95": [
+       1.423,
+       1.513
+      ]
+     }
+    }
+   },
+   "speed_flash_twice_as_fast": {
+    "stories": {
+     "tokens_per_second": 9.24,
+     "vs_today": {
+      "speedup": 1.555,
+      "ci95": [
+       1.542,
+       1.571
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.395,
+      "ci95": [
+       1.383,
+       1.409
+      ]
+     }
+    },
+    "other": {
+     "tokens_per_second": 8.81,
+     "vs_today": {
+      "speedup": 1.483,
+      "ci95": [
+       1.444,
+       1.523
+      ]
+     },
+     "vs_second_buffer_one_token": {
+      "speedup": 1.33,
+      "ci95": [
+       1.296,
+       1.366
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

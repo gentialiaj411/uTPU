@@ -5245,16 +5245,16 @@
     "2": {
      "tokens_per_pass": 1.448,
      "vs_today": {
-      "speedup": 1.369,
+      "speedup": 1.368,
       "ci95": [
        1.346,
        1.39
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.335,
+      "speedup": 1.334,
       "ci95": [
-       1.313,
+       1.312,
        1.355
       ]
      }
@@ -5262,17 +5262,17 @@
     "3": {
      "tokens_per_pass": 1.625,
      "vs_today": {
-      "speedup": 1.457,
+      "speedup": 1.456,
       "ci95": [
-       1.422,
+       1.421,
        1.492
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.42,
+      "speedup": 1.419,
       "ci95": [
-       1.386,
-       1.455
+       1.385,
+       1.454
       ]
      }
     },
@@ -5281,14 +5281,14 @@
      "vs_today": {
       "speedup": 1.475,
       "ci95": [
-       1.436,
+       1.435,
        1.514
       ]
      },
      "vs_overlapped": {
       "speedup": 1.438,
       "ci95": [
-       1.4,
+       1.399,
        1.476
       ]
      }
@@ -5298,34 +5298,34 @@
     "2": {
      "tokens_per_pass": 1.441,
      "vs_today": {
-      "speedup": 1.356,
+      "speedup": 1.355,
       "ci95": [
        1.331,
        1.378
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.322,
+      "speedup": 1.321,
       "ci95": [
-       1.298,
-       1.344
+       1.297,
+       1.343
       ]
      }
     },
     "3": {
      "tokens_per_pass": 1.623,
      "vs_today": {
-      "speedup": 1.464,
+      "speedup": 1.463,
       "ci95": [
        1.428,
-       1.499
+       1.498
       ]
      },
      "vs_overlapped": {
       "speedup": 1.427,
       "ci95": [
        1.392,
-       1.461
+       1.46
       ]
      }
     },
@@ -5334,15 +5334,15 @@
      "vs_today": {
       "speedup": 1.485,
       "ci95": [
-       1.447,
+       1.446,
        1.525
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.448,
+      "speedup": 1.447,
       "ci95": [
-       1.411,
-       1.487
+       1.41,
+       1.486
       ]
      }
     }
@@ -5353,17 +5353,17 @@
     "2": {
      "tokens_per_pass": 1.448,
      "vs_today": {
-      "speedup": 1.387,
+      "speedup": 1.386,
       "ci95": [
        1.361,
-       1.413
+       1.412
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.352,
+      "speedup": 1.351,
       "ci95": [
-       1.327,
-       1.377
+       1.326,
+       1.376
       ]
      }
     },
@@ -5373,13 +5373,13 @@
       "speedup": 1.484,
       "ci95": [
        1.444,
-       1.522
+       1.521
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.447,
+      "speedup": 1.446,
       "ci95": [
-       1.408,
+       1.407,
        1.483
       ]
      }
@@ -5387,17 +5387,17 @@
     "4": {
      "tokens_per_pass": 1.679,
      "vs_today": {
-      "speedup": 1.506,
+      "speedup": 1.505,
       "ci95": [
        1.46,
-       1.553
+       1.552
       ]
      },
      "vs_overlapped": {
       "speedup": 1.467,
       "ci95": [
        1.423,
-       1.514
+       1.513
       ]
      }
     }
@@ -5406,51 +5406,51 @@
     "2": {
      "tokens_per_pass": 1.433,
      "vs_today": {
-      "speedup": 1.365,
+      "speedup": 1.364,
       "ci95": [
-       1.339,
-       1.389
+       1.338,
+       1.388
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.33,
+      "speedup": 1.329,
       "ci95": [
        1.304,
-       1.354
+       1.353
       ]
      }
     },
     "3": {
      "tokens_per_pass": 1.611,
      "vs_today": {
-      "speedup": 1.482,
+      "speedup": 1.481,
       "ci95": [
-       1.442,
-       1.52
+       1.441,
+       1.519
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.444,
+      "speedup": 1.443,
       "ci95": [
        1.405,
-       1.481
+       1.48
       ]
      }
     },
     "4": {
      "tokens_per_pass": 1.683,
      "vs_today": {
-      "speedup": 1.511,
+      "speedup": 1.51,
       "ci95": [
-       1.465,
-       1.556
+       1.464,
+       1.555
       ]
      },
      "vs_overlapped": {
       "speedup": 1.472,
       "ci95": [
        1.427,
-       1.517
+       1.516
       ]
      }
     }

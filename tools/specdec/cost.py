@@ -62,9 +62,9 @@ class Costs:
         return cycles / self.vector_speedup
 
     @lru_cache(maxsize=None)
-    def cycles(self, position: int, count: int = 1, rate: float = 0.5, overlap: bool = True) -> float:
+    def cycles(self, position: int, count: int = 1, rate: float = 0.5, overlap: bool = True, fifo: int = FIFO) -> float:
         """Cycles for tokens at position .. position+count-1, from start to the last logit."""
-        run = _Pass(rate, overlap)
+        run = _Pass(rate, overlap, fifo)
         run.vector(self.embed * count)
         for _ in range(LAYERS):
             for name in LAYER:
@@ -80,15 +80,15 @@ class Costs:
 class _Pass:
     """now is when the arithmetic is next free; loader is when the loader is next free. The FIFO level is known at loader."""
 
-    def __init__(self, rate: float, overlap: bool):
-        self.rate, self.overlap = rate, overlap
+    def __init__(self, rate: float, overlap: bool, fifo: int):
+        self.rate, self.overlap, self.fifo = rate, overlap, fifo
         self.now = self.loader = self.level = 0.0
         self.free = [0.0, 0.0]            # when each tile buffer can be refilled
 
     def _load(self, start: float, size: float) -> float:
         """Move size bytes out of the FIFO from start, at most one per cycle. Returns when the last one leaves."""
         start = max(start, self.loader)
-        self.level = min(FIFO, self.level + self.rate * (start - self.loader))
+        self.level = min(self.fifo, self.level + self.rate * (start - self.loader))
         drain = size * (1 - self.rate)
         if self.level >= drain:
             self.level, end = self.level - drain, start + size
@@ -115,6 +115,6 @@ class _Pass:
 
 
 def link_cycles(count: int) -> float:
-    """Serial link for one pass, both ways. Today: T frame 6 bytes, R reply 11. Several tokens: command, position, count and
-    two bytes per token out; tag, accepted count, next token, cycle counter and logit back."""
-    return UART_CYCLES_PER_BYTE * (17 if count == 1 else 3 + 2 * count + 12)
+    """Serial link for one pass, both ways. Today: T frame 6 bytes, R reply 11. Several tokens: the M and m frames of
+    docs/SERIAL_BATCH_PROTOCOL.md, 4 bytes plus two per token out and 13 back."""
+    return UART_CYCLES_PER_BYTE * (17 if count == 1 else 4 + 2 * count + 13)

@@ -25,7 +25,7 @@ Four tokens per pass (one real, up to three guesses):
 | **5-gram table, 20 MB of stories** | **1.80** | **1.60x** | **1.56x** |
 | 260K model | 1.82 | 1.61x | 1.57x |
 | 260K model, 5-gram table and copying together | 1.91 | 1.63x | 1.59x |
-| 5-gram table that also saw the 15M model's own output | 1.92 | 1.72x | 1.68x |
+| 5-gram table that also saw the 15M model's own output | 1.92 | 1.72x | 1.67x |
 | Perfect guesses (upper limit) | 4.00 | 3.32x | 3.24x |
 
 The table does as well as the neural drafter and is far simpler, so it is the one to use. The row trained on the model's own
@@ -35,7 +35,7 @@ How the 20 MB table does when the assumptions change:
 
 | setup | tokens per pass limit | vs today | vs overlapped |
 |---|---:|---:|---:|
-| 96-token context | 2 | 1.43x | 1.40x |
+| 96-token context | 2 | 1.43x | 1.39x |
 | 96-token context | 3 | 1.56x | 1.52x |
 | 96-token context | 4 | 1.60x | 1.56x |
 | 96-token context | 8 | 1.61x | 1.57x |
@@ -53,9 +53,9 @@ How the 20 MB table does when the assumptions change:
 
 ## Will it fit?
 
-Estimates, not synthesis results. Today's build uses 67 of 75 block RAMs. A second tile buffer needs about 4, and each extra token
-needs about 4 for its own working memory. Two tokens per pass would use all 8 that are free. Four need about 16, so the context
-would have to drop from 128 to 96 tokens, which frees about 12.
+Probably, and without cutting the context. The [memory budget](SPECDEC_MEMORY_BUDGET.md) recommends four tokens at 128 tokens of
+context with one tile buffer and a larger flash FIFO: an estimated 71 of 75 block RAMs and 1.56x today's speed. The "overlapped" design
+in the tables above has a second tile buffer instead, which costs more memory for about the same speed.
 
 ## Method
 
@@ -77,13 +77,14 @@ vocabulary, and both) to within 0.02%. The cost of later positions comes from a 
 (`bench/results/decode_position_cycles.json`), in which all 4,096,000 logits also matched the C++ engine. It showed that attention
 costs 10,800 more cycles per position, plus 25,956 more at every 16th.
 
-**Link and PC.** 115,200 baud. A pass with several tokens sends 3 bytes plus 2 per token and gets 12 back, a proposed format.
+**Link and PC.** 115,200 baud. A pass with several tokens sends 4 bytes plus 2 per token and gets 13 back
+([message format](SERIAL_BATCH_PROTOCOL.md)).
 The PC's drafting time is measured in Python: 0.08 ms per pass for the table, 4 ms for the 260K model.
 
 ## Limits
 
-- The model of a multi-token pass assumes control logic that does not exist yet, with no extra cycles for it. It also assumes a
-  small buffer for the RMSNorm weights.
+- The model of a multi-token pass assumes control logic that does not exist yet, with no extra cycles for it. It also assumes the
+  RMSNorm unit reuses its own copy of its weights.
 - USB delay is left out. It would slow every design once per pass, so leaving it out does not favor speculation.
 - The 40 other prompts were written for this check. They are still simple sentences, because this model only writes children's stories.
 - The full-vocabulary rows in the saved results reuse guesses measured with the smaller vocabulary.
