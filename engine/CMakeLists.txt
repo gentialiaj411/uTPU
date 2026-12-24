@@ -26,8 +26,12 @@ if(UTPU_SANITIZE)
   target_link_options(utpu PUBLIC -fsanitize=address,undefined)
 endif()
 
+# The PC side of the board: guessing, the serial protocol and a simulated board.
+add_library(utpu_host STATIC src/drafter.cpp src/vocabulary.cpp src/serial_port.cpp src/board_client.cpp src/speculative.cpp src/sim_board.cpp)
+target_link_libraries(utpu_host PUBLIC utpu)
+
 add_library(utpu_c SHARED src/capi.cpp)
-target_link_libraries(utpu_c PRIVATE utpu)
+target_link_libraries(utpu_c PRIVATE utpu_host)
 if(WIN32)
   set_target_properties(utpu_c PROPERTIES PREFIX "" OUTPUT_NAME utpu)
   # self-contained binaries: Python and Explorer do not have the compiler's runtime DLLs on their search path
@@ -39,7 +43,21 @@ endif()
 add_executable(utpu-bench apps/bench.cpp)
 target_link_libraries(utpu-bench PRIVATE utpu)
 
+add_executable(utpu-chat apps/chat.cpp)
+target_link_libraries(utpu-chat PRIVATE utpu_host)
+add_executable(utpu-check apps/check.cpp)
+target_link_libraries(utpu-check PRIVATE utpu_host)
+
 enable_testing()
 add_executable(kernel-test tests/kernel_test.cpp)
 target_link_libraries(kernel-test PRIVATE utpu)
 add_test(NAME kernels COMMAND kernel-test)
+add_executable(host-test tests/host_test.cpp)
+target_link_libraries(host-test PRIVATE utpu_host)
+add_test(NAME host COMMAND host-test ${CMAKE_CURRENT_SOURCE_DIR}/../docs/SERIAL_BATCH_PROTOCOL.md)
+add_executable(serial-port-test tests/serial_port_test.cpp)
+target_link_libraries(serial-port-test PRIVATE utpu_host)
+if(NOT WIN32)
+  target_link_libraries(serial-port-test PRIVATE util)   # openpty
+endif()
+add_test(NAME serial_port COMMAND serial-port-test)

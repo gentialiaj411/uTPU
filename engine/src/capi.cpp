@@ -5,11 +5,19 @@
 #include <stdexcept>
 #include <string>
 
+#include "drafter.hpp"
 #include "engine.hpp"
 #include "utpu/fixed.hpp"
+#include "vocabulary.hpp"
 
 struct utpu_engine {
     utpu::Engine engine;
+};
+struct utpu_drafter {
+    utpu::NgramDrafter drafter;
+};
+struct utpu_vocabulary {
+    utpu::Vocabulary vocabulary;
 };
 
 namespace {
@@ -58,6 +66,54 @@ int utpu_forward(utpu_engine* e, const int32_t* tokens, int n, int32_t* argmax, 
 
 int utpu_truncate(utpu_engine* e, int position) {
     return guarded([&] { e->engine.truncate(position); });
+}
+
+utpu_drafter* utpu_drafter_open(const char* path) {
+    utpu_drafter* out = nullptr;
+    guarded([&] { out = new utpu_drafter{utpu::NgramDrafter(path)}; });
+    return out;
+}
+
+void utpu_drafter_close(utpu_drafter* d) { delete d; }
+double utpu_drafter_min_chance(const utpu_drafter* d, int tokens_per_pass) { return d->drafter.min_chance(tokens_per_pass); }
+
+int utpu_drafter_propose(const utpu_drafter* d, const int32_t* text, int n, int count, int32_t* tokens, double* chances) {
+    int made = -1;
+    guarded([&] {
+        std::vector<utpu::Guess> out(static_cast<std::size_t>(count));
+        const int got = d->drafter.propose({text, static_cast<std::size_t>(n)}, out);
+        for (int i = 0; i < got; ++i) { tokens[i] = out[i].token; chances[i] = out[i].chance; }
+        made = got;
+    });
+    return made;
+}
+
+utpu_vocabulary* utpu_vocabulary_open(const char* path) {
+    utpu_vocabulary* out = nullptr;
+    guarded([&] { out = new utpu_vocabulary{utpu::Vocabulary(path)}; });
+    return out;
+}
+
+void utpu_vocabulary_close(utpu_vocabulary* v) { delete v; }
+
+int utpu_vocabulary_encode(const utpu_vocabulary* v, const char* text, int32_t* tokens, int space) {
+    int size = -1;
+    guarded([&] {
+        const auto ids = v->vocabulary.encode(text);
+        std::copy_n(ids.begin(), std::min<std::size_t>(ids.size(), static_cast<std::size_t>(space)), tokens);
+        size = static_cast<int>(ids.size());
+    });
+    return size;
+}
+
+int utpu_vocabulary_decode(const utpu_vocabulary* v, const int32_t* tokens, int n, char* text, int space) {
+    int size = -1;
+    guarded([&] {
+        const std::string s = v->vocabulary.decode({tokens, static_cast<std::size_t>(n)});
+        std::copy_n(s.begin(), std::min<std::size_t>(s.size(), static_cast<std::size_t>(space)), text);
+        size = static_cast<int>(s.size());
+    });
+    return size;
 }
 
 int64_t utpu_rshift_rne(int64_t x, unsigned shift) { return utpu::fixed::rshift_rne(x, shift); }

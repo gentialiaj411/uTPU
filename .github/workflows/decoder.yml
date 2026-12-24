@@ -52,11 +52,14 @@ jobs:
           cmake -S engine -B build/engine -G Ninja
           cmake --build build/engine
 
-      - name: Vector kernels match the scalar kernels
+      - name: Vector kernels match the scalar kernels, and the serial client survives a bad line
         run: ctest --test-dir build/engine --output-on-failure
 
       - name: Engine matches the NumPy reference on every logit
         run: python -m pytest tests/test_engine.py -q -rs
+
+      - name: Text written through the PC side and a simulated board equals ordinary decoding
+        run: python -m pytest tests/test_host.py tests/test_specdec_budget.py -q -rs
 
       - name: Hardware and engine agree on every logit for the full context
         run: |
@@ -79,7 +82,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Kernel tests under address and undefined behaviour sanitizers
+      - name: C++ tests under address and undefined behaviour sanitizers
         run: |
           sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
           cmake -S engine -B build/asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DUTPU_SANITIZE=ON

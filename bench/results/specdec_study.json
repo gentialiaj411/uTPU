@@ -75,11 +75,11 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.131,
-      "tokens_per_second": 3.863,
+      "tokens_per_second": 3.861,
       "vs_today": {
        "speedup": 1.115,
        "ci95": [
-        1.11,
+        1.109,
         1.12
        ]
       },
@@ -95,11 +95,11 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.169,
-      "tokens_per_second": 3.863,
+      "tokens_per_second": 3.861,
       "vs_today": {
        "speedup": 1.115,
        "ci95": [
-        1.11,
+        1.109,
         1.12
        ]
       },
@@ -115,11 +115,11 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.182,
-      "tokens_per_second": 3.863,
+      "tokens_per_second": 3.861,
       "vs_today": {
        "speedup": 1.115,
        "ci95": [
-        1.11,
+        1.109,
         1.12
        ]
       },
@@ -135,11 +135,11 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.191,
-      "tokens_per_second": 3.863,
+      "tokens_per_second": 3.861,
       "vs_today": {
        "speedup": 1.115,
        "ci95": [
-        1.11,
+        1.109,
         1.12
        ]
       },
@@ -155,11 +155,11 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.194,
-      "tokens_per_second": 3.863,
+      "tokens_per_second": 3.861,
       "vs_today": {
        "speedup": 1.115,
        "ci95": [
-        1.11,
+        1.109,
         1.12
        ]
       },
@@ -177,19 +177,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.328,
       "tokens_per_pass_always_full": 1.328,
-      "tokens_per_second": 4.349,
+      "tokens_per_second": 4.344,
       "vs_today": {
-       "speedup": 1.256,
+       "speedup": 1.254,
        "ci95": [
-        1.249,
-        1.263
+        1.247,
+        1.261
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.224,
+       "speedup": 1.223,
        "ci95": [
-        1.218,
-        1.231
+        1.216,
+        1.23
        ]
       }
      },
@@ -197,19 +197,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.377,
       "tokens_per_pass_always_full": 1.422,
-      "tokens_per_second": 4.462,
+      "tokens_per_second": 4.458,
       "vs_today": {
-       "speedup": 1.288,
+       "speedup": 1.287,
        "ci95": [
-        1.28,
-        1.297
+        1.278,
+        1.296
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.256,
+       "speedup": 1.255,
        "ci95": [
-        1.247,
-        1.264
+        1.246,
+        1.263
        ]
       }
      },
@@ -217,19 +217,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.378,
       "tokens_per_pass_always_full": 1.438,
-      "tokens_per_second": 4.464,
+      "tokens_per_second": 4.46,
       "vs_today": {
-       "speedup": 1.289,
+       "speedup": 1.288,
        "ci95": [
-        1.28,
-        1.297
+        1.279,
+        1.296
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.256,
+       "speedup": 1.255,
        "ci95": [
-        1.248,
-        1.265
+        1.247,
+        1.264
        ]
       }
      },
@@ -237,19 +237,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.38,
       "tokens_per_pass_always_full": 1.448,
-      "tokens_per_second": 4.469,
+      "tokens_per_second": 4.465,
       "vs_today": {
-       "speedup": 1.29,
+       "speedup": 1.289,
        "ci95": [
-        1.281,
-        1.299
+        1.28,
+        1.298
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.258,
+       "speedup": 1.257,
        "ci95": [
-        1.249,
-        1.266
+        1.248,
+        1.265
        ]
       }
      },
@@ -257,19 +257,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.38,
       "tokens_per_pass_always_full": 1.448,
-      "tokens_per_second": 4.469,
+      "tokens_per_second": 4.465,
       "vs_today": {
-       "speedup": 1.29,
+       "speedup": 1.289,
        "ci95": [
-        1.281,
-        1.299
+        1.28,
+        1.298
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.258,
+       "speedup": 1.257,
        "ci95": [
-        1.249,
-        1.266
+        1.248,
+        1.265
        ]
       }
      }
@@ -279,19 +279,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.386,
       "tokens_per_pass_always_full": 1.394,
-      "tokens_per_second": 4.567,
+      "tokens_per_second": 4.562,
       "vs_today": {
-       "speedup": 1.318,
+       "speedup": 1.317,
        "ci95": [
-        1.312,
-        1.325
+        1.31,
+        1.324
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.285,
+       "speedup": 1.284,
        "ci95": [
-        1.279,
-        1.292
+        1.277,
+        1.291
        ]
       }
      },
@@ -299,19 +299,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.525,
       "tokens_per_pass_always_full": 1.563,
-      "tokens_per_second": 4.809,
+      "tokens_per_second": 4.803,
       "vs_today": {
-       "speedup": 1.388,
+       "speedup": 1.387,
        "ci95": [
-        1.378,
-        1.399
+        1.377,
+        1.397
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.353,
+       "speedup": 1.352,
        "ci95": [
-        1.344,
-        1.364
+        1.342,
+        1.362
        ]
       }
      },
@@ -319,19 +319,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.541,
       "tokens_per_pass_always_full": 1.615,
-      "tokens_per_second": 4.815,
+      "tokens_per_second": 4.81,
       "vs_today": {
-       "speedup": 1.39,
+       "speedup": 1.389,
        "ci95": [
-        1.38,
-        1.401
+        1.378,
+        1.4
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.355,
+       "speedup": 1.354,
        "ci95": [
-        1.345,
-        1.366
+        1.344,
+        1.364
        ]
       }
      },
@@ -339,19 +339,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.549,
       "tokens_per_pass_always_full": 1.653,
-      "tokens_per_second": 4.833,
+      "tokens_per_second": 4.828,
       "vs_today": {
-       "speedup": 1.395,
+       "speedup": 1.394,
        "ci95": [
-        1.385,
-        1.407
+        1.383,
+        1.405
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.36,
+       "speedup": 1.359,
        "ci95": [
-        1.35,
-        1.371
+        1.349,
+        1.37
        ]
       }
      },
@@ -359,19 +359,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.549,
       "tokens_per_pass_always_full": 1.657,
-      "tokens_per_second": 4.833,
+      "tokens_per_second": 4.828,
       "vs_today": {
-       "speedup": 1.395,
+       "speedup": 1.394,
        "ci95": [
-        1.385,
-        1.407
+        1.383,
+        1.405
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.36,
+       "speedup": 1.359,
        "ci95": [
-        1.35,
-        1.371
+        1.349,
+        1.37
        ]
       }
      }
@@ -381,19 +381,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.401,
       "tokens_per_pass_always_full": 1.401,
-      "tokens_per_second": 4.585,
+      "tokens_per_second": 4.58,
       "vs_today": {
-       "speedup": 1.324,
+       "speedup": 1.322,
        "ci95": [
-        1.316,
-        1.332
+        1.315,
+        1.33
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.291,
+       "speedup": 1.289,
        "ci95": [
-        1.283,
-        1.298
+        1.282,
+        1.297
        ]
       }
      },
@@ -401,19 +401,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.538,
       "tokens_per_pass_always_full": 1.571,
-      "tokens_per_second": 4.821,
+      "tokens_per_second": 4.816,
       "vs_today": {
-       "speedup": 1.392,
+       "speedup": 1.39,
        "ci95": [
-        1.381,
-        1.403
+        1.38,
+        1.401
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.357,
+       "speedup": 1.356,
        "ci95": [
-        1.346,
-        1.368
+        1.345,
+        1.366
        ]
       }
      },
@@ -421,19 +421,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.534,
       "tokens_per_pass_always_full": 1.633,
-      "tokens_per_second": 4.847,
+      "tokens_per_second": 4.842,
       "vs_today": {
-       "speedup": 1.399,
+       "speedup": 1.398,
        "ci95": [
-        1.388,
-        1.411
+        1.387,
+        1.41
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.364,
+       "speedup": 1.363,
        "ci95": [
-        1.353,
-        1.376
+        1.352,
+        1.374
        ]
       }
      },
@@ -441,19 +441,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.544,
       "tokens_per_pass_always_full": 1.677,
-      "tokens_per_second": 4.863,
+      "tokens_per_second": 4.859,
       "vs_today": {
-       "speedup": 1.404,
+       "speedup": 1.403,
        "ci95": [
-        1.392,
-        1.417
+        1.391,
+        1.415
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.369,
+       "speedup": 1.368,
        "ci95": [
-        1.358,
-        1.381
+        1.356,
+        1.38
        ]
       }
      },
@@ -461,19 +461,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.544,
       "tokens_per_pass_always_full": 1.687,
-      "tokens_per_second": 4.863,
+      "tokens_per_second": 4.858,
       "vs_today": {
-       "speedup": 1.404,
+       "speedup": 1.403,
        "ci95": [
-        1.392,
-        1.416
+        1.391,
+        1.415
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.369,
+       "speedup": 1.367,
        "ci95": [
-        1.357,
-        1.381
+        1.356,
+        1.379
        ]
       }
      }
@@ -483,19 +483,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.488,
       "tokens_per_pass_always_full": 1.488,
-      "tokens_per_second": 4.868,
+      "tokens_per_second": 4.863,
       "vs_today": {
-       "speedup": 1.405,
+       "speedup": 1.404,
        "ci95": [
-        1.398,
-        1.413
+        1.396,
+        1.412
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.37,
+       "speedup": 1.369,
        "ci95": [
-        1.363,
-        1.378
+        1.361,
+        1.376
        ]
       }
      },
@@ -503,19 +503,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.704,
       "tokens_per_pass_always_full": 1.726,
-      "tokens_per_second": 5.27,
+      "tokens_per_second": 5.264,
       "vs_today": {
-       "speedup": 1.521,
+       "speedup": 1.52,
        "ci95": [
-        1.508,
-        1.536
+        1.507,
+        1.534
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.483,
+       "speedup": 1.482,
        "ci95": [
-        1.471,
-        1.497
+        1.469,
+        1.495
        ]
       }
      },
@@ -523,19 +523,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.757,
       "tokens_per_pass_always_full": 1.842,
-      "tokens_per_second": 5.375,
+      "tokens_per_second": 5.369,
       "vs_today": {
-       "speedup": 1.552,
+       "speedup": 1.55,
        "ci95": [
-        1.537,
-        1.568
+        1.536,
+        1.566
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.513,
+       "speedup": 1.511,
        "ci95": [
-        1.499,
-        1.528
+        1.497,
+        1.527
        ]
       }
      },
@@ -543,19 +543,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.785,
       "tokens_per_pass_always_full": 1.93,
-      "tokens_per_second": 5.414,
+      "tokens_per_second": 5.409,
       "vs_today": {
-       "speedup": 1.563,
+       "speedup": 1.562,
        "ci95": [
-        1.548,
-        1.58
+        1.546,
+        1.578
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.524,
+       "speedup": 1.522,
        "ci95": [
-        1.509,
-        1.54
+        1.507,
+        1.539
        ]
       }
      },
@@ -563,19 +563,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.787,
       "tokens_per_pass_always_full": 1.954,
-      "tokens_per_second": 5.415,
+      "tokens_per_second": 5.41,
       "vs_today": {
-       "speedup": 1.563,
+       "speedup": 1.562,
        "ci95": [
-        1.548,
-        1.58
+        1.546,
+        1.579
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.524,
+       "speedup": 1.523,
        "ci95": [
-        1.509,
-        1.541
+        1.508,
+        1.539
        ]
       }
      }
@@ -585,19 +585,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.523,
       "tokens_per_pass_always_full": 1.535,
-      "tokens_per_second": 5.017,
+      "tokens_per_second": 5.012,
       "vs_today": {
-       "speedup": 1.448,
+       "speedup": 1.447,
        "ci95": [
-        1.44,
-        1.458
+        1.438,
+        1.456
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.412,
+       "speedup": 1.411,
        "ci95": [
-        1.404,
-        1.421
+        1.402,
+        1.42
        ]
       }
      },
@@ -605,19 +605,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.78,
       "tokens_per_pass_always_full": 1.821,
-      "tokens_per_second": 5.555,
+      "tokens_per_second": 5.55,
       "vs_today": {
-       "speedup": 1.604,
+       "speedup": 1.602,
        "ci95": [
-        1.588,
-        1.62
+        1.586,
+        1.618
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.564,
+       "speedup": 1.562,
        "ci95": [
-        1.548,
-        1.579
+        1.547,
+        1.578
        ]
       }
      },
@@ -625,19 +625,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.883,
       "tokens_per_pass_always_full": 1.976,
-      "tokens_per_second": 5.724,
+      "tokens_per_second": 5.718,
       "vs_today": {
-       "speedup": 1.653,
+       "speedup": 1.651,
        "ci95": [
-        1.634,
-        1.673
+        1.632,
+        1.671
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.611,
+       "speedup": 1.61,
        "ci95": [
-        1.593,
-        1.631
+        1.591,
+        1.629
        ]
       }
      },
@@ -645,19 +645,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.949,
       "tokens_per_pass_always_full": 2.11,
-      "tokens_per_second": 5.825,
+      "tokens_per_second": 5.82,
       "vs_today": {
-       "speedup": 1.682,
+       "speedup": 1.68,
        "ci95": [
-        1.66,
-        1.704
+        1.659,
+        1.703
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.64,
+       "speedup": 1.638,
        "ci95": [
-        1.618,
-        1.662
+        1.617,
+        1.66
        ]
       }
      },
@@ -665,19 +665,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.953,
       "tokens_per_pass_always_full": 2.156,
-      "tokens_per_second": 5.826,
+      "tokens_per_second": 5.821,
       "vs_today": {
-       "speedup": 1.682,
+       "speedup": 1.68,
        "ci95": [
-        1.66,
-        1.705
+        1.658,
+        1.704
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.64,
+       "speedup": 1.638,
        "ci95": [
-        1.618,
-        1.662
+        1.617,
+        1.661
        ]
       }
      }
@@ -687,19 +687,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.487,
       "tokens_per_pass_always_full": 1.491,
-      "tokens_per_second": 4.835,
+      "tokens_per_second": 4.83,
       "vs_today": {
-       "speedup": 1.396,
+       "speedup": 1.394,
        "ci95": [
-        1.388,
-        1.405
+        1.386,
+        1.403
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.361,
+       "speedup": 1.359,
        "ci95": [
-        1.353,
-        1.369
+        1.351,
+        1.368
        ]
       }
      },
@@ -707,19 +707,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.719,
       "tokens_per_pass_always_full": 1.752,
-      "tokens_per_second": 5.326,
+      "tokens_per_second": 5.321,
       "vs_today": {
-       "speedup": 1.538,
+       "speedup": 1.536,
        "ci95": [
-        1.523,
-        1.552
+        1.522,
+        1.551
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.499,
+       "speedup": 1.498,
        "ci95": [
-        1.485,
-        1.513
+        1.483,
+        1.512
        ]
       }
      },
@@ -727,19 +727,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.747,
       "tokens_per_pass_always_full": 1.864,
-      "tokens_per_second": 5.405,
+      "tokens_per_second": 5.4,
       "vs_today": {
-       "speedup": 1.56,
+       "speedup": 1.559,
        "ci95": [
-        1.544,
-        1.577
+        1.543,
+        1.575
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.521,
+       "speedup": 1.52,
        "ci95": [
-        1.506,
-        1.537
+        1.504,
+        1.536
        ]
       }
      },
@@ -747,19 +747,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.831,
       "tokens_per_pass_always_full": 1.97,
-      "tokens_per_second": 5.497,
+      "tokens_per_second": 5.491,
       "vs_today": {
-       "speedup": 1.587,
+       "speedup": 1.585,
        "ci95": [
-        1.569,
-        1.605
+        1.568,
+        1.604
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.547,
+       "speedup": 1.546,
        "ci95": [
-        1.53,
-        1.565
+        1.528,
+        1.564
        ]
       }
      },
@@ -767,19 +767,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.836,
       "tokens_per_pass_always_full": 1.999,
-      "tokens_per_second": 5.502,
+      "tokens_per_second": 5.497,
       "vs_today": {
-       "speedup": 1.589,
+       "speedup": 1.587,
        "ci95": [
-        1.571,
-        1.608
+        1.569,
+        1.606
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.549,
+       "speedup": 1.547,
        "ci95": [
-        1.531,
-        1.567
+        1.53,
+        1.566
        ]
       }
      }
@@ -789,19 +789,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.534,
       "tokens_per_pass_always_full": 1.534,
-      "tokens_per_second": 4.845,
+      "tokens_per_second": 4.839,
       "vs_today": {
-       "speedup": 1.399,
+       "speedup": 1.397,
        "ci95": [
-        1.392,
-        1.406
+        1.39,
+        1.404
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.364,
+       "speedup": 1.362,
        "ci95": [
-        1.357,
-        1.371
+        1.355,
+        1.369
        ]
       }
      },
@@ -809,19 +809,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.817,
       "tokens_per_pass_always_full": 1.83,
-      "tokens_per_second": 5.356,
+      "tokens_per_second": 5.35,
       "vs_today": {
-       "speedup": 1.546,
+       "speedup": 1.545,
        "ci95": [
-        1.534,
-        1.56
+        1.532,
+        1.558
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.507,
+       "speedup": 1.506,
        "ci95": [
-        1.495,
-        1.52
+        1.494,
+        1.519
        ]
       }
      },
@@ -829,19 +829,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.905,
       "tokens_per_pass_always_full": 1.969,
-      "tokens_per_second": 5.476,
+      "tokens_per_second": 5.471,
       "vs_today": {
-       "speedup": 1.581,
+       "speedup": 1.579,
        "ci95": [
-        1.567,
-        1.597
+        1.565,
+        1.595
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.541,
+       "speedup": 1.54,
        "ci95": [
-        1.528,
-        1.556
+        1.526,
+        1.555
        ]
       }
      },
@@ -849,19 +849,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.961,
       "tokens_per_pass_always_full": 2.094,
-      "tokens_per_second": 5.557,
+      "tokens_per_second": 5.552,
       "vs_today": {
-       "speedup": 1.604,
+       "speedup": 1.603,
        "ci95": [
-        1.589,
-        1.622
+        1.587,
+        1.621
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.564,
+       "speedup": 1.563,
        "ci95": [
-        1.549,
-        1.582
+        1.547,
+        1.58
        ]
       }
      },
@@ -869,19 +869,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.966,
       "tokens_per_pass_always_full": 2.126,
-      "tokens_per_second": 5.561,
+      "tokens_per_second": 5.556,
       "vs_today": {
-       "speedup": 1.605,
+       "speedup": 1.604,
        "ci95": [
-        1.589,
-        1.623
+        1.588,
+        1.622
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.565,
+       "speedup": 1.564,
        "ci95": [
-        1.55,
-        1.583
+        1.548,
+        1.581
        ]
       }
      }
@@ -891,19 +891,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.565,
       "tokens_per_pass_always_full": 1.566,
-      "tokens_per_second": 4.955,
+      "tokens_per_second": 4.95,
       "vs_today": {
-       "speedup": 1.431,
+       "speedup": 1.429,
        "ci95": [
-        1.423,
-        1.439
+        1.421,
+        1.437
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.395,
+       "speedup": 1.393,
        "ci95": [
-        1.387,
-        1.403
+        1.386,
+        1.401
        ]
       }
      },
@@ -911,19 +911,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.885,
       "tokens_per_pass_always_full": 1.896,
-      "tokens_per_second": 5.559,
+      "tokens_per_second": 5.554,
       "vs_today": {
-       "speedup": 1.605,
+       "speedup": 1.603,
        "ci95": [
-        1.591,
-        1.62
+        1.59,
+        1.618
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.565,
+       "speedup": 1.563,
        "ci95": [
-        1.551,
-        1.579
+        1.55,
+        1.578
        ]
       }
      },
@@ -931,19 +931,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.957,
       "tokens_per_pass_always_full": 2.064,
-      "tokens_per_second": 5.742,
+      "tokens_per_second": 5.736,
       "vs_today": {
-       "speedup": 1.658,
+       "speedup": 1.656,
        "ci95": [
-        1.642,
-        1.676
+        1.64,
+        1.674
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.616,
+       "speedup": 1.615,
        "ci95": [
-        1.6,
-        1.634
+        1.599,
+        1.632
        ]
       }
      },
@@ -951,19 +951,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 2.09,
       "tokens_per_pass_always_full": 2.229,
-      "tokens_per_second": 5.856,
+      "tokens_per_second": 5.85,
       "vs_today": {
-       "speedup": 1.691,
+       "speedup": 1.689,
        "ci95": [
-        1.67,
-        1.713
+        1.669,
+        1.712
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.648,
+       "speedup": 1.647,
        "ci95": [
-        1.628,
-        1.67
+        1.627,
+        1.669
        ]
       }
      },
@@ -971,19 +971,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 2.098,
       "tokens_per_pass_always_full": 2.279,
-      "tokens_per_second": 5.863,
+      "tokens_per_second": 5.857,
       "vs_today": {
-       "speedup": 1.693,
+       "speedup": 1.691,
        "ci95": [
-        1.672,
-        1.715
+        1.67,
+        1.714
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.65,
+       "speedup": 1.649,
        "ci95": [
-        1.63,
-        1.672
+        1.628,
+        1.671
        ]
       }
      }
@@ -993,19 +993,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 2.0,
       "tokens_per_pass_always_full": 2.0,
-      "tokens_per_second": 6.547,
+      "tokens_per_second": 6.539,
       "vs_today": {
-       "speedup": 1.89,
+       "speedup": 1.888,
        "ci95": [
-        1.89,
-        1.89
+        1.888,
+        1.888
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.843,
+       "speedup": 1.84,
        "ci95": [
-        1.842,
-        1.843
+        1.84,
+        1.841
        ]
       }
      },
@@ -1013,19 +1013,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 3.0,
       "tokens_per_pass_always_full": 3.0,
-      "tokens_per_second": 9.055,
+      "tokens_per_second": 9.046,
       "vs_today": {
-       "speedup": 2.614,
+       "speedup": 2.612,
        "ci95": [
-        2.614,
-        2.614
+        2.611,
+        2.612
        ]
       },
       "vs_overlapped": {
-       "speedup": 2.549,
+       "speedup": 2.546,
        "ci95": [
-        2.549,
-        2.549
+        2.546,
+        2.546
        ]
       }
      },
@@ -1033,19 +1033,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 4.0,
       "tokens_per_pass_always_full": 4.0,
-      "tokens_per_second": 11.149,
+      "tokens_per_second": 11.138,
       "vs_today": {
-       "speedup": 3.219,
+       "speedup": 3.216,
        "ci95": [
-        3.219,
-        3.219
+        3.215,
+        3.216
        ]
       },
       "vs_overlapped": {
-       "speedup": 3.138,
+       "speedup": 3.135,
        "ci95": [
-        3.138,
-        3.138
+        3.135,
+        3.135
        ]
       }
      },
@@ -1053,19 +1053,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 5.999,
       "tokens_per_pass_always_full": 5.999,
-      "tokens_per_second": 14.499,
+      "tokens_per_second": 14.487,
       "vs_today": {
-       "speedup": 4.186,
+       "speedup": 4.183,
        "ci95": [
-        4.185,
-        4.187
+        4.182,
+        4.183
        ]
       },
       "vs_overlapped": {
-       "speedup": 4.081,
+       "speedup": 4.078,
        "ci95": [
-        4.08,
-        4.081
+        4.077,
+        4.078
        ]
       }
      },
@@ -1073,19 +1073,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 7.998,
       "tokens_per_pass_always_full": 7.998,
-      "tokens_per_second": 17.063,
+      "tokens_per_second": 17.051,
       "vs_today": {
-       "speedup": 4.926,
+       "speedup": 4.923,
        "ci95": [
-        4.926,
-        4.927
+        4.922,
+        4.923
        ]
       },
       "vs_overlapped": {
-       "speedup": 4.803,
+       "speedup": 4.799,
        "ci95": [
-        4.802,
-        4.803
+        4.799,
+        4.799
        ]
       }
      }
@@ -1108,19 +1108,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.131,
-      "tokens_per_second": 6.744,
+      "tokens_per_second": 6.738,
       "vs_today": {
-       "speedup": 1.161,
+       "speedup": 1.16,
        "ci95": [
-        1.156,
-        1.167
+        1.155,
+        1.165
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.044,
+       "speedup": 1.043,
        "ci95": [
-        1.04,
-        1.049
+        1.039,
+        1.048
        ]
       }
      },
@@ -1128,19 +1128,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.169,
-      "tokens_per_second": 6.744,
+      "tokens_per_second": 6.738,
       "vs_today": {
-       "speedup": 1.161,
+       "speedup": 1.16,
        "ci95": [
-        1.156,
-        1.167
+        1.155,
+        1.165
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.044,
+       "speedup": 1.043,
        "ci95": [
-        1.04,
-        1.049
+        1.039,
+        1.048
        ]
       }
      },
@@ -1148,19 +1148,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.182,
-      "tokens_per_second": 6.744,
+      "tokens_per_second": 6.738,
       "vs_today": {
-       "speedup": 1.161,
+       "speedup": 1.16,
        "ci95": [
-        1.156,
-        1.167
+        1.155,
+        1.165
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.044,
+       "speedup": 1.043,
        "ci95": [
-        1.04,
-        1.049
+        1.039,
+        1.048
        ]
       }
      },
@@ -1168,19 +1168,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.191,
-      "tokens_per_second": 6.744,
+      "tokens_per_second": 6.738,
       "vs_today": {
-       "speedup": 1.161,
+       "speedup": 1.16,
        "ci95": [
-        1.156,
-        1.167
+        1.155,
+        1.165
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.044,
+       "speedup": 1.043,
        "ci95": [
-        1.04,
-        1.049
+        1.039,
+        1.048
        ]
       }
      },
@@ -1188,19 +1188,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.194,
-      "tokens_per_second": 6.744,
+      "tokens_per_second": 6.738,
       "vs_today": {
-       "speedup": 1.161,
+       "speedup": 1.16,
        "ci95": [
-        1.156,
-        1.167
+        1.155,
+        1.165
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.044,
+       "speedup": 1.043,
        "ci95": [
-        1.04,
-        1.049
+        1.039,
+        1.048
        ]
       }
      }
@@ -1210,19 +1210,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.313,
       "tokens_per_pass_always_full": 1.328,
-      "tokens_per_second": 7.389,
+      "tokens_per_second": 7.377,
       "vs_today": {
-       "speedup": 1.272,
+       "speedup": 1.27,
        "ci95": [
-        1.266,
-        1.279
+        1.264,
+        1.277
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.144,
+       "speedup": 1.142,
        "ci95": [
-        1.139,
-        1.15
+        1.137,
+        1.148
        ]
       }
      },
@@ -1230,19 +1230,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.32,
       "tokens_per_pass_always_full": 1.422,
-      "tokens_per_second": 7.456,
+      "tokens_per_second": 7.445,
       "vs_today": {
-       "speedup": 1.284,
+       "speedup": 1.282,
        "ci95": [
-        1.277,
-        1.291
+        1.276,
+        1.289
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.155,
+       "speedup": 1.153,
        "ci95": [
-        1.149,
-        1.161
+        1.147,
+        1.159
        ]
       }
      },
@@ -1250,19 +1250,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.321,
       "tokens_per_pass_always_full": 1.438,
-      "tokens_per_second": 7.457,
+      "tokens_per_second": 7.446,
       "vs_today": {
-       "speedup": 1.284,
+       "speedup": 1.282,
        "ci95": [
-        1.278,
-        1.291
+        1.276,
+        1.289
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.155,
+       "speedup": 1.153,
        "ci95": [
-        1.149,
-        1.161
+        1.147,
+        1.159
        ]
       }
      },
@@ -1270,19 +1270,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.321,
       "tokens_per_pass_always_full": 1.448,
-      "tokens_per_second": 7.457,
+      "tokens_per_second": 7.446,
       "vs_today": {
-       "speedup": 1.284,
+       "speedup": 1.282,
        "ci95": [
-        1.278,
-        1.291
+        1.276,
+        1.289
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.155,
+       "speedup": 1.153,
        "ci95": [
-        1.149,
-        1.161
+        1.147,
+        1.159
        ]
       }
      },
@@ -1290,19 +1290,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.321,
       "tokens_per_pass_always_full": 1.448,
-      "tokens_per_second": 7.457,
+      "tokens_per_second": 7.446,
       "vs_today": {
-       "speedup": 1.284,
+       "speedup": 1.282,
        "ci95": [
-        1.278,
-        1.291
+        1.276,
+        1.289
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.155,
+       "speedup": 1.153,
        "ci95": [
-        1.149,
-        1.161
+        1.147,
+        1.159
        ]
       }
      }
@@ -1312,19 +1312,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.386,
       "tokens_per_pass_always_full": 1.394,
-      "tokens_per_second": 7.702,
+      "tokens_per_second": 7.689,
       "vs_today": {
-       "speedup": 1.326,
+       "speedup": 1.324,
        "ci95": [
-        1.32,
-        1.333
+        1.317,
+        1.331
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.193,
+       "speedup": 1.191,
        "ci95": [
-        1.187,
-        1.199
+        1.185,
+        1.197
        ]
       }
      },
@@ -1332,19 +1332,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.491,
       "tokens_per_pass_always_full": 1.563,
-      "tokens_per_second": 7.924,
+      "tokens_per_second": 7.911,
       "vs_today": {
-       "speedup": 1.365,
+       "speedup": 1.362,
        "ci95": [
-        1.356,
-        1.374
+        1.353,
+        1.372
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.227,
+       "speedup": 1.225,
        "ci95": [
-        1.219,
-        1.236
+        1.217,
+        1.234
        ]
       }
      },
@@ -1352,19 +1352,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.4,
       "tokens_per_pass_always_full": 1.615,
-      "tokens_per_second": 7.972,
+      "tokens_per_second": 7.963,
       "vs_today": {
-       "speedup": 1.373,
+       "speedup": 1.371,
        "ci95": [
-        1.365,
-        1.382
+        1.363,
+        1.38
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.235,
+       "speedup": 1.233,
        "ci95": [
-        1.227,
-        1.242
+        1.226,
+        1.241
        ]
       }
      },
@@ -1372,19 +1372,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.405,
       "tokens_per_pass_always_full": 1.653,
-      "tokens_per_second": 7.992,
+      "tokens_per_second": 7.983,
       "vs_today": {
-       "speedup": 1.376,
+       "speedup": 1.375,
        "ci95": [
-        1.368,
-        1.385
+        1.366,
+        1.384
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.238,
+       "speedup": 1.236,
        "ci95": [
-        1.23,
-        1.246
+        1.229,
+        1.244
        ]
       }
      },
@@ -1392,19 +1392,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.405,
       "tokens_per_pass_always_full": 1.657,
-      "tokens_per_second": 7.992,
+      "tokens_per_second": 7.983,
       "vs_today": {
-       "speedup": 1.376,
+       "speedup": 1.375,
        "ci95": [
-        1.368,
-        1.385
+        1.366,
+        1.384
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.238,
+       "speedup": 1.236,
        "ci95": [
-        1.23,
-        1.246
+        1.229,
+        1.244
        ]
       }
      }
@@ -1414,19 +1414,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.376,
       "tokens_per_pass_always_full": 1.401,
-      "tokens_per_second": 7.75,
+      "tokens_per_second": 7.738,
       "vs_today": {
-       "speedup": 1.335,
+       "speedup": 1.333,
        "ci95": [
-        1.328,
-        1.342
+        1.325,
+        1.34
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.2,
+       "speedup": 1.198,
        "ci95": [
-        1.194,
-        1.207
+        1.192,
+        1.205
        ]
       }
      },
@@ -1434,19 +1434,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.484,
       "tokens_per_pass_always_full": 1.571,
-      "tokens_per_second": 7.976,
+      "tokens_per_second": 7.964,
       "vs_today": {
-       "speedup": 1.374,
+       "speedup": 1.371,
        "ci95": [
-        1.364,
-        1.383
+        1.362,
+        1.381
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.235,
+       "speedup": 1.233,
        "ci95": [
-        1.227,
-        1.244
+        1.225,
+        1.242
        ]
       }
      },
@@ -1454,19 +1454,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.46,
       "tokens_per_pass_always_full": 1.633,
-      "tokens_per_second": 8.016,
+      "tokens_per_second": 8.005,
       "vs_today": {
-       "speedup": 1.381,
+       "speedup": 1.379,
        "ci95": [
-        1.371,
-        1.39
+        1.369,
+        1.388
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.241,
+       "speedup": 1.24,
        "ci95": [
-        1.233,
-        1.25
+        1.231,
+        1.248
        ]
       }
      },
@@ -1474,19 +1474,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.466,
       "tokens_per_pass_always_full": 1.677,
-      "tokens_per_second": 8.033,
+      "tokens_per_second": 8.021,
       "vs_today": {
-       "speedup": 1.383,
+       "speedup": 1.381,
        "ci95": [
-        1.374,
-        1.393
+        1.372,
+        1.391
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.244,
+       "speedup": 1.242,
        "ci95": [
-        1.235,
-        1.253
+        1.233,
+        1.251
        ]
       }
      },
@@ -1494,19 +1494,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.466,
       "tokens_per_pass_always_full": 1.687,
-      "tokens_per_second": 8.033,
+      "tokens_per_second": 8.021,
       "vs_today": {
-       "speedup": 1.383,
+       "speedup": 1.381,
        "ci95": [
-        1.374,
-        1.393
+        1.372,
+        1.391
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.244,
+       "speedup": 1.242,
        "ci95": [
-        1.235,
-        1.253
+        1.233,
+        1.251
        ]
       }
      }
@@ -1516,19 +1516,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.458,
       "tokens_per_pass_always_full": 1.488,
-      "tokens_per_second": 8.206,
+      "tokens_per_second": 8.193,
       "vs_today": {
-       "speedup": 1.413,
+       "speedup": 1.411,
        "ci95": [
-        1.406,
-        1.421
+        1.404,
+        1.418
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.271,
+       "speedup": 1.269,
        "ci95": [
-        1.264,
-        1.278
+        1.262,
+        1.276
        ]
       }
      },
@@ -1536,19 +1536,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.62,
       "tokens_per_pass_always_full": 1.726,
-      "tokens_per_second": 8.636,
+      "tokens_per_second": 8.622,
       "vs_today": {
-       "speedup": 1.487,
+       "speedup": 1.485,
        "ci95": [
-        1.476,
-        1.499
+        1.474,
+        1.497
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.337,
+       "speedup": 1.335,
        "ci95": [
-        1.327,
-        1.348
+        1.325,
+        1.346
        ]
       }
      },
@@ -1556,19 +1556,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.666,
       "tokens_per_pass_always_full": 1.842,
-      "tokens_per_second": 8.736,
+      "tokens_per_second": 8.723,
       "vs_today": {
-       "speedup": 1.504,
+       "speedup": 1.502,
        "ci95": [
-        1.492,
-        1.517
+        1.49,
+        1.515
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.353,
+       "speedup": 1.351,
        "ci95": [
-        1.342,
-        1.365
+        1.34,
+        1.362
        ]
       }
      },
@@ -1576,19 +1576,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.682,
       "tokens_per_pass_always_full": 1.93,
-      "tokens_per_second": 8.77,
+      "tokens_per_second": 8.757,
       "vs_today": {
-       "speedup": 1.51,
+       "speedup": 1.508,
        "ci95": [
-        1.498,
-        1.524
+        1.496,
+        1.522
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.358,
+       "speedup": 1.356,
        "ci95": [
-        1.347,
-        1.37
+        1.345,
+        1.368
        ]
       }
      },
@@ -1596,19 +1596,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.683,
       "tokens_per_pass_always_full": 1.954,
-      "tokens_per_second": 8.77,
+      "tokens_per_second": 8.756,
       "vs_today": {
-       "speedup": 1.51,
+       "speedup": 1.508,
        "ci95": [
-        1.498,
-        1.524
+        1.495,
+        1.522
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.358,
+       "speedup": 1.356,
        "ci95": [
-        1.347,
-        1.37
+        1.345,
+        1.368
        ]
       }
      }
@@ -1618,19 +1618,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.523,
       "tokens_per_pass_always_full": 1.535,
-      "tokens_per_second": 8.462,
+      "tokens_per_second": 8.447,
       "vs_today": {
-       "speedup": 1.457,
+       "speedup": 1.455,
        "ci95": [
-        1.449,
-        1.466
+        1.446,
+        1.464
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.31,
+       "speedup": 1.308,
        "ci95": [
-        1.303,
-        1.319
+        1.301,
+        1.316
        ]
       }
      },
@@ -1638,19 +1638,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.714,
       "tokens_per_pass_always_full": 1.821,
-      "tokens_per_second": 9.038,
+      "tokens_per_second": 9.024,
       "vs_today": {
-       "speedup": 1.556,
+       "speedup": 1.554,
        "ci95": [
-        1.543,
-        1.57
+        1.54,
+        1.568
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.4,
+       "speedup": 1.397,
        "ci95": [
-        1.387,
-        1.412
+        1.385,
+        1.41
        ]
       }
      },
@@ -1658,19 +1658,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.787,
       "tokens_per_pass_always_full": 1.976,
-      "tokens_per_second": 9.199,
+      "tokens_per_second": 9.186,
       "vs_today": {
-       "speedup": 1.584,
+       "speedup": 1.582,
        "ci95": [
-        1.569,
-        1.6
+        1.567,
+        1.598
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.425,
+       "speedup": 1.423,
        "ci95": [
-        1.411,
-        1.439
+        1.409,
+        1.437
        ]
       }
      },
@@ -1678,19 +1678,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.826,
       "tokens_per_pass_always_full": 2.11,
-      "tokens_per_second": 9.282,
+      "tokens_per_second": 9.268,
       "vs_today": {
-       "speedup": 1.598,
+       "speedup": 1.596,
        "ci95": [
-        1.581,
-        1.617
+        1.579,
+        1.614
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.437,
+       "speedup": 1.435,
        "ci95": [
-        1.422,
-        1.454
+        1.42,
+        1.452
        ]
       }
      },
@@ -1698,19 +1698,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.828,
       "tokens_per_pass_always_full": 2.156,
-      "tokens_per_second": 9.285,
+      "tokens_per_second": 9.272,
       "vs_today": {
-       "speedup": 1.599,
+       "speedup": 1.597,
        "ci95": [
-        1.582,
-        1.617
+        1.58,
+        1.615
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.438,
+       "speedup": 1.436,
        "ci95": [
-        1.423,
-        1.454
+        1.421,
+        1.452
        ]
       }
      }
@@ -1720,19 +1720,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.474,
       "tokens_per_pass_always_full": 1.491,
-      "tokens_per_second": 8.113,
+      "tokens_per_second": 8.1,
       "vs_today": {
-       "speedup": 1.397,
+       "speedup": 1.395,
        "ci95": [
-        1.389,
-        1.405
+        1.387,
+        1.403
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.256,
+       "speedup": 1.254,
        "ci95": [
-        1.249,
-        1.264
+        1.247,
+        1.262
        ]
       }
      },
@@ -1740,19 +1740,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.689,
       "tokens_per_pass_always_full": 1.752,
-      "tokens_per_second": 8.652,
+      "tokens_per_second": 8.639,
       "vs_today": {
-       "speedup": 1.49,
+       "speedup": 1.488,
        "ci95": [
-        1.477,
-        1.503
+        1.475,
+        1.501
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.34,
+       "speedup": 1.338,
        "ci95": [
-        1.328,
-        1.352
+        1.326,
+        1.35
        ]
       }
      },
@@ -1760,19 +1760,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.747,
       "tokens_per_pass_always_full": 1.864,
-      "tokens_per_second": 8.728,
+      "tokens_per_second": 8.716,
       "vs_today": {
-       "speedup": 1.503,
+       "speedup": 1.501,
        "ci95": [
-        1.489,
-        1.518
+        1.487,
+        1.516
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.352,
+       "speedup": 1.35,
        "ci95": [
-        1.339,
-        1.365
+        1.337,
+        1.363
        ]
       }
      },
@@ -1780,19 +1780,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.783,
       "tokens_per_pass_always_full": 1.97,
-      "tokens_per_second": 8.791,
+      "tokens_per_second": 8.779,
       "vs_today": {
-       "speedup": 1.514,
+       "speedup": 1.512,
        "ci95": [
-        1.499,
-        1.53
+        1.497,
+        1.528
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.361,
+       "speedup": 1.36,
        "ci95": [
-        1.348,
-        1.376
+        1.346,
+        1.374
        ]
       }
      },
@@ -1800,19 +1800,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.785,
       "tokens_per_pass_always_full": 1.999,
-      "tokens_per_second": 8.791,
+      "tokens_per_second": 8.779,
       "vs_today": {
-       "speedup": 1.514,
+       "speedup": 1.512,
        "ci95": [
-        1.499,
-        1.53
+        1.497,
+        1.528
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.361,
+       "speedup": 1.36,
        "ci95": [
-        1.348,
-        1.376
+        1.346,
+        1.374
        ]
       }
      }
@@ -1822,19 +1822,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.53,
       "tokens_per_pass_always_full": 1.534,
-      "tokens_per_second": 7.942,
+      "tokens_per_second": 7.928,
       "vs_today": {
-       "speedup": 1.368,
+       "speedup": 1.365,
        "ci95": [
-        1.361,
-        1.375
+        1.358,
+        1.373
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.23,
+       "speedup": 1.228,
        "ci95": [
-        1.224,
-        1.236
+        1.222,
+        1.234
        ]
       }
      },
@@ -1842,19 +1842,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.77,
       "tokens_per_pass_always_full": 1.83,
-      "tokens_per_second": 8.481,
+      "tokens_per_second": 8.468,
       "vs_today": {
-       "speedup": 1.461,
+       "speedup": 1.458,
        "ci95": [
-        1.45,
-        1.472
+        1.447,
+        1.47
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.313,
+       "speedup": 1.311,
        "ci95": [
-        1.304,
-        1.324
+        1.302,
+        1.322
        ]
       }
      },
@@ -1862,19 +1862,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.849,
       "tokens_per_pass_always_full": 1.969,
-      "tokens_per_second": 8.587,
+      "tokens_per_second": 8.574,
       "vs_today": {
-       "speedup": 1.479,
+       "speedup": 1.477,
        "ci95": [
-        1.467,
-        1.492
+        1.465,
+        1.49
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.33,
+       "speedup": 1.328,
        "ci95": [
-        1.319,
-        1.342
+        1.317,
+        1.34
        ]
       }
      },
@@ -1882,19 +1882,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.891,
       "tokens_per_pass_always_full": 2.094,
-      "tokens_per_second": 8.656,
+      "tokens_per_second": 8.643,
       "vs_today": {
-       "speedup": 1.491,
+       "speedup": 1.489,
        "ci95": [
-        1.478,
-        1.506
+        1.475,
+        1.503
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.341,
+       "speedup": 1.339,
        "ci95": [
-        1.329,
-        1.354
+        1.327,
+        1.352
        ]
       }
      },
@@ -1902,19 +1902,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.895,
       "tokens_per_pass_always_full": 2.126,
-      "tokens_per_second": 8.659,
+      "tokens_per_second": 8.646,
       "vs_today": {
-       "speedup": 1.491,
+       "speedup": 1.489,
        "ci95": [
-        1.478,
-        1.506
+        1.476,
+        1.504
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.341,
+       "speedup": 1.339,
        "ci95": [
-        1.329,
-        1.354
+        1.327,
+        1.352
        ]
       }
      }
@@ -1924,19 +1924,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.564,
       "tokens_per_pass_always_full": 1.566,
-      "tokens_per_second": 8.135,
+      "tokens_per_second": 8.121,
       "vs_today": {
-       "speedup": 1.401,
+       "speedup": 1.399,
        "ci95": [
-        1.394,
-        1.409
+        1.391,
+        1.406
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.26,
+       "speedup": 1.258,
        "ci95": [
-        1.253,
-        1.267
+        1.251,
+        1.265
        ]
       }
      },
@@ -1944,19 +1944,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.847,
       "tokens_per_pass_always_full": 1.896,
-      "tokens_per_second": 8.801,
+      "tokens_per_second": 8.787,
       "vs_today": {
-       "speedup": 1.516,
+       "speedup": 1.513,
        "ci95": [
-        1.504,
-        1.529
+        1.501,
+        1.526
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.363,
+       "speedup": 1.361,
        "ci95": [
-        1.352,
-        1.375
+        1.35,
+        1.372
        ]
       }
      },
@@ -1964,19 +1964,19 @@
       "threshold": 0.4,
       "tokens_per_pass": 1.869,
       "tokens_per_pass_always_full": 2.064,
-      "tokens_per_second": 8.972,
+      "tokens_per_second": 8.958,
       "vs_today": {
-       "speedup": 1.545,
+       "speedup": 1.543,
        "ci95": [
-        1.531,
-        1.559
+        1.529,
+        1.557
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.389,
+       "speedup": 1.387,
        "ci95": [
-        1.377,
-        1.402
+        1.375,
+        1.4
        ]
       }
      },
@@ -1984,19 +1984,19 @@
       "threshold": 0.4,
       "tokens_per_pass": 1.91,
       "tokens_per_pass_always_full": 2.229,
-      "tokens_per_second": 9.079,
+      "tokens_per_second": 9.066,
       "vs_today": {
-       "speedup": 1.564,
+       "speedup": 1.561,
        "ci95": [
-        1.549,
-        1.579
+        1.547,
+        1.577
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.406,
+       "speedup": 1.404,
        "ci95": [
-        1.393,
-        1.42
+        1.391,
+        1.418
        ]
       }
      },
@@ -2004,19 +2004,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 2.033,
       "tokens_per_pass_always_full": 2.279,
-      "tokens_per_second": 9.087,
+      "tokens_per_second": 9.074,
       "vs_today": {
-       "speedup": 1.565,
+       "speedup": 1.563,
        "ci95": [
-        1.549,
-        1.583
+        1.546,
+        1.581
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.407,
+       "speedup": 1.405,
        "ci95": [
-        1.393,
-        1.424
+        1.391,
+        1.422
        ]
       }
      }
@@ -2026,19 +2026,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 2.0,
       "tokens_per_pass_always_full": 2.0,
-      "tokens_per_second": 10.978,
+      "tokens_per_second": 10.957,
       "vs_today": {
-       "speedup": 1.891,
+       "speedup": 1.887,
        "ci95": [
-        1.891,
-        1.891
+        1.887,
+        1.887
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.7,
+       "speedup": 1.697,
        "ci95": [
-        1.7,
-        1.7
+        1.697,
+        1.697
        ]
       }
      },
@@ -2046,19 +2046,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 3.0,
       "tokens_per_pass_always_full": 3.0,
-      "tokens_per_second": 14.307,
+      "tokens_per_second": 14.284,
       "vs_today": {
-       "speedup": 2.464,
+       "speedup": 2.46,
        "ci95": [
-        2.464,
-        2.464
+        2.46,
+        2.46
        ]
       },
       "vs_overlapped": {
-       "speedup": 2.216,
+       "speedup": 2.212,
        "ci95": [
-        2.216,
-        2.216
+        2.212,
+        2.212
        ]
       }
      },
@@ -2066,19 +2066,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 4.0,
       "tokens_per_pass_always_full": 4.0,
-      "tokens_per_second": 16.865,
+      "tokens_per_second": 16.84,
       "vs_today": {
-       "speedup": 2.904,
+       "speedup": 2.9,
        "ci95": [
-        2.904,
-        2.905
+        2.9,
+        2.9
        ]
       },
       "vs_overlapped": {
-       "speedup": 2.612,
+       "speedup": 2.608,
        "ci95": [
-        2.612,
-        2.612
+        2.608,
+        2.608
        ]
       }
      },
@@ -2086,19 +2086,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 5.999,
       "tokens_per_pass_always_full": 5.999,
-      "tokens_per_second": 20.535,
+      "tokens_per_second": 20.51,
       "vs_today": {
-       "speedup": 3.536,
+       "speedup": 3.532,
        "ci95": [
-        3.536,
-        3.537
+        3.532,
+        3.533
        ]
       },
       "vs_overlapped": {
-       "speedup": 3.18,
+       "speedup": 3.176,
        "ci95": [
-        3.18,
-        3.181
+        3.176,
+        3.177
        ]
       }
      },
@@ -2106,19 +2106,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 7.998,
       "tokens_per_pass_always_full": 7.998,
-      "tokens_per_second": 23.041,
+      "tokens_per_second": 23.018,
       "vs_today": {
-       "speedup": 3.968,
+       "speedup": 3.964,
        "ci95": [
-        3.968,
-        3.968
+        3.964,
+        3.965
        ]
       },
       "vs_overlapped": {
-       "speedup": 3.568,
+       "speedup": 3.565,
        "ci95": [
-        3.568,
-        3.569
+        3.565,
+        3.565
        ]
       }
      }
@@ -2141,18 +2141,18 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.11,
-      "tokens_per_second": 3.881,
+      "tokens_per_second": 3.879,
       "vs_today": {
        "speedup": 1.105,
        "ci95": [
-        1.1,
+        1.099,
         1.11
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.077,
+       "speedup": 1.076,
        "ci95": [
-        1.072,
+        1.071,
         1.082
        ]
       }
@@ -2161,18 +2161,18 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.138,
-      "tokens_per_second": 3.881,
+      "tokens_per_second": 3.879,
       "vs_today": {
        "speedup": 1.105,
        "ci95": [
-        1.1,
+        1.099,
         1.11
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.077,
+       "speedup": 1.076,
        "ci95": [
-        1.072,
+        1.071,
         1.082
        ]
       }
@@ -2181,18 +2181,18 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.147,
-      "tokens_per_second": 3.881,
+      "tokens_per_second": 3.879,
       "vs_today": {
        "speedup": 1.105,
        "ci95": [
-        1.1,
+        1.099,
         1.11
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.077,
+       "speedup": 1.076,
        "ci95": [
-        1.072,
+        1.071,
         1.082
        ]
       }
@@ -2201,18 +2201,18 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.153,
-      "tokens_per_second": 3.881,
+      "tokens_per_second": 3.879,
       "vs_today": {
        "speedup": 1.105,
        "ci95": [
-        1.1,
+        1.099,
         1.11
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.077,
+       "speedup": 1.076,
        "ci95": [
-        1.072,
+        1.071,
         1.082
        ]
       }
@@ -2221,18 +2221,18 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.155,
-      "tokens_per_second": 3.881,
+      "tokens_per_second": 3.879,
       "vs_today": {
        "speedup": 1.105,
        "ci95": [
-        1.1,
+        1.099,
         1.11
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.077,
+       "speedup": 1.076,
        "ci95": [
-        1.072,
+        1.071,
         1.082
        ]
       }
@@ -2243,19 +2243,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.33,
       "tokens_per_pass_always_full": 1.33,
-      "tokens_per_second": 4.474,
+      "tokens_per_second": 4.469,
       "vs_today": {
-       "speedup": 1.274,
+       "speedup": 1.272,
        "ci95": [
-        1.266,
-        1.281
+        1.265,
+        1.28
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.241,
+       "speedup": 1.24,
        "ci95": [
-        1.234,
-        1.248
+        1.233,
+        1.247
        ]
       }
      },
@@ -2263,19 +2263,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.397,
       "tokens_per_pass_always_full": 1.424,
-      "tokens_per_second": 4.599,
+      "tokens_per_second": 4.594,
       "vs_today": {
-       "speedup": 1.309,
+       "speedup": 1.308,
        "ci95": [
-        1.3,
-        1.319
+        1.298,
+        1.318
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.276,
+       "speedup": 1.275,
        "ci95": [
-        1.266,
-        1.286
+        1.265,
+        1.284
        ]
       }
      },
@@ -2283,7 +2283,27 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.399,
       "tokens_per_pass_always_full": 1.441,
-      "tokens_per_second": 4.6,
+      "tokens_per_second": 4.595,
+      "vs_today": {
+       "speedup": 1.308,
+       "ci95": [
+        1.298,
+        1.318
+       ]
+      },
+      "vs_overlapped": {
+       "speedup": 1.275,
+       "ci95": [
+        1.265,
+        1.285
+       ]
+      }
+     },
+     "6": {
+      "threshold": 0.08,
+      "tokens_per_pass": 1.402,
+      "tokens_per_pass_always_full": 1.451,
+      "tokens_per_second": 4.601,
       "vs_today": {
        "speedup": 1.31,
        "ci95": [
@@ -2292,30 +2312,10 @@
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.276,
+       "speedup": 1.277,
        "ci95": [
         1.267,
-        1.286
-       ]
-      }
-     },
-     "6": {
-      "threshold": 0.08,
-      "tokens_per_pass": 1.402,
-      "tokens_per_pass_always_full": 1.451,
-      "tokens_per_second": 4.606,
-      "vs_today": {
-       "speedup": 1.312,
-       "ci95": [
-        1.302,
-        1.322
-       ]
-      },
-      "vs_overlapped": {
-       "speedup": 1.278,
-       "ci95": [
-        1.268,
-        1.288
+        1.287
        ]
       }
      },
@@ -2323,19 +2323,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.402,
       "tokens_per_pass_always_full": 1.451,
-      "tokens_per_second": 4.606,
+      "tokens_per_second": 4.601,
       "vs_today": {
-       "speedup": 1.312,
+       "speedup": 1.31,
        "ci95": [
-        1.302,
-        1.322
+        1.3,
+        1.32
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.278,
+       "speedup": 1.277,
        "ci95": [
-        1.268,
-        1.288
+        1.267,
+        1.287
        ]
       }
      }
@@ -2345,19 +2345,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.4,
       "tokens_per_pass_always_full": 1.4,
-      "tokens_per_second": 4.707,
+      "tokens_per_second": 4.702,
       "vs_today": {
-       "speedup": 1.34,
+       "speedup": 1.339,
        "ci95": [
-        1.333,
-        1.348
+        1.331,
+        1.347
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.306,
+       "speedup": 1.305,
        "ci95": [
-        1.299,
-        1.314
+        1.297,
+        1.312
        ]
       }
      },
@@ -2365,19 +2365,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.533,
       "tokens_per_pass_always_full": 1.574,
-      "tokens_per_second": 4.992,
+      "tokens_per_second": 4.987,
       "vs_today": {
-       "speedup": 1.421,
+       "speedup": 1.42,
        "ci95": [
-        1.411,
-        1.432
+        1.409,
+        1.431
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.385,
+       "speedup": 1.384,
        "ci95": [
-        1.375,
-        1.396
+        1.373,
+        1.394
        ]
       }
      },
@@ -2385,19 +2385,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.549,
       "tokens_per_pass_always_full": 1.628,
-      "tokens_per_second": 5.006,
+      "tokens_per_second": 5.0,
       "vs_today": {
-       "speedup": 1.425,
+       "speedup": 1.424,
        "ci95": [
-        1.414,
-        1.437
+        1.412,
+        1.436
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.389,
+       "speedup": 1.388,
        "ci95": [
-        1.378,
-        1.401
+        1.377,
+        1.399
        ]
       }
      },
@@ -2405,19 +2405,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.558,
       "tokens_per_pass_always_full": 1.67,
-      "tokens_per_second": 5.027,
+      "tokens_per_second": 5.022,
       "vs_today": {
-       "speedup": 1.431,
+       "speedup": 1.43,
        "ci95": [
-        1.42,
-        1.444
+        1.418,
+        1.442
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.395,
+       "speedup": 1.393,
        "ci95": [
-        1.384,
-        1.407
+        1.382,
+        1.405
        ]
       }
      },
@@ -2425,19 +2425,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.558,
       "tokens_per_pass_always_full": 1.674,
-      "tokens_per_second": 5.027,
+      "tokens_per_second": 5.022,
       "vs_today": {
-       "speedup": 1.431,
+       "speedup": 1.43,
        "ci95": [
-        1.42,
-        1.444
+        1.418,
+        1.442
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.395,
+       "speedup": 1.393,
        "ci95": [
-        1.384,
-        1.407
+        1.382,
+        1.405
        ]
       }
      }
@@ -2447,19 +2447,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.408,
       "tokens_per_pass_always_full": 1.408,
-      "tokens_per_second": 4.733,
+      "tokens_per_second": 4.727,
       "vs_today": {
-       "speedup": 1.348,
+       "speedup": 1.346,
        "ci95": [
-        1.339,
-        1.357
+        1.338,
+        1.355
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.313,
+       "speedup": 1.312,
        "ci95": [
-        1.305,
-        1.322
+        1.304,
+        1.321
        ]
       }
      },
@@ -2467,19 +2467,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.549,
       "tokens_per_pass_always_full": 1.582,
-      "tokens_per_second": 5.011,
+      "tokens_per_second": 5.005,
       "vs_today": {
-       "speedup": 1.427,
+       "speedup": 1.425,
        "ci95": [
-        1.415,
-        1.44
+        1.413,
+        1.438
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.39,
+       "speedup": 1.389,
        "ci95": [
-        1.379,
-        1.403
+        1.377,
+        1.401
        ]
       }
      },
@@ -2487,19 +2487,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.582,
       "tokens_per_pass_always_full": 1.649,
-      "tokens_per_second": 5.053,
+      "tokens_per_second": 5.048,
       "vs_today": {
-       "speedup": 1.439,
+       "speedup": 1.437,
        "ci95": [
-        1.426,
-        1.453
+        1.424,
+        1.451
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.402,
+       "speedup": 1.401,
        "ci95": [
-        1.389,
-        1.416
+        1.388,
+        1.414
        ]
       }
      },
@@ -2507,19 +2507,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.596,
       "tokens_per_pass_always_full": 1.696,
-      "tokens_per_second": 5.074,
+      "tokens_per_second": 5.068,
       "vs_today": {
-       "speedup": 1.445,
+       "speedup": 1.443,
        "ci95": [
-        1.431,
-        1.46
+        1.429,
+        1.458
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.408,
+       "speedup": 1.406,
        "ci95": [
-        1.395,
-        1.422
+        1.393,
+        1.421
        ]
       }
      },
@@ -2527,19 +2527,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.597,
       "tokens_per_pass_always_full": 1.708,
-      "tokens_per_second": 5.074,
+      "tokens_per_second": 5.068,
       "vs_today": {
-       "speedup": 1.445,
+       "speedup": 1.443,
        "ci95": [
-        1.431,
-        1.459
+        1.429,
+        1.458
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.408,
+       "speedup": 1.406,
        "ci95": [
-        1.394,
-        1.422
+        1.393,
+        1.421
        ]
       }
      }
@@ -2549,19 +2549,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.495,
       "tokens_per_pass_always_full": 1.495,
-      "tokens_per_second": 5.024,
+      "tokens_per_second": 5.018,
       "vs_today": {
-       "speedup": 1.43,
+       "speedup": 1.429,
        "ci95": [
-        1.422,
-        1.44
+        1.42,
+        1.439
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.394,
+       "speedup": 1.392,
        "ci95": [
-        1.386,
-        1.404
+        1.384,
+        1.402
        ]
       }
      },
@@ -2569,19 +2569,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.717,
       "tokens_per_pass_always_full": 1.737,
-      "tokens_per_second": 5.491,
+      "tokens_per_second": 5.485,
       "vs_today": {
-       "speedup": 1.563,
+       "speedup": 1.562,
        "ci95": [
-        1.549,
-        1.58
+        1.548,
+        1.578
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.524,
+       "speedup": 1.522,
        "ci95": [
-        1.51,
-        1.54
+        1.508,
+        1.538
        ]
       }
      },
@@ -2589,19 +2589,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.798,
       "tokens_per_pass_always_full": 1.86,
-      "tokens_per_second": 5.613,
+      "tokens_per_second": 5.607,
       "vs_today": {
-       "speedup": 1.598,
+       "speedup": 1.597,
        "ci95": [
-        1.582,
-        1.618
+        1.58,
+        1.616
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.558,
+       "speedup": 1.556,
        "ci95": [
-        1.542,
-        1.577
+        1.54,
+        1.575
        ]
       }
      },
@@ -2609,19 +2609,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.836,
       "tokens_per_pass_always_full": 1.953,
-      "tokens_per_second": 5.657,
+      "tokens_per_second": 5.652,
       "vs_today": {
-       "speedup": 1.611,
+       "speedup": 1.609,
        "ci95": [
-        1.592,
-        1.632
+        1.591,
+        1.63
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.57,
+       "speedup": 1.568,
        "ci95": [
-        1.552,
-        1.59
+        1.55,
+        1.588
        ]
       }
      },
@@ -2629,19 +2629,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.838,
       "tokens_per_pass_always_full": 1.978,
-      "tokens_per_second": 5.658,
+      "tokens_per_second": 5.652,
       "vs_today": {
-       "speedup": 1.611,
+       "speedup": 1.609,
        "ci95": [
-        1.593,
-        1.632
+        1.591,
+        1.631
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.57,
+       "speedup": 1.568,
        "ci95": [
-        1.552,
-        1.591
+        1.551,
+        1.589
        ]
       }
      }
@@ -2651,19 +2651,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.548,
       "tokens_per_pass_always_full": 1.548,
-      "tokens_per_second": 5.204,
+      "tokens_per_second": 5.198,
       "vs_today": {
-       "speedup": 1.482,
+       "speedup": 1.48,
        "ci95": [
-        1.472,
-        1.493
+        1.47,
+        1.491
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.444,
+       "speedup": 1.442,
        "ci95": [
-        1.434,
-        1.455
+        1.432,
+        1.453
        ]
       }
      },
@@ -2671,19 +2671,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.805,
       "tokens_per_pass_always_full": 1.844,
-      "tokens_per_second": 5.817,
+      "tokens_per_second": 5.811,
       "vs_today": {
-       "speedup": 1.656,
+       "speedup": 1.654,
        "ci95": [
-        1.639,
-        1.676
+        1.637,
+        1.674
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.614,
+       "speedup": 1.612,
        "ci95": [
-        1.597,
-        1.633
+        1.595,
+        1.631
        ]
       }
      },
@@ -2691,19 +2691,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.919,
       "tokens_per_pass_always_full": 2.01,
-      "tokens_per_second": 6.034,
+      "tokens_per_second": 6.028,
       "vs_today": {
-       "speedup": 1.718,
+       "speedup": 1.716,
        "ci95": [
-        1.695,
-        1.743
+        1.694,
+        1.741
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.674,
+       "speedup": 1.673,
        "ci95": [
-        1.652,
-        1.698
+        1.651,
+        1.697
        ]
       }
      },
@@ -2711,19 +2711,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.99,
       "tokens_per_pass_always_full": 2.159,
-      "tokens_per_second": 6.162,
+      "tokens_per_second": 6.156,
       "vs_today": {
-       "speedup": 1.755,
+       "speedup": 1.753,
        "ci95": [
-        1.728,
-        1.783
+        1.727,
+        1.781
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.71,
+       "speedup": 1.708,
        "ci95": [
-        1.684,
-        1.738
+        1.683,
+        1.736
        ]
       }
      },
@@ -2731,19 +2731,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.995,
       "tokens_per_pass_always_full": 2.21,
-      "tokens_per_second": 6.163,
+      "tokens_per_second": 6.157,
       "vs_today": {
-       "speedup": 1.755,
+       "speedup": 1.753,
        "ci95": [
-        1.729,
-        1.783
+        1.727,
+        1.782
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.71,
+       "speedup": 1.709,
        "ci95": [
-        1.685,
-        1.738
+        1.683,
+        1.736
        ]
       }
      }
@@ -2753,19 +2753,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.491,
       "tokens_per_pass_always_full": 1.497,
-      "tokens_per_second": 4.974,
+      "tokens_per_second": 4.969,
       "vs_today": {
-       "speedup": 1.416,
+       "speedup": 1.415,
        "ci95": [
-        1.408,
-        1.426
+        1.406,
+        1.424
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.38,
+       "speedup": 1.379,
        "ci95": [
-        1.372,
-        1.389
+        1.37,
+        1.388
        ]
       }
      },
@@ -2773,19 +2773,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.729,
       "tokens_per_pass_always_full": 1.762,
-      "tokens_per_second": 5.533,
+      "tokens_per_second": 5.528,
       "vs_today": {
-       "speedup": 1.575,
+       "speedup": 1.574,
        "ci95": [
-        1.561,
-        1.592
+        1.559,
+        1.59
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.535,
+       "speedup": 1.534,
        "ci95": [
-        1.521,
-        1.551
+        1.52,
+        1.55
        ]
       }
      },
@@ -2793,19 +2793,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.821,
       "tokens_per_pass_always_full": 1.874,
-      "tokens_per_second": 5.651,
+      "tokens_per_second": 5.646,
       "vs_today": {
-       "speedup": 1.609,
+       "speedup": 1.608,
        "ci95": [
-        1.592,
-        1.628
+        1.591,
+        1.627
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.568,
+       "speedup": 1.567,
        "ci95": [
-        1.552,
-        1.587
+        1.55,
+        1.585
        ]
       }
      },
@@ -2813,19 +2813,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.884,
       "tokens_per_pass_always_full": 1.989,
-      "tokens_per_second": 5.753,
+      "tokens_per_second": 5.748,
       "vs_today": {
-       "speedup": 1.638,
+       "speedup": 1.637,
        "ci95": [
-        1.619,
-        1.66
+        1.617,
+        1.658
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.597,
+       "speedup": 1.595,
        "ci95": [
-        1.577,
-        1.617
+        1.576,
+        1.616
        ]
       }
      },
@@ -2833,19 +2833,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.889,
       "tokens_per_pass_always_full": 2.019,
-      "tokens_per_second": 5.755,
+      "tokens_per_second": 5.749,
       "vs_today": {
-       "speedup": 1.639,
+       "speedup": 1.637,
        "ci95": [
-        1.618,
-        1.66
+        1.617,
+        1.659
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.597,
+       "speedup": 1.595,
        "ci95": [
-        1.577,
-        1.618
+        1.576,
+        1.616
        ]
       }
      }
@@ -2855,19 +2855,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.539,
       "tokens_per_pass_always_full": 1.539,
-      "tokens_per_second": 4.986,
+      "tokens_per_second": 4.98,
       "vs_today": {
-       "speedup": 1.42,
+       "speedup": 1.418,
        "ci95": [
-        1.412,
-        1.428
+        1.41,
+        1.426
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.383,
+       "speedup": 1.382,
        "ci95": [
-        1.376,
-        1.391
+        1.374,
+        1.39
        ]
       }
      },
@@ -2875,19 +2875,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.837,
       "tokens_per_pass_always_full": 1.84,
-      "tokens_per_second": 5.578,
+      "tokens_per_second": 5.572,
       "vs_today": {
-       "speedup": 1.588,
+       "speedup": 1.587,
        "ci95": [
-        1.574,
-        1.604
+        1.573,
+        1.602
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.548,
+       "speedup": 1.546,
        "ci95": [
-        1.534,
-        1.563
+        1.533,
+        1.562
        ]
       }
      },
@@ -2895,19 +2895,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.912,
       "tokens_per_pass_always_full": 1.982,
-      "tokens_per_second": 5.72,
+      "tokens_per_second": 5.714,
       "vs_today": {
-       "speedup": 1.629,
+       "speedup": 1.627,
        "ci95": [
-        1.613,
-        1.646
+        1.611,
+        1.645
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.587,
+       "speedup": 1.586,
        "ci95": [
-        1.572,
-        1.605
+        1.57,
+        1.603
        ]
       }
      },
@@ -2915,19 +2915,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.969,
       "tokens_per_pass_always_full": 2.113,
-      "tokens_per_second": 5.816,
+      "tokens_per_second": 5.811,
       "vs_today": {
-       "speedup": 1.656,
+       "speedup": 1.655,
        "ci95": [
-        1.639,
-        1.676
+        1.637,
+        1.675
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.614,
+       "speedup": 1.612,
        "ci95": [
-        1.597,
-        1.634
+        1.595,
+        1.632
        ]
       }
      },
@@ -2935,19 +2935,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.974,
       "tokens_per_pass_always_full": 2.146,
-      "tokens_per_second": 5.821,
+      "tokens_per_second": 5.815,
       "vs_today": {
-       "speedup": 1.658,
+       "speedup": 1.656,
        "ci95": [
-        1.639,
-        1.678
+        1.638,
+        1.676
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.615,
+       "speedup": 1.614,
        "ci95": [
-        1.598,
-        1.635
+        1.596,
+        1.633
        ]
       }
      }
@@ -2957,19 +2957,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.574,
       "tokens_per_pass_always_full": 1.574,
-      "tokens_per_second": 5.114,
+      "tokens_per_second": 5.108,
       "vs_today": {
-       "speedup": 1.456,
+       "speedup": 1.455,
        "ci95": [
-        1.447,
-        1.466
+        1.446,
+        1.464
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.419,
+       "speedup": 1.418,
        "ci95": [
-        1.411,
-        1.428
+        1.409,
+        1.427
        ]
       }
      },
@@ -2977,19 +2977,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.902,
       "tokens_per_pass_always_full": 1.913,
-      "tokens_per_second": 5.818,
+      "tokens_per_second": 5.812,
       "vs_today": {
-       "speedup": 1.656,
+       "speedup": 1.655,
        "ci95": [
-        1.64,
-        1.674
+        1.638,
+        1.672
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.614,
+       "speedup": 1.613,
        "ci95": [
-        1.598,
-        1.631
+        1.596,
+        1.629
        ]
       }
      },
@@ -2997,19 +2997,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 2.02,
       "tokens_per_pass_always_full": 2.09,
-      "tokens_per_second": 6.019,
+      "tokens_per_second": 6.013,
       "vs_today": {
-       "speedup": 1.714,
+       "speedup": 1.712,
        "ci95": [
-        1.694,
-        1.736
+        1.692,
+        1.734
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.67,
+       "speedup": 1.669,
        "ci95": [
-        1.651,
-        1.692
+        1.649,
+        1.69
        ]
       }
      },
@@ -3017,19 +3017,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 2.116,
       "tokens_per_pass_always_full": 2.266,
-      "tokens_per_second": 6.188,
+      "tokens_per_second": 6.182,
       "vs_today": {
-       "speedup": 1.762,
+       "speedup": 1.76,
        "ci95": [
-        1.738,
-        1.788
+        1.737,
+        1.786
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.717,
+       "speedup": 1.716,
        "ci95": [
-        1.694,
-        1.743
+        1.692,
+        1.741
        ]
       }
      },
@@ -3037,19 +3037,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 2.124,
       "tokens_per_pass_always_full": 2.322,
-      "tokens_per_second": 6.197,
+      "tokens_per_second": 6.191,
       "vs_today": {
-       "speedup": 1.765,
+       "speedup": 1.763,
        "ci95": [
-        1.74,
-        1.791
+        1.738,
+        1.789
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.72,
+       "speedup": 1.718,
        "ci95": [
-        1.696,
-        1.745
+        1.694,
+        1.744
        ]
       }
      }
@@ -3059,19 +3059,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 2.0,
       "tokens_per_pass_always_full": 2.0,
-      "tokens_per_second": 6.722,
+      "tokens_per_second": 6.714,
       "vs_today": {
-       "speedup": 1.914,
+       "speedup": 1.912,
        "ci95": [
-        1.914,
-        1.914
+        1.912,
+        1.912
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.865,
+       "speedup": 1.863,
        "ci95": [
-        1.865,
-        1.865
+        1.863,
+        1.863
        ]
       }
      },
@@ -3079,19 +3079,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 2.933,
       "tokens_per_pass_always_full": 2.933,
-      "tokens_per_second": 9.225,
+      "tokens_per_second": 9.215,
       "vs_today": {
-       "speedup": 2.627,
+       "speedup": 2.624,
        "ci95": [
-        2.627,
-        2.627
+        2.624,
+        2.624
        ]
       },
       "vs_overlapped": {
-       "speedup": 2.56,
+       "speedup": 2.557,
        "ci95": [
-        2.56,
-        2.56
+        2.557,
+        2.557
        ]
       }
      },
@@ -3099,19 +3099,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 4.0,
       "tokens_per_pass_always_full": 4.0,
-      "tokens_per_second": 11.665,
+      "tokens_per_second": 11.654,
       "vs_today": {
-       "speedup": 3.322,
+       "speedup": 3.318,
        "ci95": [
-        3.322,
-        3.322
+        3.318,
+        3.318
        ]
       },
       "vs_overlapped": {
-       "speedup": 3.237,
+       "speedup": 3.234,
        "ci95": [
-        3.237,
-        3.237
+        3.234,
+        3.234
        ]
       }
      },
@@ -3119,19 +3119,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 5.867,
       "tokens_per_pass_always_full": 5.867,
-      "tokens_per_second": 15.167,
+      "tokens_per_second": 15.153,
       "vs_today": {
-       "speedup": 4.319,
+       "speedup": 4.315,
        "ci95": [
-        4.319,
-        4.319
+        4.315,
+        4.315
        ]
       },
       "vs_overlapped": {
-       "speedup": 4.209,
+       "speedup": 4.205,
        "ci95": [
-        4.209,
-        4.209
+        4.205,
+        4.205
        ]
       }
      },
@@ -3139,19 +3139,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 8.0,
       "tokens_per_pass_always_full": 8.0,
-      "tokens_per_second": 18.306,
+      "tokens_per_second": 18.292,
       "vs_today": {
-       "speedup": 5.212,
+       "speedup": 5.208,
        "ci95": [
-        5.212,
-        5.212
+        5.208,
+        5.208
        ]
       },
       "vs_overlapped": {
-       "speedup": 5.08,
+       "speedup": 5.076,
        "ci95": [
-        5.08,
-        5.08
+        5.076,
+        5.076
        ]
       }
      }
@@ -3174,19 +3174,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.11,
-      "tokens_per_second": 4.057,
+      "tokens_per_second": 4.055,
       "vs_today": {
        "speedup": 1.155,
        "ci95": [
         1.149,
-        1.161
+        1.16
        ]
       },
       "vs_overlapped": {
        "speedup": 1.095,
        "ci95": [
-        1.09,
-        1.101
+        1.089,
+        1.1
        ]
       }
      },
@@ -3194,19 +3194,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.138,
       "tokens_per_pass_always_full": 1.138,
-      "tokens_per_second": 4.102,
+      "tokens_per_second": 4.1,
       "vs_today": {
-       "speedup": 1.168,
+       "speedup": 1.167,
        "ci95": [
-        1.16,
-        1.176
+        1.159,
+        1.175
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.108,
+       "speedup": 1.107,
        "ci95": [
         1.1,
-        1.115
+        1.114
        ]
       }
      },
@@ -3214,19 +3214,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.138,
       "tokens_per_pass_always_full": 1.147,
-      "tokens_per_second": 4.102,
+      "tokens_per_second": 4.1,
       "vs_today": {
-       "speedup": 1.168,
+       "speedup": 1.167,
        "ci95": [
-        1.16,
-        1.176
+        1.159,
+        1.175
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.108,
+       "speedup": 1.107,
        "ci95": [
         1.1,
-        1.115
+        1.114
        ]
       }
      },
@@ -3234,19 +3234,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.138,
       "tokens_per_pass_always_full": 1.153,
-      "tokens_per_second": 4.102,
+      "tokens_per_second": 4.1,
       "vs_today": {
-       "speedup": 1.168,
+       "speedup": 1.167,
        "ci95": [
-        1.16,
-        1.176
+        1.159,
+        1.175
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.108,
+       "speedup": 1.107,
        "ci95": [
         1.1,
-        1.115
+        1.114
        ]
       }
      },
@@ -3254,19 +3254,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.138,
       "tokens_per_pass_always_full": 1.155,
-      "tokens_per_second": 4.102,
+      "tokens_per_second": 4.1,
       "vs_today": {
-       "speedup": 1.168,
+       "speedup": 1.167,
        "ci95": [
-        1.16,
-        1.176
+        1.159,
+        1.175
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.108,
+       "speedup": 1.107,
        "ci95": [
         1.1,
-        1.115
+        1.114
        ]
       }
      }
@@ -3276,19 +3276,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.33,
       "tokens_per_pass_always_full": 1.33,
-      "tokens_per_second": 4.786,
+      "tokens_per_second": 4.78,
       "vs_today": {
-       "speedup": 1.363,
+       "speedup": 1.361,
        "ci95": [
-        1.355,
-        1.37
+        1.353,
+        1.369
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.292,
+       "speedup": 1.291,
        "ci95": [
-        1.285,
-        1.3
+        1.283,
+        1.298
        ]
       }
      },
@@ -3296,7 +3296,27 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.397,
       "tokens_per_pass_always_full": 1.424,
-      "tokens_per_second": 4.972,
+      "tokens_per_second": 4.966,
+      "vs_today": {
+       "speedup": 1.414,
+       "ci95": [
+        1.403,
+        1.425
+       ]
+      },
+      "vs_overlapped": {
+       "speedup": 1.341,
+       "ci95": [
+        1.331,
+        1.351
+       ]
+      }
+     },
+     "4": {
+      "threshold": 0.08,
+      "tokens_per_pass": 1.399,
+      "tokens_per_pass_always_full": 1.441,
+      "tokens_per_second": 4.971,
       "vs_today": {
        "speedup": 1.416,
        "ci95": [
@@ -3305,30 +3325,10 @@
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.343,
+       "speedup": 1.342,
        "ci95": [
         1.332,
         1.353
-       ]
-      }
-     },
-     "4": {
-      "threshold": 0.08,
-      "tokens_per_pass": 1.399,
-      "tokens_per_pass_always_full": 1.441,
-      "tokens_per_second": 4.977,
-      "vs_today": {
-       "speedup": 1.417,
-       "ci95": [
-        1.406,
-        1.428
-       ]
-      },
-      "vs_overlapped": {
-       "speedup": 1.344,
-       "ci95": [
-        1.334,
-        1.355
        ]
       }
      },
@@ -3336,19 +3336,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.402,
       "tokens_per_pass_always_full": 1.451,
-      "tokens_per_second": 4.985,
+      "tokens_per_second": 4.979,
       "vs_today": {
-       "speedup": 1.419,
+       "speedup": 1.418,
        "ci95": [
-        1.408,
-        1.431
+        1.407,
+        1.429
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.346,
+       "speedup": 1.345,
        "ci95": [
-        1.336,
-        1.357
+        1.334,
+        1.355
        ]
       }
      },
@@ -3356,19 +3356,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.402,
       "tokens_per_pass_always_full": 1.451,
-      "tokens_per_second": 4.985,
+      "tokens_per_second": 4.979,
       "vs_today": {
-       "speedup": 1.419,
+       "speedup": 1.418,
        "ci95": [
-        1.408,
-        1.431
+        1.407,
+        1.429
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.346,
+       "speedup": 1.345,
        "ci95": [
-        1.336,
-        1.357
+        1.334,
+        1.355
        ]
       }
      }
@@ -3378,19 +3378,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.4,
       "tokens_per_pass_always_full": 1.4,
-      "tokens_per_second": 5.035,
+      "tokens_per_second": 5.029,
       "vs_today": {
-       "speedup": 1.434,
+       "speedup": 1.432,
        "ci95": [
-        1.426,
-        1.442
+        1.424,
+        1.441
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.36,
+       "speedup": 1.358,
        "ci95": [
-        1.352,
-        1.368
+        1.35,
+        1.366
        ]
       }
      },
@@ -3398,19 +3398,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.568,
       "tokens_per_pass_always_full": 1.574,
-      "tokens_per_second": 5.476,
+      "tokens_per_second": 5.47,
       "vs_today": {
-       "speedup": 1.559,
+       "speedup": 1.557,
        "ci95": [
-        1.547,
-        1.572
+        1.545,
+        1.571
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.479,
+       "speedup": 1.477,
        "ci95": [
-        1.467,
-        1.491
+        1.465,
+        1.489
        ]
       }
      },
@@ -3418,19 +3418,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.601,
       "tokens_per_pass_always_full": 1.628,
-      "tokens_per_second": 5.524,
+      "tokens_per_second": 5.517,
       "vs_today": {
-       "speedup": 1.573,
+       "speedup": 1.571,
        "ci95": [
-        1.559,
-        1.587
+        1.557,
+        1.586
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.492,
+       "speedup": 1.49,
        "ci95": [
-        1.478,
-        1.505
+        1.477,
+        1.504
        ]
       }
      },
@@ -3438,19 +3438,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.617,
       "tokens_per_pass_always_full": 1.67,
-      "tokens_per_second": 5.564,
+      "tokens_per_second": 5.558,
       "vs_today": {
-       "speedup": 1.584,
+       "speedup": 1.582,
        "ci95": [
-        1.57,
-        1.6
+        1.568,
+        1.598
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.502,
+       "speedup": 1.501,
        "ci95": [
-        1.489,
-        1.518
+        1.487,
+        1.516
        ]
       }
      },
@@ -3458,19 +3458,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.617,
       "tokens_per_pass_always_full": 1.674,
-      "tokens_per_second": 5.564,
+      "tokens_per_second": 5.557,
       "vs_today": {
-       "speedup": 1.584,
+       "speedup": 1.582,
        "ci95": [
-        1.57,
-        1.6
+        1.568,
+        1.598
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.502,
+       "speedup": 1.501,
        "ci95": [
-        1.488,
-        1.518
+        1.487,
+        1.516
        ]
       }
      }
@@ -3480,19 +3480,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.408,
       "tokens_per_pass_always_full": 1.408,
-      "tokens_per_second": 5.063,
+      "tokens_per_second": 5.057,
       "vs_today": {
-       "speedup": 1.442,
+       "speedup": 1.44,
        "ci95": [
-        1.433,
-        1.451
+        1.431,
+        1.45
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.367,
+       "speedup": 1.366,
        "ci95": [
-        1.359,
-        1.376
+        1.357,
+        1.375
        ]
       }
      },
@@ -3500,19 +3500,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.577,
       "tokens_per_pass_always_full": 1.582,
-      "tokens_per_second": 5.504,
+      "tokens_per_second": 5.497,
       "vs_today": {
-       "speedup": 1.567,
+       "speedup": 1.565,
        "ci95": [
-        1.553,
-        1.582
+        1.551,
+        1.58
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.486,
+       "speedup": 1.484,
        "ci95": [
-        1.473,
-        1.5
+        1.471,
+        1.499
        ]
       }
      },
@@ -3520,19 +3520,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.63,
       "tokens_per_pass_always_full": 1.649,
-      "tokens_per_second": 5.589,
+      "tokens_per_second": 5.582,
       "vs_today": {
-       "speedup": 1.591,
+       "speedup": 1.59,
        "ci95": [
-        1.575,
-        1.609
+        1.573,
+        1.607
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.509,
+       "speedup": 1.507,
        "ci95": [
-        1.494,
-        1.525
+        1.492,
+        1.524
        ]
       }
      },
@@ -3540,19 +3540,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.658,
       "tokens_per_pass_always_full": 1.696,
-      "tokens_per_second": 5.627,
+      "tokens_per_second": 5.621,
       "vs_today": {
-       "speedup": 1.602,
+       "speedup": 1.6,
        "ci95": [
-        1.585,
-        1.622
+        1.583,
+        1.62
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.52,
+       "speedup": 1.518,
        "ci95": [
-        1.503,
-        1.538
+        1.501,
+        1.536
        ]
       }
      },
@@ -3560,19 +3560,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.66,
       "tokens_per_pass_always_full": 1.708,
-      "tokens_per_second": 5.627,
+      "tokens_per_second": 5.62,
       "vs_today": {
-       "speedup": 1.602,
+       "speedup": 1.6,
        "ci95": [
-        1.584,
-        1.621
+        1.583,
+        1.62
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.519,
+       "speedup": 1.518,
        "ci95": [
-        1.503,
-        1.538
+        1.501,
+        1.536
        ]
       }
      }
@@ -3582,19 +3582,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.495,
       "tokens_per_pass_always_full": 1.495,
-      "tokens_per_second": 5.375,
+      "tokens_per_second": 5.368,
       "vs_today": {
-       "speedup": 1.53,
+       "speedup": 1.529,
        "ci95": [
-        1.522,
-        1.541
+        1.52,
+        1.539
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.451,
+       "speedup": 1.45,
        "ci95": [
-        1.443,
-        1.461
+        1.441,
+        1.46
        ]
       }
      },
@@ -3602,19 +3602,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.737,
       "tokens_per_pass_always_full": 1.737,
-      "tokens_per_second": 6.037,
+      "tokens_per_second": 6.03,
       "vs_today": {
-       "speedup": 1.719,
+       "speedup": 1.717,
        "ci95": [
-        1.703,
-        1.738
+        1.701,
+        1.736
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.63,
+       "speedup": 1.628,
        "ci95": [
-        1.615,
-        1.648
+        1.613,
+        1.646
        ]
       }
      },
@@ -3622,19 +3622,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.83,
       "tokens_per_pass_always_full": 1.86,
-      "tokens_per_second": 6.278,
+      "tokens_per_second": 6.271,
       "vs_today": {
-       "speedup": 1.788,
+       "speedup": 1.786,
        "ci95": [
-        1.767,
-        1.811
+        1.765,
+        1.809
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.695,
+       "speedup": 1.693,
        "ci95": [
-        1.676,
-        1.718
+        1.674,
+        1.716
        ]
       }
      },
@@ -3642,19 +3642,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.883,
       "tokens_per_pass_always_full": 1.953,
-      "tokens_per_second": 6.383,
+      "tokens_per_second": 6.375,
       "vs_today": {
-       "speedup": 1.817,
+       "speedup": 1.815,
        "ci95": [
-        1.795,
-        1.843
+        1.793,
+        1.841
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.724,
+       "speedup": 1.722,
        "ci95": [
-        1.702,
-        1.748
+        1.7,
+        1.746
        ]
       }
      },
@@ -3662,19 +3662,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.886,
       "tokens_per_pass_always_full": 1.978,
-      "tokens_per_second": 6.385,
+      "tokens_per_second": 6.378,
       "vs_today": {
-       "speedup": 1.818,
+       "speedup": 1.816,
        "ci95": [
-        1.795,
-        1.844
+        1.793,
+        1.842
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.724,
+       "speedup": 1.722,
        "ci95": [
-        1.702,
-        1.749
+        1.7,
+        1.747
        ]
       }
      }
@@ -3684,19 +3684,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.548,
       "tokens_per_pass_always_full": 1.548,
-      "tokens_per_second": 5.567,
+      "tokens_per_second": 5.561,
       "vs_today": {
-       "speedup": 1.585,
+       "speedup": 1.583,
        "ci95": [
-        1.574,
-        1.597
+        1.572,
+        1.595
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.503,
+       "speedup": 1.502,
        "ci95": [
-        1.493,
-        1.515
+        1.491,
+        1.513
        ]
       }
      },
@@ -3704,19 +3704,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.843,
       "tokens_per_pass_always_full": 1.844,
-      "tokens_per_second": 6.412,
+      "tokens_per_second": 6.404,
       "vs_today": {
-       "speedup": 1.826,
+       "speedup": 1.823,
        "ci95": [
-        1.805,
-        1.847
+        1.803,
+        1.845
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.731,
+       "speedup": 1.729,
        "ci95": [
-        1.712,
-        1.752
+        1.71,
+        1.75
        ]
       }
      },
@@ -3724,19 +3724,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.989,
       "tokens_per_pass_always_full": 2.01,
-      "tokens_per_second": 6.79,
+      "tokens_per_second": 6.782,
       "vs_today": {
-       "speedup": 1.933,
+       "speedup": 1.931,
        "ci95": [
-        1.907,
-        1.963
+        1.904,
+        1.961
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.833,
+       "speedup": 1.831,
        "ci95": [
-        1.808,
-        1.862
+        1.806,
+        1.86
        ]
       }
      },
@@ -3744,19 +3744,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 2.095,
       "tokens_per_pass_always_full": 2.159,
-      "tokens_per_second": 7.022,
+      "tokens_per_second": 7.014,
       "vs_today": {
-       "speedup": 1.999,
+       "speedup": 1.997,
        "ci95": [
-        1.967,
-        2.036
+        1.965,
+        2.033
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.896,
+       "speedup": 1.894,
        "ci95": [
-        1.865,
-        1.93
+        1.863,
+        1.928
        ]
       }
      },
@@ -3764,19 +3764,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 2.11,
       "tokens_per_pass_always_full": 2.21,
-      "tokens_per_second": 7.044,
+      "tokens_per_second": 7.036,
       "vs_today": {
-       "speedup": 2.006,
+       "speedup": 2.003,
        "ci95": [
-        1.973,
-        2.043
+        1.971,
+        2.041
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.902,
+       "speedup": 1.9,
        "ci95": [
-        1.871,
-        1.938
+        1.869,
+        1.935
        ]
       }
      }
@@ -3786,19 +3786,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.497,
       "tokens_per_pass_always_full": 1.497,
-      "tokens_per_second": 5.308,
+      "tokens_per_second": 5.301,
       "vs_today": {
-       "speedup": 1.511,
+       "speedup": 1.509,
        "ci95": [
-        1.501,
-        1.521
+        1.5,
+        1.52
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.433,
+       "speedup": 1.431,
        "ci95": [
-        1.424,
-        1.443
+        1.422,
+        1.441
        ]
       }
      },
@@ -3806,19 +3806,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.757,
       "tokens_per_pass_always_full": 1.762,
-      "tokens_per_second": 6.057,
+      "tokens_per_second": 6.05,
       "vs_today": {
-       "speedup": 1.725,
+       "speedup": 1.723,
        "ci95": [
-        1.708,
-        1.743
+        1.706,
+        1.741
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.635,
+       "speedup": 1.634,
        "ci95": [
-        1.62,
-        1.653
+        1.618,
+        1.651
        ]
       }
      },
@@ -3826,19 +3826,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.86,
       "tokens_per_pass_always_full": 1.874,
-      "tokens_per_second": 6.281,
+      "tokens_per_second": 6.273,
       "vs_today": {
-       "speedup": 1.788,
+       "speedup": 1.786,
        "ci95": [
-        1.768,
-        1.811
+        1.766,
+        1.809
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.696,
+       "speedup": 1.694,
        "ci95": [
-        1.676,
-        1.717
+        1.674,
+        1.715
        ]
       }
      },
@@ -3846,19 +3846,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.954,
       "tokens_per_pass_always_full": 1.989,
-      "tokens_per_second": 6.459,
+      "tokens_per_second": 6.452,
       "vs_today": {
-       "speedup": 1.839,
+       "speedup": 1.837,
        "ci95": [
-        1.813,
-        1.866
+        1.811,
+        1.864
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.744,
+       "speedup": 1.742,
        "ci95": [
-        1.72,
-        1.77
+        1.718,
+        1.768
        ]
       }
      },
@@ -3866,19 +3866,19 @@
       "threshold": 0.05,
       "tokens_per_pass": 1.967,
       "tokens_per_pass_always_full": 2.019,
-      "tokens_per_second": 6.47,
+      "tokens_per_second": 6.463,
       "vs_today": {
-       "speedup": 1.842,
+       "speedup": 1.84,
        "ci95": [
-        1.816,
-        1.87
+        1.814,
+        1.868
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.747,
+       "speedup": 1.745,
        "ci95": [
-        1.722,
-        1.773
+        1.72,
+        1.771
        ]
       }
      }
@@ -3888,19 +3888,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.539,
       "tokens_per_pass_always_full": 1.539,
-      "tokens_per_second": 5.321,
+      "tokens_per_second": 5.315,
       "vs_today": {
-       "speedup": 1.515,
+       "speedup": 1.513,
        "ci95": [
-        1.507,
-        1.524
+        1.505,
+        1.522
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.437,
+       "speedup": 1.435,
        "ci95": [
-        1.429,
-        1.445
+        1.427,
+        1.443
        ]
       }
      },
@@ -3908,19 +3908,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.839,
       "tokens_per_pass_always_full": 1.84,
-      "tokens_per_second": 6.153,
+      "tokens_per_second": 6.146,
       "vs_today": {
-       "speedup": 1.752,
+       "speedup": 1.75,
        "ci95": [
-        1.737,
-        1.769
+        1.735,
+        1.767
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.662,
+       "speedup": 1.66,
        "ci95": [
-        1.647,
-        1.678
+        1.645,
+        1.676
        ]
       }
      },
@@ -3928,19 +3928,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.979,
       "tokens_per_pass_always_full": 1.982,
-      "tokens_per_second": 6.412,
+      "tokens_per_second": 6.405,
       "vs_today": {
-       "speedup": 1.826,
+       "speedup": 1.824,
        "ci95": [
-        1.807,
-        1.848
+        1.805,
+        1.846
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.732,
+       "speedup": 1.73,
        "ci95": [
-        1.713,
-        1.752
+        1.711,
+        1.751
        ]
       }
      },
@@ -3948,19 +3948,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 2.05,
       "tokens_per_pass_always_full": 2.113,
-      "tokens_per_second": 6.588,
+      "tokens_per_second": 6.581,
       "vs_today": {
-       "speedup": 1.876,
+       "speedup": 1.874,
        "ci95": [
-        1.853,
-        1.901
+        1.851,
+        1.899
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.779,
+       "speedup": 1.777,
        "ci95": [
-        1.757,
-        1.803
+        1.755,
+        1.801
        ]
       }
      },
@@ -3968,41 +3968,41 @@
       "threshold": 0.16,
       "tokens_per_pass": 2.06,
       "tokens_per_pass_always_full": 2.146,
-      "tokens_per_second": 6.6,
+      "tokens_per_second": 6.593,
       "vs_today": {
-       "speedup": 1.879,
+       "speedup": 1.877,
        "ci95": [
-        1.856,
-        1.905
+        1.854,
+        1.903
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.782,
+       "speedup": 1.78,
        "ci95": [
-        1.76,
-        1.806
+        1.758,
+        1.804
        ]
       }
      }
     },
     "tiny_own": {
      "2": {
-      "threshold": 0.0,
+      "threshold": 0.16,
       "tokens_per_pass": 1.574,
       "tokens_per_pass_always_full": 1.574,
-      "tokens_per_second": 5.459,
+      "tokens_per_second": 5.451,
       "vs_today": {
-       "speedup": 1.554,
+       "speedup": 1.552,
        "ci95": [
-        1.545,
-        1.565
+        1.543,
+        1.562
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.474,
+       "speedup": 1.472,
        "ci95": [
-        1.465,
-        1.484
+        1.463,
+        1.482
        ]
       }
      },
@@ -4010,19 +4010,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.911,
       "tokens_per_pass_always_full": 1.913,
-      "tokens_per_second": 6.413,
+      "tokens_per_second": 6.406,
       "vs_today": {
-       "speedup": 1.826,
+       "speedup": 1.824,
        "ci95": [
-        1.807,
-        1.845
+        1.805,
+        1.843
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.732,
+       "speedup": 1.73,
        "ci95": [
-        1.714,
-        1.75
+        1.712,
+        1.748
        ]
       }
      },
@@ -4030,19 +4030,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 2.071,
       "tokens_per_pass_always_full": 2.09,
-      "tokens_per_second": 6.782,
+      "tokens_per_second": 6.775,
       "vs_today": {
-       "speedup": 1.931,
+       "speedup": 1.929,
        "ci95": [
-        1.906,
-        1.957
+        1.904,
+        1.955
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.831,
+       "speedup": 1.829,
        "ci95": [
-        1.808,
-        1.856
+        1.806,
+        1.854
        ]
       }
      },
@@ -4050,19 +4050,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 2.204,
       "tokens_per_pass_always_full": 2.266,
-      "tokens_per_second": 7.056,
+      "tokens_per_second": 7.049,
       "vs_today": {
-       "speedup": 2.009,
+       "speedup": 2.007,
        "ci95": [
-        1.98,
-        2.042
+        1.978,
+        2.039
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.905,
+       "speedup": 1.903,
        "ci95": [
-        1.877,
-        1.936
+        1.875,
+        1.934
        ]
       }
      },
@@ -4070,19 +4070,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 2.224,
       "tokens_per_pass_always_full": 2.322,
-      "tokens_per_second": 7.083,
+      "tokens_per_second": 7.075,
       "vs_today": {
-       "speedup": 2.017,
+       "speedup": 2.015,
        "ci95": [
-        1.986,
-        2.05
+        1.984,
+        2.048
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.913,
+       "speedup": 1.91,
        "ci95": [
-        1.883,
-        1.944
+        1.881,
+        1.942
        ]
       }
      }
@@ -4092,19 +4092,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 2.0,
       "tokens_per_pass_always_full": 2.0,
-      "tokens_per_second": 7.194,
+      "tokens_per_second": 7.185,
       "vs_today": {
-       "speedup": 2.048,
+       "speedup": 2.046,
        "ci95": [
-        2.048,
-        2.048
+        2.046,
+        2.046
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.943,
+       "speedup": 1.94,
        "ci95": [
-        1.943,
-        1.943
+        1.94,
+        1.94
        ]
       }
      },
@@ -4112,19 +4112,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 2.933,
       "tokens_per_pass_always_full": 2.933,
-      "tokens_per_second": 10.206,
+      "tokens_per_second": 10.194,
       "vs_today": {
-       "speedup": 2.906,
+       "speedup": 2.903,
        "ci95": [
-        2.906,
-        2.906
+        2.903,
+        2.903
        ]
       },
       "vs_overlapped": {
-       "speedup": 2.756,
+       "speedup": 2.753,
        "ci95": [
-        2.756,
-        2.756
+        2.753,
+        2.753
        ]
       }
      },
@@ -4132,19 +4132,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 4.0,
       "tokens_per_pass_always_full": 4.0,
-      "tokens_per_second": 13.395,
+      "tokens_per_second": 13.379,
       "vs_today": {
-       "speedup": 3.814,
+       "speedup": 3.81,
        "ci95": [
-        3.814,
-        3.814
+        3.81,
+        3.81
        ]
       },
       "vs_overlapped": {
-       "speedup": 3.617,
+       "speedup": 3.613,
        "ci95": [
-        3.617,
-        3.617
+        3.613,
+        3.613
        ]
       }
      },
@@ -4152,19 +4152,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 5.867,
       "tokens_per_pass_always_full": 5.867,
-      "tokens_per_second": 18.341,
+      "tokens_per_second": 18.321,
       "vs_today": {
-       "speedup": 5.222,
+       "speedup": 5.217,
        "ci95": [
-        5.222,
-        5.222
+        5.217,
+        5.217
        ]
       },
       "vs_overlapped": {
-       "speedup": 4.953,
+       "speedup": 4.947,
        "ci95": [
-        4.953,
-        4.953
+        4.947,
+        4.947
        ]
       }
      },
@@ -4172,19 +4172,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 8.0,
       "tokens_per_pass_always_full": 8.0,
-      "tokens_per_second": 23.149,
+      "tokens_per_second": 23.126,
       "vs_today": {
-       "speedup": 6.591,
+       "speedup": 6.585,
        "ci95": [
-        6.591,
-        6.591
+        6.585,
+        6.585
        ]
       },
       "vs_overlapped": {
-       "speedup": 6.251,
+       "speedup": 6.245,
        "ci95": [
-        6.251,
-        6.251
+        6.245,
+        6.245
        ]
       }
      }
@@ -4207,19 +4207,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.11,
-      "tokens_per_second": 6.909,
+      "tokens_per_second": 6.903,
       "vs_today": {
-       "speedup": 1.162,
+       "speedup": 1.161,
        "ci95": [
-        1.157,
-        1.168
+        1.156,
+        1.167
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.043,
+       "speedup": 1.042,
        "ci95": [
-        1.038,
-        1.048
+        1.037,
+        1.047
        ]
       }
      },
@@ -4227,19 +4227,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.138,
-      "tokens_per_second": 6.909,
+      "tokens_per_second": 6.903,
       "vs_today": {
-       "speedup": 1.162,
+       "speedup": 1.161,
        "ci95": [
-        1.157,
-        1.168
+        1.156,
+        1.167
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.043,
+       "speedup": 1.042,
        "ci95": [
-        1.038,
-        1.048
+        1.037,
+        1.047
        ]
       }
      },
@@ -4247,19 +4247,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.147,
-      "tokens_per_second": 6.909,
+      "tokens_per_second": 6.903,
       "vs_today": {
-       "speedup": 1.162,
+       "speedup": 1.161,
        "ci95": [
-        1.157,
-        1.168
+        1.156,
+        1.167
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.043,
+       "speedup": 1.042,
        "ci95": [
-        1.038,
-        1.048
+        1.037,
+        1.047
        ]
       }
      },
@@ -4267,19 +4267,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.153,
-      "tokens_per_second": 6.909,
+      "tokens_per_second": 6.903,
       "vs_today": {
-       "speedup": 1.162,
+       "speedup": 1.161,
        "ci95": [
-        1.157,
-        1.168
+        1.156,
+        1.167
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.043,
+       "speedup": 1.042,
        "ci95": [
-        1.038,
-        1.048
+        1.037,
+        1.047
        ]
       }
      },
@@ -4287,19 +4287,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.11,
       "tokens_per_pass_always_full": 1.155,
-      "tokens_per_second": 6.909,
+      "tokens_per_second": 6.903,
       "vs_today": {
-       "speedup": 1.162,
+       "speedup": 1.161,
        "ci95": [
-        1.157,
-        1.168
+        1.156,
+        1.167
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.043,
+       "speedup": 1.042,
        "ci95": [
-        1.038,
-        1.048
+        1.037,
+        1.047
        ]
       }
      }
@@ -4309,19 +4309,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.315,
       "tokens_per_pass_always_full": 1.33,
-      "tokens_per_second": 7.713,
+      "tokens_per_second": 7.7,
       "vs_today": {
-       "speedup": 1.298,
+       "speedup": 1.296,
        "ci95": [
-        1.291,
-        1.305
+        1.289,
+        1.302
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.164,
+       "speedup": 1.162,
        "ci95": [
-        1.158,
-        1.17
+        1.156,
+        1.168
        ]
       }
      },
@@ -4329,19 +4329,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.323,
       "tokens_per_pass_always_full": 1.424,
-      "tokens_per_second": 7.787,
+      "tokens_per_second": 7.775,
       "vs_today": {
-       "speedup": 1.31,
+       "speedup": 1.308,
        "ci95": [
-        1.303,
-        1.317
+        1.301,
+        1.315
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.175,
+       "speedup": 1.173,
        "ci95": [
-        1.168,
-        1.182
+        1.167,
+        1.18
        ]
       }
      },
@@ -4349,19 +4349,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.325,
       "tokens_per_pass_always_full": 1.441,
-      "tokens_per_second": 7.79,
+      "tokens_per_second": 7.778,
       "vs_today": {
-       "speedup": 1.311,
+       "speedup": 1.309,
        "ci95": [
-        1.303,
-        1.318
+        1.301,
+        1.316
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.175,
+       "speedup": 1.174,
        "ci95": [
-        1.169,
-        1.182
+        1.167,
+        1.18
        ]
       }
      },
@@ -4369,19 +4369,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.325,
       "tokens_per_pass_always_full": 1.451,
-      "tokens_per_second": 7.79,
+      "tokens_per_second": 7.778,
       "vs_today": {
-       "speedup": 1.311,
+       "speedup": 1.309,
        "ci95": [
-        1.303,
-        1.318
+        1.301,
+        1.316
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.175,
+       "speedup": 1.174,
        "ci95": [
-        1.169,
-        1.182
+        1.167,
+        1.18
        ]
       }
      },
@@ -4389,19 +4389,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.325,
       "tokens_per_pass_always_full": 1.451,
-      "tokens_per_second": 7.79,
+      "tokens_per_second": 7.778,
       "vs_today": {
-       "speedup": 1.311,
+       "speedup": 1.309,
        "ci95": [
-        1.303,
-        1.318
+        1.301,
+        1.316
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.175,
+       "speedup": 1.174,
        "ci95": [
-        1.169,
-        1.182
+        1.167,
+        1.18
        ]
       }
      }
@@ -4411,19 +4411,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.393,
       "tokens_per_pass_always_full": 1.4,
-      "tokens_per_second": 8.082,
+      "tokens_per_second": 8.067,
       "vs_today": {
-       "speedup": 1.36,
+       "speedup": 1.357,
        "ci95": [
-        1.352,
-        1.368
+        1.35,
+        1.365
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.219,
+       "speedup": 1.217,
        "ci95": [
-        1.213,
-        1.227
+        1.211,
+        1.225
        ]
       }
      },
@@ -4431,19 +4431,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.5,
       "tokens_per_pass_always_full": 1.574,
-      "tokens_per_second": 8.368,
+      "tokens_per_second": 8.353,
       "vs_today": {
-       "speedup": 1.408,
+       "speedup": 1.405,
        "ci95": [
-        1.398,
-        1.418
+        1.396,
+        1.416
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.263,
+       "speedup": 1.26,
        "ci95": [
-        1.254,
-        1.272
+        1.252,
+        1.27
        ]
       }
      },
@@ -4451,19 +4451,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.511,
       "tokens_per_pass_always_full": 1.628,
-      "tokens_per_second": 8.367,
+      "tokens_per_second": 8.352,
       "vs_today": {
-       "speedup": 1.408,
+       "speedup": 1.405,
        "ci95": [
-        1.398,
-        1.419
+        1.395,
+        1.416
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.263,
+       "speedup": 1.26,
        "ci95": [
-        1.254,
-        1.272
+        1.251,
+        1.27
        ]
       }
      },
@@ -4471,19 +4471,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.517,
       "tokens_per_pass_always_full": 1.67,
-      "tokens_per_second": 8.392,
+      "tokens_per_second": 8.377,
       "vs_today": {
-       "speedup": 1.412,
+       "speedup": 1.409,
        "ci95": [
-        1.402,
-        1.423
+        1.399,
+        1.42
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.266,
+       "speedup": 1.264,
        "ci95": [
-        1.257,
-        1.276
+        1.255,
+        1.274
        ]
       }
      },
@@ -4491,19 +4491,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.517,
       "tokens_per_pass_always_full": 1.674,
-      "tokens_per_second": 8.392,
+      "tokens_per_second": 8.377,
       "vs_today": {
-       "speedup": 1.412,
+       "speedup": 1.409,
        "ci95": [
-        1.402,
-        1.423
+        1.399,
+        1.42
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.266,
+       "speedup": 1.264,
        "ci95": [
-        1.257,
-        1.276
+        1.255,
+        1.274
        ]
       }
      }
@@ -4513,19 +4513,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.383,
       "tokens_per_pass_always_full": 1.408,
-      "tokens_per_second": 8.12,
+      "tokens_per_second": 8.107,
       "vs_today": {
-       "speedup": 1.366,
+       "speedup": 1.364,
        "ci95": [
-        1.358,
-        1.375
+        1.356,
+        1.373
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.225,
+       "speedup": 1.223,
        "ci95": [
-        1.218,
-        1.233
+        1.216,
+        1.231
        ]
       }
      },
@@ -4533,19 +4533,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.493,
       "tokens_per_pass_always_full": 1.582,
-      "tokens_per_second": 8.402,
+      "tokens_per_second": 8.389,
       "vs_today": {
-       "speedup": 1.414,
+       "speedup": 1.411,
        "ci95": [
-        1.403,
-        1.425
+        1.401,
+        1.423
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.268,
+       "speedup": 1.266,
        "ci95": [
-        1.258,
-        1.278
+        1.256,
+        1.276
        ]
       }
      },
@@ -4553,19 +4553,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.513,
       "tokens_per_pass_always_full": 1.649,
-      "tokens_per_second": 8.438,
+      "tokens_per_second": 8.424,
       "vs_today": {
-       "speedup": 1.42,
+       "speedup": 1.417,
        "ci95": [
-        1.408,
-        1.432
+        1.406,
+        1.429
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.273,
+       "speedup": 1.271,
        "ci95": [
-        1.263,
-        1.284
+        1.261,
+        1.282
        ]
       }
      },
@@ -4573,19 +4573,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.521,
       "tokens_per_pass_always_full": 1.696,
-      "tokens_per_second": 8.457,
+      "tokens_per_second": 8.444,
       "vs_today": {
-       "speedup": 1.423,
+       "speedup": 1.421,
        "ci95": [
-        1.411,
-        1.435
+        1.409,
+        1.433
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.276,
+       "speedup": 1.274,
        "ci95": [
-        1.265,
-        1.287
+        1.263,
+        1.285
        ]
       }
      },
@@ -4593,19 +4593,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.521,
       "tokens_per_pass_always_full": 1.708,
-      "tokens_per_second": 8.457,
+      "tokens_per_second": 8.443,
       "vs_today": {
-       "speedup": 1.423,
+       "speedup": 1.421,
        "ci95": [
-        1.411,
-        1.435
+        1.409,
+        1.433
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.276,
+       "speedup": 1.274,
        "ci95": [
-        1.265,
-        1.287
+        1.263,
+        1.285
        ]
       }
      }
@@ -4615,19 +4615,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.485,
       "tokens_per_pass_always_full": 1.495,
-      "tokens_per_second": 8.609,
+      "tokens_per_second": 8.593,
       "vs_today": {
-       "speedup": 1.448,
+       "speedup": 1.446,
        "ci95": [
-        1.44,
-        1.458
+        1.437,
+        1.455
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.299,
+       "speedup": 1.297,
        "ci95": [
-        1.291,
-        1.308
+        1.289,
+        1.305
        ]
       }
      },
@@ -4635,19 +4635,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.631,
       "tokens_per_pass_always_full": 1.737,
-      "tokens_per_second": 9.115,
+      "tokens_per_second": 9.1,
       "vs_today": {
-       "speedup": 1.534,
+       "speedup": 1.531,
        "ci95": [
-        1.522,
-        1.548
+        1.519,
+        1.545
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.375,
+       "speedup": 1.373,
        "ci95": [
-        1.365,
-        1.388
+        1.363,
+        1.386
        ]
       }
      },
@@ -4655,19 +4655,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.68,
       "tokens_per_pass_always_full": 1.86,
-      "tokens_per_second": 9.245,
+      "tokens_per_second": 9.23,
       "vs_today": {
-       "speedup": 1.555,
+       "speedup": 1.553,
        "ci95": [
-        1.542,
-        1.571
+        1.54,
+        1.569
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.395,
+       "speedup": 1.393,
        "ci95": [
-        1.383,
-        1.409
+        1.381,
+        1.407
        ]
       }
      },
@@ -4675,19 +4675,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.697,
       "tokens_per_pass_always_full": 1.953,
-      "tokens_per_second": 9.288,
+      "tokens_per_second": 9.273,
       "vs_today": {
-       "speedup": 1.563,
+       "speedup": 1.56,
        "ci95": [
-        1.549,
-        1.579
+        1.547,
+        1.577
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.401,
+       "speedup": 1.399,
        "ci95": [
-        1.389,
-        1.416
+        1.387,
+        1.414
        ]
       }
      },
@@ -4695,19 +4695,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.698,
       "tokens_per_pass_always_full": 1.978,
-      "tokens_per_second": 9.287,
+      "tokens_per_second": 9.272,
       "vs_today": {
-       "speedup": 1.563,
+       "speedup": 1.56,
        "ci95": [
-        1.549,
-        1.579
+        1.546,
+        1.576
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.401,
+       "speedup": 1.399,
        "ci95": [
-        1.389,
-        1.416
+        1.387,
+        1.414
        ]
       }
      }
@@ -4717,19 +4717,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.537,
       "tokens_per_pass_always_full": 1.548,
-      "tokens_per_second": 8.92,
+      "tokens_per_second": 8.903,
       "vs_today": {
-       "speedup": 1.501,
+       "speedup": 1.498,
        "ci95": [
-        1.491,
-        1.512
+        1.488,
+        1.509
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.346,
+       "speedup": 1.343,
        "ci95": [
-        1.337,
-        1.356
+        1.335,
+        1.353
        ]
       }
      },
@@ -4737,19 +4737,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.786,
       "tokens_per_pass_always_full": 1.844,
-      "tokens_per_second": 9.636,
+      "tokens_per_second": 9.62,
       "vs_today": {
-       "speedup": 1.621,
+       "speedup": 1.618,
        "ci95": [
-        1.606,
-        1.639
+        1.603,
+        1.636
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.454,
+       "speedup": 1.452,
        "ci95": [
-        1.44,
-        1.47
+        1.437,
+        1.467
        ]
       }
      },
@@ -4757,19 +4757,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.882,
       "tokens_per_pass_always_full": 2.01,
-      "tokens_per_second": 9.844,
+      "tokens_per_second": 9.828,
       "vs_today": {
-       "speedup": 1.656,
+       "speedup": 1.654,
        "ci95": [
-        1.637,
-        1.677
+        1.634,
+        1.674
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.485,
+       "speedup": 1.483,
        "ci95": [
-        1.468,
-        1.504
+        1.466,
+        1.502
        ]
       }
      },
@@ -4777,19 +4777,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.941,
       "tokens_per_pass_always_full": 2.159,
-      "tokens_per_second": 9.961,
+      "tokens_per_second": 9.944,
       "vs_today": {
-       "speedup": 1.676,
+       "speedup": 1.673,
        "ci95": [
-        1.654,
-        1.699
+        1.651,
+        1.696
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.503,
+       "speedup": 1.501,
        "ci95": [
-        1.484,
-        1.524
+        1.481,
+        1.521
        ]
       }
      },
@@ -4797,19 +4797,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.943,
       "tokens_per_pass_always_full": 2.21,
-      "tokens_per_second": 9.955,
+      "tokens_per_second": 9.939,
       "vs_today": {
-       "speedup": 1.675,
+       "speedup": 1.672,
        "ci95": [
-        1.653,
-        1.698
+        1.65,
+        1.695
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.502,
+       "speedup": 1.5,
        "ci95": [
-        1.483,
-        1.523
+        1.48,
+        1.521
        ]
       }
      }
@@ -4819,19 +4819,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.479,
       "tokens_per_pass_always_full": 1.497,
-      "tokens_per_second": 8.486,
+      "tokens_per_second": 8.472,
       "vs_today": {
-       "speedup": 1.428,
+       "speedup": 1.425,
        "ci95": [
-        1.419,
-        1.437
+        1.417,
+        1.434
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.28,
+       "speedup": 1.278,
        "ci95": [
-        1.273,
-        1.289
+        1.271,
+        1.286
        ]
       }
      },
@@ -4839,19 +4839,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.7,
       "tokens_per_pass_always_full": 1.762,
-      "tokens_per_second": 9.147,
+      "tokens_per_second": 9.133,
       "vs_today": {
-       "speedup": 1.539,
+       "speedup": 1.537,
        "ci95": [
-        1.525,
-        1.554
+        1.523,
+        1.551
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.38,
+       "speedup": 1.378,
        "ci95": [
-        1.368,
-        1.393
+        1.366,
+        1.391
        ]
       }
      },
@@ -4859,19 +4859,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.757,
       "tokens_per_pass_always_full": 1.874,
-      "tokens_per_second": 9.244,
+      "tokens_per_second": 9.23,
       "vs_today": {
-       "speedup": 1.555,
+       "speedup": 1.553,
        "ci95": [
-        1.54,
-        1.572
+        1.538,
+        1.569
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.395,
+       "speedup": 1.393,
        "ci95": [
-        1.382,
-        1.41
+        1.379,
+        1.407
        ]
       }
      },
@@ -4879,19 +4879,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.797,
       "tokens_per_pass_always_full": 1.989,
-      "tokens_per_second": 9.333,
+      "tokens_per_second": 9.32,
       "vs_today": {
-       "speedup": 1.57,
+       "speedup": 1.568,
        "ci95": [
-        1.554,
-        1.588
+        1.552,
+        1.586
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.408,
+       "speedup": 1.406,
        "ci95": [
-        1.394,
-        1.424
+        1.392,
+        1.422
        ]
       }
      },
@@ -4899,19 +4899,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.799,
       "tokens_per_pass_always_full": 2.019,
-      "tokens_per_second": 9.329,
+      "tokens_per_second": 9.315,
       "vs_today": {
-       "speedup": 1.57,
+       "speedup": 1.567,
        "ci95": [
-        1.553,
-        1.588
+        1.551,
+        1.586
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.408,
+       "speedup": 1.406,
        "ci95": [
-        1.393,
-        1.424
+        1.391,
+        1.422
        ]
       }
      }
@@ -4921,19 +4921,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.537,
       "tokens_per_pass_always_full": 1.539,
-      "tokens_per_second": 8.308,
+      "tokens_per_second": 8.293,
       "vs_today": {
-       "speedup": 1.398,
+       "speedup": 1.395,
        "ci95": [
-        1.39,
-        1.406
+        1.388,
+        1.403
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.254,
+       "speedup": 1.251,
        "ci95": [
-        1.247,
-        1.261
+        1.245,
+        1.258
        ]
       }
      },
@@ -4941,19 +4941,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.774,
       "tokens_per_pass_always_full": 1.84,
-      "tokens_per_second": 8.961,
+      "tokens_per_second": 8.947,
       "vs_today": {
-       "speedup": 1.508,
+       "speedup": 1.505,
        "ci95": [
-        1.495,
-        1.521
+        1.493,
+        1.519
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.352,
+       "speedup": 1.35,
        "ci95": [
-        1.341,
-        1.364
+        1.339,
+        1.362
        ]
       }
      },
@@ -4961,19 +4961,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.853,
       "tokens_per_pass_always_full": 1.982,
-      "tokens_per_second": 9.106,
+      "tokens_per_second": 9.091,
       "vs_today": {
-       "speedup": 1.532,
+       "speedup": 1.53,
        "ci95": [
-        1.518,
-        1.548
+        1.516,
+        1.545
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.374,
+       "speedup": 1.372,
        "ci95": [
-        1.362,
-        1.388
+        1.359,
+        1.386
        ]
       }
      },
@@ -4981,19 +4981,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.897,
       "tokens_per_pass_always_full": 2.113,
-      "tokens_per_second": 9.192,
+      "tokens_per_second": 9.178,
       "vs_today": {
-       "speedup": 1.547,
+       "speedup": 1.544,
        "ci95": [
-        1.532,
-        1.563
+        1.529,
+        1.561
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.387,
+       "speedup": 1.385,
        "ci95": [
-        1.374,
-        1.402
+        1.371,
+        1.4
        ]
       }
      },
@@ -5001,19 +5001,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.901,
       "tokens_per_pass_always_full": 2.146,
-      "tokens_per_second": 9.196,
+      "tokens_per_second": 9.182,
       "vs_today": {
-       "speedup": 1.547,
+       "speedup": 1.545,
        "ci95": [
-        1.532,
-        1.564
+        1.53,
+        1.561
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.388,
+       "speedup": 1.386,
        "ci95": [
-        1.374,
-        1.403
+        1.372,
+        1.4
        ]
       }
      }
@@ -5023,19 +5023,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.573,
       "tokens_per_pass_always_full": 1.574,
-      "tokens_per_second": 8.541,
+      "tokens_per_second": 8.525,
       "vs_today": {
-       "speedup": 1.437,
+       "speedup": 1.434,
        "ci95": [
-        1.429,
-        1.446
+        1.426,
+        1.444
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.289,
+       "speedup": 1.286,
        "ci95": [
-        1.281,
-        1.297
+        1.279,
+        1.295
        ]
       }
      },
@@ -5043,19 +5043,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.862,
       "tokens_per_pass_always_full": 1.913,
-      "tokens_per_second": 9.362,
+      "tokens_per_second": 9.347,
       "vs_today": {
-       "speedup": 1.575,
+       "speedup": 1.573,
        "ci95": [
-        1.56,
-        1.591
+        1.557,
+        1.588
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.413,
+       "speedup": 1.41,
        "ci95": [
-        1.399,
-        1.427
+        1.397,
+        1.424
        ]
       }
      },
@@ -5063,19 +5063,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 1.976,
       "tokens_per_pass_always_full": 2.09,
-      "tokens_per_second": 9.587,
+      "tokens_per_second": 9.572,
       "vs_today": {
-       "speedup": 1.613,
+       "speedup": 1.61,
        "ci95": [
-        1.595,
-        1.632
+        1.593,
+        1.629
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.447,
+       "speedup": 1.444,
        "ci95": [
-        1.431,
-        1.464
+        1.429,
+        1.461
        ]
       }
      },
@@ -5083,19 +5083,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 2.053,
       "tokens_per_pass_always_full": 2.266,
-      "tokens_per_second": 9.756,
+      "tokens_per_second": 9.741,
       "vs_today": {
-       "speedup": 1.641,
+       "speedup": 1.639,
        "ci95": [
-        1.621,
-        1.663
+        1.619,
+        1.661
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.472,
+       "speedup": 1.47,
        "ci95": [
-        1.454,
-        1.492
+        1.452,
+        1.49
        ]
       }
      },
@@ -5103,19 +5103,19 @@
       "threshold": 0.3,
       "tokens_per_pass": 2.059,
       "tokens_per_pass_always_full": 2.322,
-      "tokens_per_second": 9.763,
+      "tokens_per_second": 9.748,
       "vs_today": {
-       "speedup": 1.643,
+       "speedup": 1.64,
        "ci95": [
-        1.622,
-        1.665
+        1.62,
+        1.662
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.473,
+       "speedup": 1.471,
        "ci95": [
-        1.455,
-        1.493
+        1.453,
+        1.491
        ]
       }
      }
@@ -5125,19 +5125,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 2.0,
       "tokens_per_pass_always_full": 2.0,
-      "tokens_per_second": 11.479,
+      "tokens_per_second": 11.456,
       "vs_today": {
-       "speedup": 1.931,
+       "speedup": 1.927,
        "ci95": [
-        1.931,
-        1.931
+        1.927,
+        1.927
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.732,
+       "speedup": 1.729,
        "ci95": [
-        1.732,
-        1.732
+        1.729,
+        1.729
        ]
       }
      },
@@ -5145,19 +5145,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 2.933,
       "tokens_per_pass_always_full": 2.933,
-      "tokens_per_second": 14.951,
+      "tokens_per_second": 14.925,
       "vs_today": {
-       "speedup": 2.515,
+       "speedup": 2.511,
        "ci95": [
-        2.515,
-        2.515
+        2.511,
+        2.511
        ]
       },
       "vs_overlapped": {
-       "speedup": 2.256,
+       "speedup": 2.252,
        "ci95": [
-        2.256,
-        2.256
+        2.252,
+        2.252
        ]
       }
      },
@@ -5165,19 +5165,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 4.0,
       "tokens_per_pass_always_full": 4.0,
-      "tokens_per_second": 18.076,
+      "tokens_per_second": 18.048,
       "vs_today": {
-       "speedup": 3.041,
+       "speedup": 3.036,
        "ci95": [
-        3.041,
-        3.041
+        3.036,
+        3.036
        ]
       },
       "vs_overlapped": {
-       "speedup": 2.728,
+       "speedup": 2.723,
        "ci95": [
-        2.728,
-        2.728
+        2.723,
+        2.723
        ]
       }
      },
@@ -5185,19 +5185,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 5.867,
       "tokens_per_pass_always_full": 5.867,
-      "tokens_per_second": 22.121,
+      "tokens_per_second": 22.092,
       "vs_today": {
-       "speedup": 3.722,
+       "speedup": 3.717,
        "ci95": [
-        3.722,
-        3.722
+        3.717,
+        3.717
        ]
       },
       "vs_overlapped": {
-       "speedup": 3.338,
+       "speedup": 3.334,
        "ci95": [
-        3.338,
-        3.338
+        3.334,
+        3.334
        ]
       }
      },
@@ -5205,19 +5205,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 8.0,
       "tokens_per_pass_always_full": 8.0,
-      "tokens_per_second": 25.365,
+      "tokens_per_second": 25.337,
       "vs_today": {
-       "speedup": 4.268,
+       "speedup": 4.263,
        "ci95": [
-        4.268,
-        4.268
+        4.263,
+        4.263
        ]
       },
       "vs_overlapped": {
-       "speedup": 3.827,
+       "speedup": 3.823,
        "ci95": [
-        3.827,
-        3.827
+        3.823,
+        3.823
        ]
       }
      }
@@ -5240,18 +5240,18 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.131,
       "tokens_per_pass_always_full": 1.131,
-      "tokens_per_second": 2.483,
+      "tokens_per_second": 2.482,
       "vs_today": {
        "speedup": 1.121,
        "ci95": [
-        1.116,
+        1.115,
         1.126
        ]
       },
       "vs_overlapped": {
        "speedup": 1.103,
        "ci95": [
-        1.098,
+        1.097,
         1.108
        ]
       }
@@ -5260,12 +5260,12 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.169,
       "tokens_per_pass_always_full": 1.169,
-      "tokens_per_second": 2.504,
+      "tokens_per_second": 2.503,
       "vs_today": {
-       "speedup": 1.131,
+       "speedup": 1.13,
        "ci95": [
         1.123,
-        1.138
+        1.137
        ]
       },
       "vs_overlapped": {
@@ -5280,12 +5280,12 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.169,
       "tokens_per_pass_always_full": 1.182,
-      "tokens_per_second": 2.504,
+      "tokens_per_second": 2.503,
       "vs_today": {
-       "speedup": 1.131,
+       "speedup": 1.13,
        "ci95": [
         1.123,
-        1.138
+        1.137
        ]
       },
       "vs_overlapped": {
@@ -5300,12 +5300,12 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.169,
       "tokens_per_pass_always_full": 1.191,
-      "tokens_per_second": 2.504,
+      "tokens_per_second": 2.503,
       "vs_today": {
-       "speedup": 1.131,
+       "speedup": 1.13,
        "ci95": [
         1.123,
-        1.138
+        1.137
        ]
       },
       "vs_overlapped": {
@@ -5320,12 +5320,12 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.169,
       "tokens_per_pass_always_full": 1.194,
-      "tokens_per_second": 2.504,
+      "tokens_per_second": 2.503,
       "vs_today": {
-       "speedup": 1.131,
+       "speedup": 1.13,
        "ci95": [
         1.123,
-        1.138
+        1.137
        ]
       },
       "vs_overlapped": {
@@ -5342,19 +5342,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.328,
       "tokens_per_pass_always_full": 1.328,
-      "tokens_per_second": 2.837,
+      "tokens_per_second": 2.835,
       "vs_today": {
-       "speedup": 1.281,
+       "speedup": 1.28,
        "ci95": [
-        1.274,
-        1.288
+        1.273,
+        1.287
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.26,
+       "speedup": 1.259,
        "ci95": [
-        1.254,
-        1.267
+        1.253,
+        1.266
        ]
       }
      },
@@ -5362,7 +5362,27 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.395,
       "tokens_per_pass_always_full": 1.422,
-      "tokens_per_second": 2.932,
+      "tokens_per_second": 2.929,
+      "vs_today": {
+       "speedup": 1.323,
+       "ci95": [
+        1.313,
+        1.332
+       ]
+      },
+      "vs_overlapped": {
+       "speedup": 1.302,
+       "ci95": [
+        1.292,
+        1.311
+       ]
+      }
+     },
+     "4": {
+      "threshold": 0.08,
+      "tokens_per_pass": 1.397,
+      "tokens_per_pass_always_full": 1.438,
+      "tokens_per_second": 2.931,
       "vs_today": {
        "speedup": 1.324,
        "ci95": [
@@ -5371,30 +5391,10 @@
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.303,
+       "speedup": 1.302,
        "ci95": [
         1.293,
         1.312
-       ]
-      }
-     },
-     "4": {
-      "threshold": 0.08,
-      "tokens_per_pass": 1.397,
-      "tokens_per_pass_always_full": 1.438,
-      "tokens_per_second": 2.934,
-      "vs_today": {
-       "speedup": 1.325,
-       "ci95": [
-        1.315,
-        1.334
-       ]
-      },
-      "vs_overlapped": {
-       "speedup": 1.303,
-       "ci95": [
-        1.294,
-        1.313
        ]
       }
      },
@@ -5402,19 +5402,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.399,
       "tokens_per_pass_always_full": 1.448,
-      "tokens_per_second": 2.937,
+      "tokens_per_second": 2.935,
       "vs_today": {
-       "speedup": 1.326,
+       "speedup": 1.325,
        "ci95": [
-        1.316,
-        1.336
+        1.315,
+        1.335
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.305,
+       "speedup": 1.304,
        "ci95": [
-        1.295,
-        1.314
+        1.294,
+        1.313
        ]
       }
      },
@@ -5422,19 +5422,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.399,
       "tokens_per_pass_always_full": 1.448,
-      "tokens_per_second": 2.937,
+      "tokens_per_second": 2.935,
       "vs_today": {
-       "speedup": 1.326,
+       "speedup": 1.325,
        "ci95": [
-        1.316,
-        1.336
+        1.315,
+        1.335
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.305,
+       "speedup": 1.304,
        "ci95": [
-        1.295,
-        1.314
+        1.294,
+        1.313
        ]
       }
      }
@@ -5444,19 +5444,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.394,
       "tokens_per_pass_always_full": 1.394,
-      "tokens_per_second": 2.976,
+      "tokens_per_second": 2.974,
       "vs_today": {
-       "speedup": 1.344,
+       "speedup": 1.343,
        "ci95": [
-        1.337,
-        1.351
+        1.336,
+        1.35
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.322,
+       "speedup": 1.321,
        "ci95": [
-        1.315,
-        1.329
+        1.314,
+        1.328
        ]
       }
      },
@@ -5464,19 +5464,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.544,
       "tokens_per_pass_always_full": 1.563,
-      "tokens_per_second": 3.183,
+      "tokens_per_second": 3.181,
       "vs_today": {
-       "speedup": 1.437,
+       "speedup": 1.436,
        "ci95": [
-        1.426,
-        1.448
+        1.425,
+        1.447
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.414,
+       "speedup": 1.413,
        "ci95": [
-        1.403,
-        1.425
+        1.402,
+        1.424
        ]
       }
      },
@@ -5484,19 +5484,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.569,
       "tokens_per_pass_always_full": 1.615,
-      "tokens_per_second": 3.2,
+      "tokens_per_second": 3.198,
       "vs_today": {
-       "speedup": 1.445,
+       "speedup": 1.444,
        "ci95": [
-        1.434,
-        1.457
+        1.433,
+        1.456
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.422,
+       "speedup": 1.421,
        "ci95": [
-        1.411,
-        1.433
+        1.41,
+        1.432
        ]
       }
      },
@@ -5504,19 +5504,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.58,
       "tokens_per_pass_always_full": 1.653,
-      "tokens_per_second": 3.216,
+      "tokens_per_second": 3.214,
       "vs_today": {
-       "speedup": 1.452,
+       "speedup": 1.451,
        "ci95": [
-        1.44,
-        1.464
+        1.439,
+        1.463
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.429,
+       "speedup": 1.428,
        "ci95": [
-        1.417,
-        1.441
+        1.416,
+        1.44
        ]
       }
      },
@@ -5524,19 +5524,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.58,
       "tokens_per_pass_always_full": 1.657,
-      "tokens_per_second": 3.216,
+      "tokens_per_second": 3.214,
       "vs_today": {
-       "speedup": 1.452,
+       "speedup": 1.451,
        "ci95": [
-        1.44,
-        1.464
+        1.439,
+        1.463
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.429,
+       "speedup": 1.428,
        "ci95": [
-        1.417,
-        1.441
+        1.416,
+        1.44
        ]
       }
      }
@@ -5546,19 +5546,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.401,
       "tokens_per_pass_always_full": 1.401,
-      "tokens_per_second": 2.991,
+      "tokens_per_second": 2.989,
       "vs_today": {
-       "speedup": 1.351,
+       "speedup": 1.35,
        "ci95": [
-        1.343,
-        1.359
+        1.342,
+        1.358
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.329,
+       "speedup": 1.328,
        "ci95": [
-        1.321,
-        1.337
+        1.32,
+        1.336
        ]
       }
      },
@@ -5566,19 +5566,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.556,
       "tokens_per_pass_always_full": 1.571,
-      "tokens_per_second": 3.198,
+      "tokens_per_second": 3.196,
       "vs_today": {
-       "speedup": 1.444,
+       "speedup": 1.443,
        "ci95": [
-        1.432,
-        1.456
+        1.431,
+        1.455
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.421,
+       "speedup": 1.42,
        "ci95": [
-        1.409,
-        1.433
+        1.408,
+        1.432
        ]
       }
      },
@@ -5586,19 +5586,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.57,
       "tokens_per_pass_always_full": 1.633,
-      "tokens_per_second": 3.227,
+      "tokens_per_second": 3.224,
       "vs_today": {
-       "speedup": 1.457,
+       "speedup": 1.456,
        "ci95": [
-        1.444,
-        1.47
+        1.443,
+        1.469
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.434,
+       "speedup": 1.433,
        "ci95": [
-        1.421,
-        1.447
+        1.42,
+        1.446
        ]
       }
      },
@@ -5606,19 +5606,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.583,
       "tokens_per_pass_always_full": 1.677,
-      "tokens_per_second": 3.243,
+      "tokens_per_second": 3.241,
       "vs_today": {
-       "speedup": 1.464,
+       "speedup": 1.463,
        "ci95": [
-        1.451,
-        1.479
+        1.45,
+        1.478
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.441,
+       "speedup": 1.44,
        "ci95": [
-        1.428,
-        1.455
+        1.427,
+        1.454
        ]
       }
      },
@@ -5626,19 +5626,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.584,
       "tokens_per_pass_always_full": 1.687,
-      "tokens_per_second": 3.243,
+      "tokens_per_second": 3.241,
       "vs_today": {
-       "speedup": 1.465,
+       "speedup": 1.464,
        "ci95": [
-        1.451,
-        1.479
+        1.45,
+        1.478
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.441,
+       "speedup": 1.44,
        "ci95": [
-        1.428,
-        1.455
+        1.427,
+        1.454
        ]
       }
      }
@@ -5648,19 +5648,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.488,
       "tokens_per_pass_always_full": 1.488,
-      "tokens_per_second": 3.176,
+      "tokens_per_second": 3.173,
       "vs_today": {
-       "speedup": 1.434,
+       "speedup": 1.433,
        "ci95": [
-        1.426,
-        1.442
+        1.425,
+        1.441
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.411,
+       "speedup": 1.41,
        "ci95": [
-        1.404,
-        1.419
+        1.403,
+        1.418
        ]
       }
      },
@@ -5668,19 +5668,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.719,
       "tokens_per_pass_always_full": 1.726,
-      "tokens_per_second": 3.506,
+      "tokens_per_second": 3.504,
       "vs_today": {
-       "speedup": 1.583,
+       "speedup": 1.582,
        "ci95": [
-        1.569,
-        1.598
+        1.568,
+        1.597
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.558,
+       "speedup": 1.557,
        "ci95": [
-        1.544,
-        1.573
+        1.543,
+        1.571
        ]
       }
      },
@@ -5688,19 +5688,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.812,
       "tokens_per_pass_always_full": 1.842,
-      "tokens_per_second": 3.601,
+      "tokens_per_second": 3.599,
       "vs_today": {
-       "speedup": 1.626,
+       "speedup": 1.625,
        "ci95": [
-        1.609,
-        1.645
+        1.608,
+        1.644
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.6,
+       "speedup": 1.599,
        "ci95": [
-        1.583,
-        1.618
+        1.582,
+        1.617
        ]
       }
      },
@@ -5708,19 +5708,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.863,
       "tokens_per_pass_always_full": 1.93,
-      "tokens_per_second": 3.643,
+      "tokens_per_second": 3.641,
       "vs_today": {
-       "speedup": 1.645,
+       "speedup": 1.644,
        "ci95": [
-        1.626,
-        1.666
+        1.625,
+        1.665
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.619,
+       "speedup": 1.618,
        "ci95": [
-        1.6,
-        1.639
+        1.599,
+        1.638
        ]
       }
      },
@@ -5728,19 +5728,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.867,
       "tokens_per_pass_always_full": 1.954,
-      "tokens_per_second": 3.643,
+      "tokens_per_second": 3.641,
       "vs_today": {
-       "speedup": 1.645,
+       "speedup": 1.644,
        "ci95": [
-        1.626,
-        1.666
+        1.625,
+        1.665
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.619,
+       "speedup": 1.618,
        "ci95": [
-        1.6,
-        1.64
+        1.599,
+        1.638
        ]
       }
      }
@@ -5750,19 +5750,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.535,
       "tokens_per_pass_always_full": 1.535,
-      "tokens_per_second": 3.276,
+      "tokens_per_second": 3.273,
       "vs_today": {
-       "speedup": 1.479,
+       "speedup": 1.478,
        "ci95": [
-        1.47,
-        1.489
+        1.469,
+        1.488
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.455,
+       "speedup": 1.454,
        "ci95": [
-        1.447,
-        1.465
+        1.446,
+        1.464
        ]
       }
      },
@@ -5770,19 +5770,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.815,
       "tokens_per_pass_always_full": 1.821,
-      "tokens_per_second": 3.695,
+      "tokens_per_second": 3.692,
       "vs_today": {
-       "speedup": 1.668,
+       "speedup": 1.667,
        "ci95": [
-        1.652,
-        1.686
+        1.65,
+        1.684
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.642,
+       "speedup": 1.641,
        "ci95": [
-        1.625,
-        1.658
+        1.624,
+        1.657
        ]
       }
      },
@@ -5790,19 +5790,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.952,
       "tokens_per_pass_always_full": 1.976,
-      "tokens_per_second": 3.853,
+      "tokens_per_second": 3.85,
       "vs_today": {
-       "speedup": 1.74,
+       "speedup": 1.739,
        "ci95": [
-        1.718,
-        1.763
+        1.717,
+        1.761
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.712,
+       "speedup": 1.711,
        "ci95": [
-        1.69,
-        1.734
+        1.689,
+        1.733
        ]
       }
      },
@@ -5810,19 +5810,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 2.005,
       "tokens_per_pass_always_full": 2.11,
-      "tokens_per_second": 3.947,
+      "tokens_per_second": 3.945,
       "vs_today": {
-       "speedup": 1.782,
+       "speedup": 1.781,
        "ci95": [
-        1.758,
-        1.809
+        1.757,
+        1.808
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.754,
+       "speedup": 1.753,
        "ci95": [
-        1.729,
-        1.78
+        1.728,
+        1.779
        ]
       }
      },
@@ -5830,19 +5830,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 2.013,
       "tokens_per_pass_always_full": 2.156,
-      "tokens_per_second": 3.953,
+      "tokens_per_second": 3.95,
       "vs_today": {
-       "speedup": 1.785,
+       "speedup": 1.784,
        "ci95": [
-        1.76,
-        1.812
+        1.759,
+        1.811
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.756,
+       "speedup": 1.755,
        "ci95": [
-        1.732,
-        1.783
+        1.731,
+        1.782
        ]
       }
      }
@@ -5852,19 +5852,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.487,
       "tokens_per_pass_always_full": 1.491,
-      "tokens_per_second": 3.161,
+      "tokens_per_second": 3.159,
       "vs_today": {
-       "speedup": 1.427,
+       "speedup": 1.426,
        "ci95": [
-        1.419,
-        1.436
+        1.418,
+        1.435
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.404,
+       "speedup": 1.403,
        "ci95": [
-        1.396,
-        1.413
+        1.395,
+        1.412
        ]
       }
      },
@@ -5872,19 +5872,19 @@
       "threshold": 0.08,
       "tokens_per_pass": 1.738,
       "tokens_per_pass_always_full": 1.752,
-      "tokens_per_second": 3.548,
+      "tokens_per_second": 3.546,
       "vs_today": {
-       "speedup": 1.602,
+       "speedup": 1.601,
        "ci95": [
-        1.587,
-        1.619
+        1.586,
+        1.617
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.576,
+       "speedup": 1.575,
        "ci95": [
-        1.562,
-        1.593
+        1.561,
+        1.592
        ]
       }
      },
@@ -5892,19 +5892,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.812,
       "tokens_per_pass_always_full": 1.864,
-      "tokens_per_second": 3.647,
+      "tokens_per_second": 3.645,
       "vs_today": {
-       "speedup": 1.647,
+       "speedup": 1.646,
        "ci95": [
-        1.629,
-        1.666
+        1.628,
+        1.664
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.62,
+       "speedup": 1.619,
        "ci95": [
-        1.603,
-        1.639
+        1.602,
+        1.638
        ]
       }
      },
@@ -5912,19 +5912,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.869,
       "tokens_per_pass_always_full": 1.97,
-      "tokens_per_second": 3.718,
+      "tokens_per_second": 3.715,
       "vs_today": {
-       "speedup": 1.679,
+       "speedup": 1.678,
        "ci95": [
-        1.659,
-        1.7
+        1.658,
+        1.699
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.652,
+       "speedup": 1.651,
        "ci95": [
-        1.632,
-        1.673
+        1.631,
+        1.672
        ]
       }
      },
@@ -5932,19 +5932,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.874,
       "tokens_per_pass_always_full": 1.999,
-      "tokens_per_second": 3.723,
+      "tokens_per_second": 3.72,
       "vs_today": {
-       "speedup": 1.681,
+       "speedup": 1.68,
        "ci95": [
-        1.66,
-        1.703
+        1.659,
+        1.702
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.654,
+       "speedup": 1.653,
        "ci95": [
-        1.634,
-        1.675
+        1.633,
+        1.674
        ]
       }
      }
@@ -5954,19 +5954,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 1.534,
       "tokens_per_pass_always_full": 1.534,
-      "tokens_per_second": 3.199,
+      "tokens_per_second": 3.197,
       "vs_today": {
-       "speedup": 1.445,
+       "speedup": 1.444,
        "ci95": [
-        1.437,
-        1.452
+        1.436,
+        1.451
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.421,
+       "speedup": 1.42,
        "ci95": [
-        1.414,
-        1.429
+        1.413,
+        1.428
        ]
       }
      },
@@ -5974,19 +5974,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.828,
       "tokens_per_pass_always_full": 1.83,
-      "tokens_per_second": 3.624,
+      "tokens_per_second": 3.622,
       "vs_today": {
-       "speedup": 1.636,
+       "speedup": 1.635,
        "ci95": [
-        1.623,
-        1.651
+        1.622,
+        1.65
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.61,
+       "speedup": 1.609,
        "ci95": [
-        1.597,
-        1.624
+        1.596,
+        1.623
        ]
       }
      },
@@ -5994,19 +5994,19 @@
       "threshold": 0.25,
       "tokens_per_pass": 1.905,
       "tokens_per_pass_always_full": 1.969,
-      "tokens_per_second": 3.73,
+      "tokens_per_second": 3.727,
       "vs_today": {
-       "speedup": 1.684,
+       "speedup": 1.683,
        "ci95": [
-        1.669,
-        1.701
+        1.668,
+        1.7
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.657,
+       "speedup": 1.656,
        "ci95": [
-        1.642,
-        1.674
+        1.641,
+        1.673
        ]
       }
      },
@@ -6014,19 +6014,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 1.998,
       "tokens_per_pass_always_full": 2.094,
-      "tokens_per_second": 3.8,
+      "tokens_per_second": 3.798,
       "vs_today": {
-       "speedup": 1.716,
+       "speedup": 1.715,
        "ci95": [
-        1.698,
-        1.737
+        1.697,
+        1.736
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.689,
+       "speedup": 1.687,
        "ci95": [
-        1.671,
-        1.709
+        1.67,
+        1.708
        ]
       }
      },
@@ -6034,19 +6034,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 2.005,
       "tokens_per_pass_always_full": 2.126,
-      "tokens_per_second": 3.805,
+      "tokens_per_second": 3.803,
       "vs_today": {
-       "speedup": 1.718,
+       "speedup": 1.717,
        "ci95": [
-        1.7,
-        1.739
+        1.699,
+        1.738
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.691,
+       "speedup": 1.69,
        "ci95": [
-        1.673,
-        1.711
+        1.672,
+        1.71
        ]
       }
      }
@@ -6056,19 +6056,19 @@
       "threshold": 0.16,
       "tokens_per_pass": 1.565,
       "tokens_per_pass_always_full": 1.566,
-      "tokens_per_second": 3.269,
+      "tokens_per_second": 3.267,
       "vs_today": {
-       "speedup": 1.476,
+       "speedup": 1.475,
        "ci95": [
-        1.468,
-        1.485
+        1.467,
+        1.484
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.453,
+       "speedup": 1.452,
        "ci95": [
-        1.445,
-        1.461
+        1.444,
+        1.46
        ]
       }
      },
@@ -6076,19 +6076,19 @@
       "threshold": 0.12,
       "tokens_per_pass": 1.893,
       "tokens_per_pass_always_full": 1.896,
-      "tokens_per_second": 3.758,
+      "tokens_per_second": 3.755,
       "vs_today": {
-       "speedup": 1.697,
+       "speedup": 1.696,
        "ci95": [
-        1.682,
-        1.713
+        1.681,
+        1.712
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.67,
+       "speedup": 1.669,
        "ci95": [
-        1.655,
-        1.685
+        1.654,
+        1.684
        ]
       }
      },
@@ -6096,19 +6096,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 2.03,
       "tokens_per_pass_always_full": 2.064,
-      "tokens_per_second": 3.911,
+      "tokens_per_second": 3.908,
       "vs_today": {
-       "speedup": 1.766,
+       "speedup": 1.765,
        "ci95": [
-        1.746,
-        1.786
+        1.745,
+        1.785
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.738,
+       "speedup": 1.737,
        "ci95": [
-        1.718,
-        1.758
+        1.717,
+        1.756
        ]
       }
      },
@@ -6116,19 +6116,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 2.137,
       "tokens_per_pass_always_full": 2.229,
-      "tokens_per_second": 4.024,
+      "tokens_per_second": 4.022,
       "vs_today": {
-       "speedup": 1.817,
+       "speedup": 1.816,
        "ci95": [
-        1.794,
-        1.842
+        1.793,
+        1.841
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.788,
+       "speedup": 1.787,
        "ci95": [
-        1.765,
-        1.812
+        1.764,
+        1.811
        ]
       }
      },
@@ -6136,19 +6136,19 @@
       "threshold": 0.2,
       "tokens_per_pass": 2.149,
       "tokens_per_pass_always_full": 2.279,
-      "tokens_per_second": 4.032,
+      "tokens_per_second": 4.03,
       "vs_today": {
-       "speedup": 1.821,
+       "speedup": 1.82,
        "ci95": [
-        1.797,
-        1.846
+        1.796,
+        1.845
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.792,
+       "speedup": 1.791,
        "ci95": [
-        1.769,
-        1.816
+        1.767,
+        1.815
        ]
       }
      }
@@ -6158,19 +6158,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 2.0,
       "tokens_per_pass_always_full": 2.0,
-      "tokens_per_second": 4.27,
+      "tokens_per_second": 4.267,
       "vs_today": {
-       "speedup": 1.928,
+       "speedup": 1.927,
        "ci95": [
-        1.928,
-        1.928
+        1.927,
+        1.927
        ]
       },
       "vs_overlapped": {
-       "speedup": 1.897,
+       "speedup": 1.896,
        "ci95": [
-        1.897,
-        1.897
+        1.896,
+        1.896
        ]
       }
      },
@@ -6178,19 +6178,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 3.0,
       "tokens_per_pass_always_full": 3.0,
-      "tokens_per_second": 6.071,
+      "tokens_per_second": 6.067,
       "vs_today": {
-       "speedup": 2.741,
+       "speedup": 2.739,
        "ci95": [
-        2.741,
-        2.741
+        2.739,
+        2.74
        ]
       },
       "vs_overlapped": {
-       "speedup": 2.697,
+       "speedup": 2.695,
        "ci95": [
-        2.697,
-        2.697
+        2.695,
+        2.696
        ]
       }
      },
@@ -6198,19 +6198,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 4.0,
       "tokens_per_pass_always_full": 4.0,
-      "tokens_per_second": 7.668,
+      "tokens_per_second": 7.663,
       "vs_today": {
-       "speedup": 3.463,
+       "speedup": 3.46,
        "ci95": [
-        3.462,
-        3.463
+        3.46,
+        3.46
        ]
       },
       "vs_overlapped": {
-       "speedup": 3.407,
+       "speedup": 3.405,
        "ci95": [
-        3.407,
-        3.407
+        3.405,
+        3.405
        ]
       }
      },
@@ -6218,19 +6218,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 5.999,
       "tokens_per_pass_always_full": 5.999,
-      "tokens_per_second": 10.404,
+      "tokens_per_second": 10.398,
       "vs_today": {
-       "speedup": 4.698,
+       "speedup": 4.695,
        "ci95": [
-        4.697,
-        4.699
+        4.695,
+        4.696
        ]
       },
       "vs_overlapped": {
-       "speedup": 4.623,
+       "speedup": 4.62,
        "ci95": [
-        4.622,
-        4.623
+        4.619,
+        4.62
        ]
       }
      },
@@ -6238,19 +6238,19 @@
       "threshold": 0.0,
       "tokens_per_pass": 7.998,
       "tokens_per_pass_always_full": 7.998,
-      "tokens_per_second": 12.664,
+      "tokens_per_second": 12.657,
       "vs_today": {
-       "speedup": 5.718,
+       "speedup": 5.715,
        "ci95": [
-        5.717,
-        5.719
+        5.714,
+        5.716
        ]
       },
       "vs_overlapped": {
-       "speedup": 5.627,
+       "speedup": 5.623,
        "ci95": [
-        5.626,
-        5.627
+        5.623,
+        5.624
        ]
       }
      }

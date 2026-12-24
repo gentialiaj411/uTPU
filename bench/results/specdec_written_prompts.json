@@ -5245,51 +5245,51 @@
     "2": {
      "tokens_per_pass": 1.448,
      "vs_today": {
-      "speedup": 1.368,
+      "speedup": 1.367,
       "ci95": [
-       1.346,
-       1.39
+       1.344,
+       1.388
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.334,
+      "speedup": 1.332,
       "ci95": [
-       1.312,
-       1.355
+       1.31,
+       1.353
       ]
      }
     },
     "3": {
      "tokens_per_pass": 1.625,
      "vs_today": {
-      "speedup": 1.456,
+      "speedup": 1.454,
       "ci95": [
-       1.421,
-       1.492
+       1.42,
+       1.49
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.419,
+      "speedup": 1.418,
       "ci95": [
-       1.385,
-       1.454
+       1.384,
+       1.453
       ]
      }
     },
     "4": {
      "tokens_per_pass": 1.658,
      "vs_today": {
-      "speedup": 1.475,
+      "speedup": 1.473,
       "ci95": [
-       1.435,
-       1.514
+       1.434,
+       1.512
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.438,
+      "speedup": 1.436,
       "ci95": [
-       1.399,
-       1.476
+       1.398,
+       1.474
       ]
      }
     }
@@ -5298,51 +5298,51 @@
     "2": {
      "tokens_per_pass": 1.441,
      "vs_today": {
-      "speedup": 1.355,
+      "speedup": 1.353,
       "ci95": [
-       1.331,
-       1.378
+       1.329,
+       1.376
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.321,
+      "speedup": 1.32,
       "ci95": [
-       1.297,
-       1.343
+       1.296,
+       1.342
       ]
      }
     },
     "3": {
      "tokens_per_pass": 1.623,
      "vs_today": {
-      "speedup": 1.463,
+      "speedup": 1.462,
       "ci95": [
-       1.428,
-       1.498
+       1.426,
+       1.497
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.427,
+      "speedup": 1.425,
       "ci95": [
-       1.392,
-       1.46
+       1.39,
+       1.459
       ]
      }
     },
     "4": {
      "tokens_per_pass": 1.641,
      "vs_today": {
-      "speedup": 1.485,
+      "speedup": 1.483,
       "ci95": [
-       1.446,
-       1.525
+       1.445,
+       1.523
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.447,
+      "speedup": 1.446,
       "ci95": [
-       1.41,
-       1.486
+       1.409,
+       1.485
       ]
      }
     }
@@ -5353,51 +5353,51 @@
     "2": {
      "tokens_per_pass": 1.448,
      "vs_today": {
-      "speedup": 1.386,
+      "speedup": 1.385,
       "ci95": [
-       1.361,
-       1.412
+       1.359,
+       1.411
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.351,
+      "speedup": 1.349,
       "ci95": [
-       1.326,
-       1.376
+       1.324,
+       1.375
       ]
      }
     },
     "3": {
      "tokens_per_pass": 1.622,
      "vs_today": {
-      "speedup": 1.484,
+      "speedup": 1.482,
       "ci95": [
-       1.444,
-       1.521
+       1.442,
+       1.52
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.446,
+      "speedup": 1.444,
       "ci95": [
-       1.407,
-       1.483
+       1.405,
+       1.481
       ]
      }
     },
     "4": {
      "tokens_per_pass": 1.679,
      "vs_today": {
-      "speedup": 1.505,
+      "speedup": 1.503,
       "ci95": [
-       1.46,
-       1.552
+       1.458,
+       1.551
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.467,
+      "speedup": 1.465,
       "ci95": [
-       1.423,
-       1.513
+       1.421,
+       1.511
       ]
      }
     }
@@ -5406,51 +5406,51 @@
     "2": {
      "tokens_per_pass": 1.433,
      "vs_today": {
-      "speedup": 1.364,
+      "speedup": 1.363,
       "ci95": [
-       1.338,
-       1.388
+       1.337,
+       1.387
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.329,
+      "speedup": 1.328,
       "ci95": [
-       1.304,
-       1.353
+       1.303,
+       1.351
       ]
      }
     },
     "3": {
      "tokens_per_pass": 1.611,
      "vs_today": {
-      "speedup": 1.481,
+      "speedup": 1.48,
       "ci95": [
-       1.441,
-       1.519
+       1.44,
+       1.518
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.443,
+      "speedup": 1.442,
       "ci95": [
-       1.405,
-       1.48
+       1.403,
+       1.479
       ]
      }
     },
     "4": {
      "tokens_per_pass": 1.683,
      "vs_today": {
-      "speedup": 1.51,
+      "speedup": 1.509,
       "ci95": [
-       1.464,
-       1.555
+       1.463,
+       1.554
       ]
      },
      "vs_overlapped": {
-      "speedup": 1.472,
+      "speedup": 1.47,
       "ci95": [
-       1.427,
-       1.516
+       1.425,
+       1.514
       ]
      }
     }

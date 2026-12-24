@@ -86,7 +86,7 @@ The 15M model, synthesis and board steps are in [docs/REPRODUCE_DECODE.md](docs/
 | idea | result | decision |
 |---|---|---|
 | [Smaller vocabulary](docs/VOCAB_PRUNE_STUDY.md) | 1.60x faster, 0.36% worse bits per byte | Adopted |
-| [Speculative decoding](docs/SPECDEC_STUDY.md) | 1.56x faster with four tokens per pass (calculated; 1.48x on unfamiliar prompts) | Adopted, not built yet |
+| [Speculative decoding](docs/SPECDEC_STUDY.md) | 1.55x faster with four tokens per pass (calculated; 1.48x on unfamiliar prompts) | Adopted. PC side built and tested against a simulated board, hardware not yet |
 | [INT4 for more weights](docs/INT4_STUDY.md) | 25% fewer bytes, 4.9% worse bits per byte | Rejected without retraining |
 | [Weight compression](docs/WEIGHT_COMPRESSION_STUDY.md) | 5.7% faster at best with the small vocabulary | Rejected |
 | [Faster flash clock](docs/QSPI_FASTCLK_STUDY.md) | Could double bandwidth, needs calibration on the board | Waiting for the board |
@@ -96,7 +96,7 @@ The 15M model, synthesis and board steps are in [docs/REPRODUCE_DECODE.md](docs/
 | path | contents |
 |---|---|
 | `rtl/decode/`, `rtl/board/` | The LLM decoder and its board wrapper |
-| `engine/`, `tools/engine/` | C++ engine with AVX2 and AVX-VNNI kernels, its Python binding and the hardware co-simulation |
+| `engine/`, `tools/engine/` | C++ engine with AVX2 and AVX-VNNI kernels, its Python binding and the hardware co-simulation. Also the [PC side of speculative decoding](engine/README.md#the-pc-side-of-the-board) |
 | `firmware/host/numerics_v2/` | Integer reference model, quantization and export |
 | `tools/decode/`, `tools/board/` | Verification runners, evidence gate, board programming and host client |
 | `docs/` | [Microarchitecture](docs/decode_engine.md), [numerics](docs/numerics_v2.md), studies, [known issues](docs/KNOWN_ISSUES.md) |

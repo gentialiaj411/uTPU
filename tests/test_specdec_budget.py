@@ -38,22 +38,27 @@ def test_recommended_option():
     assert option['bram36'] == sum(budget.memories(4, 128, 4).values()) == 71
 
 
-def _crc8(data):
-    crc = 0xFF
+def _crc16(data):
+    crc = 0xFFFF
     for byte in data:
-        crc ^= byte
+        crc ^= byte << 8
         for _ in range(8):
-            crc = (crc << 1 ^ 0x07 if crc & 0x80 else crc << 1) & 0xFF
+            crc = (crc << 1 ^ 0x1021 if crc & 0x8000 else crc << 1) & 0xFFFF
     return crc
 
 
 def test_serial_examples():
+    """engine/tests/host_test.cpp checks the C++ code against the same table. This checks the table itself."""
     page = (ROOT / 'docs/SERIAL_BATCH_PROTOCOL.md').read_text(encoding='utf-8')
-    frames = [bytes.fromhex(f) for f in re.findall(r'`((?:[0-9a-f]{2} ){5,}[0-9a-f]{2})`', page)]
-    assert len(frames) == 7 and _crc8(b'123456789') == 0xFB
-    for frame in frames:
-        assert _crc8(frame[:-1]) == frame[-1]
+    rows = re.findall(r'^\| (\w[\w ]*?)(?::[^|]*)? \| `((?:[0-9a-f]{2} )*[0-9a-f]{2})` \|$', page, re.M)
+    frames = {name: bytes.fromhex(f) for name, f in rows}
+    assert len(frames) == 10 and _crc16(b'123456789') == 0x29B1
+    for name, frame in frames.items():
+        if frame[0] not in b'Mmi':
+            continue
+        assert (_crc16(frame) == 0) == (name != 'Damaged frame')          # high byte first, so a whole frame gives zero
         if frame[0] == ord('M'):
             count, given = frame[1] & 15, frame[1] >> 4
-            assert 1 <= given <= count and len(frame) == 4 + 2 * count
-    assert link_cycles(4) == pytest.approx((len(frames[2]) + len(frames[3])) * UART_CYCLES_PER_BYTE)
+            assert 1 <= given <= count and len(frame) == 6 + 2 * count
+    assert frames['Guesses'][3] == frames['Guesses reply'][1]             # the tag
+    assert link_cycles(4) == pytest.approx((len(frames['Guesses']) + len(frames['Guesses reply'])) * UART_CYCLES_PER_BYTE)

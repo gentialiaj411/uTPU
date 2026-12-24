@@ -1,0 +1,152 @@
+{
+ "status": "pass",
+ "model": "stories15M, 8,192-token vocabulary, INT4 KV cache",
+ "board": "simulated in software: the C++ engine computes the answers. No hardware was involved",
+ "compared_with_study": [
+  {
+   "prompts": "300 story openings",
+   "context": 128,
+   "tokens_per_pass_limit": 2,
+   "study": 1.488,
+   "cpp": 1.488,
+   "text_identical": true
+  },
+  {
+   "prompts": "300 story openings",
+   "context": 128,
+   "tokens_per_pass_limit": 3,
+   "study": 1.704,
+   "cpp": 1.704,
+   "text_identical": true
+  },
+  {
+   "prompts": "300 story openings",
+   "context": 128,
+   "tokens_per_pass_limit": 4,
+   "study": 1.757,
+   "cpp": 1.757,
+   "text_identical": true
+  },
+  {
+   "prompts": "300 story openings, never stop guessing",
+   "context": 128,
+   "tokens_per_pass_limit": 4,
+   "study": 1.842,
+   "cpp": 1.842,
+   "text_identical": true
+  },
+  {
+   "prompts": "40 other prompts",
+   "context": 128,
+   "tokens_per_pass_limit": 2,
+   "study": 1.448,
+   "cpp": 1.448,
+   "text_identical": true
+  },
+  {
+   "prompts": "40 other prompts",
+   "context": 128,
+   "tokens_per_pass_limit": 3,
+   "study": 1.625,
+   "cpp": 1.625,
+   "text_identical": true
+  },
+  {
+   "prompts": "40 other prompts",
+   "context": 128,
+   "tokens_per_pass_limit": 4,
+   "study": 1.658,
+   "cpp": 1.658,
+   "text_identical": true
+  },
+  {
+   "prompts": "300 story openings",
+   "context": 96,
+   "tokens_per_pass_limit": 2,
+   "study": 1.495,
+   "cpp": 1.495,
+   "text_identical": true
+  },
+  {
+   "prompts": "300 story openings",
+   "context": 96,
+   "tokens_per_pass_limit": 3,
+   "study": 1.717,
+   "cpp": 1.717,
+   "text_identical": true
+  },
+  {
+   "prompts": "300 story openings",
+   "context": 96,
+   "tokens_per_pass_limit": 4,
+   "study": 1.798,
+   "cpp": 1.798,
+   "text_identical": true
+  },
+  {
+   "prompts": "300 story openings, never stop guessing",
+   "context": 96,
+   "tokens_per_pass_limit": 4,
+   "study": 1.86,
+   "cpp": 1.86,
+   "text_identical": true
+  },
+  {
+   "prompts": "40 other prompts",
+   "context": 96,
+   "tokens_per_pass_limit": 2,
+   "study": 1.448,
+   "cpp": 1.448,
+   "text_identical": true
+  },
+  {
+   "prompts": "40 other prompts",
+   "context": 96,
+   "tokens_per_pass_limit": 3,
+   "study": 1.622,
+   "cpp": 1.622,
+   "text_identical": true
+  },
+  {
+   "prompts": "40 other prompts",
+   "context": 96,
+   "tokens_per_pass_limit": 4,
+   "study": 1.679,
+   "cpp": 1.679,
+   "text_identical": true
+  }
+ ],
+ "as_used": {
+  "prompts": 440,
+  "identical_to_one_token_at_a_time": 440,
+  "tokens_per_pass": 1.731,
+  "tokens_written": 52703
+ },
+ "bad_line": {
+  "chance_of_each_of_ten_faults": 0.01,
+  "prompts": 440,
+  "wrong_texts": 0,
+  "stopped_with_an_error": 0,
+  "retries": 5948,
+  "texts_sent_again": 541
+ },
+ "pc_time_per_pass_us": {
+  "p50": 10.6,
+  "p99": 33.3,
+  "max": 1785.5,
+  "passes": 30920,
+  "includes": "guessing, building and checking messages, tokens to text",
+  "excludes": "simulated board, waiting, printing, the operating system's serial driver"
+ },
+ "engine_as_board_us": {
+  "p50": 3864.7,
+  "p99": 7387.1
+ },
+ "table": {
+  "entries": 795121,
+  "bytes": 6492376,
+  "load_ms": 7.25
+ },
+ "cpu": "Intel(R) Core(TM) Ultra 7 258V",
+ "power": "battery, Power saver plan"
+}

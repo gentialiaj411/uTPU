@@ -31,6 +31,14 @@ def load_library() -> ctypes.CDLL:
         ("utpu_kernels", c.c_char_p, [c.c_void_p]),
         ("utpu_forward", c.c_int, [c.c_void_p, _I32P, c.c_int, _I32P, _I32P]),
         ("utpu_truncate", c.c_int, [c.c_void_p, c.c_int]),
+        ("utpu_drafter_open", c.c_void_p, [c.c_char_p]),
+        ("utpu_drafter_close", None, [c.c_void_p]),
+        ("utpu_drafter_propose", c.c_int, [c.c_void_p, _I32P, c.c_int, c.c_int, _I32P, c.POINTER(c.c_double)]),
+        ("utpu_drafter_min_chance", c.c_double, [c.c_void_p, c.c_int]),
+        ("utpu_vocabulary_open", c.c_void_p, [c.c_char_p]),
+        ("utpu_vocabulary_close", None, [c.c_void_p]),
+        ("utpu_vocabulary_encode", c.c_int, [c.c_void_p, c.c_char_p, _I32P, c.c_int]),
+        ("utpu_vocabulary_decode", c.c_int, [c.c_void_p, _I32P, c.c_int, c.c_char_p, c.c_int]),
         ("utpu_rshift_rne", c.c_int64, [c.c_int64, c.c_uint]),
         ("utpu_div_rne", c.c_int64, [c.c_int64, c.c_int64]),
         ("utpu_div_const", c.c_int64, [c.c_int64, c.c_uint32]),
@@ -80,3 +88,55 @@ class Engine:
 
     def __exit__(self, *_exc) -> None:
         self.close()
+
+
+class _Handle:
+    """Something opened from a file through utpu_<kind>_open and closed with utpu_<kind>_close."""
+    kind = ""
+
+    def __init__(self, path: Path):
+        self._lib = load_library()
+        self._handle = getattr(self._lib, f"utpu_{self.kind}_open")(str(path).encode())
+        if not self._handle:
+            raise RuntimeError(self._lib.utpu_last_error().decode())
+
+    def _check(self, result: int) -> int:
+        if result < 0:
+            raise RuntimeError(self._lib.utpu_last_error().decode())
+        return result
+
+    def __del__(self) -> None:
+        if getattr(self, "_handle", None):
+            getattr(self._lib, f"utpu_{self.kind}_close")(self._handle)
+
+
+class Drafter(_Handle):
+    """The guess table of engine/src/drafter.cpp, with the interface of tools/specdec/drafters.py."""
+    kind = "drafter"
+
+    def propose(self, tokens, count: int) -> list[tuple[int, float]]:
+        text = np.ascontiguousarray(tokens, dtype=np.int32)
+        out, chances = np.empty(count, np.int32), (ctypes.c_double * count)()
+        n = self._check(self._lib.utpu_drafter_propose(self._handle, text.ctypes.data_as(_I32P), text.size, count,
+                                                       out.ctypes.data_as(_I32P), chances))
+        return [(int(out[i]), chances[i]) for i in range(n)]
+
+    def min_chance(self, tokens_per_pass: int) -> float:
+        return self._lib.utpu_drafter_min_chance(self._handle, tokens_per_pass)
+
+
+class Vocabulary(_Handle):
+    """Text to token ids and back, engine/src/vocabulary.cpp."""
+    kind = "vocabulary"
+
+    def encode(self, text: bytes) -> list[int]:
+        out = np.empty(len(text) * 4 + 8, np.int32)        # a character is at most four tokens, plus "begin" and a space
+        n = self._check(self._lib.utpu_vocabulary_encode(self._handle, text, out.ctypes.data_as(_I32P), out.size))
+        return out[:n].tolist()
+
+    def decode(self, tokens) -> bytes:
+        ids = np.ascontiguousarray(tokens, dtype=np.int32)
+        size = self._check(self._lib.utpu_vocabulary_decode(self._handle, ids.ctypes.data_as(_I32P), ids.size, None, 0))
+        out = ctypes.create_string_buffer(size + 1)
+        self._lib.utpu_vocabulary_decode(self._handle, ids.ctypes.data_as(_I32P), ids.size, out, size)
+        return out.raw[:size]

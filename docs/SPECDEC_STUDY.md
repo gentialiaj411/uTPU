@@ -20,13 +20,13 @@ Four tokens per pass (one real, up to three guesses):
 | where the guesses come from | tokens per pass | vs today | vs overlapped |
 |---|---:|---:|---:|
 | Copying from earlier in the text | 1.11 | 1.10x | 1.08x |
-| Trigram table, 1 MB of stories | 1.55 | 1.43x | 1.39x |
+| Trigram table, 1 MB of stories | 1.55 | 1.42x | 1.39x |
 | 5-gram table, 1 MB of stories | 1.58 | 1.44x | 1.40x |
 | **5-gram table, 20 MB of stories** | **1.80** | **1.60x** | **1.56x** |
 | 260K model | 1.82 | 1.61x | 1.57x |
 | 260K model, 5-gram table and copying together | 1.91 | 1.63x | 1.59x |
 | 5-gram table that also saw the 15M model's own output | 1.92 | 1.72x | 1.67x |
-| Perfect guesses (upper limit) | 4.00 | 3.32x | 3.24x |
+| Perfect guesses (upper limit) | 4.00 | 3.32x | 3.23x |
 
 The table does as well as the neural drafter and is far simpler, so it is the one to use. The row trained on the model's own
 output is probably flattering: its prompts resemble the test prompts, and the model tends to fall into the same stories.
@@ -39,11 +39,11 @@ How the 20 MB table does when the assumptions change:
 | 96-token context | 3 | 1.56x | 1.52x |
 | 96-token context | 4 | 1.60x | 1.56x |
 | 96-token context | 8 | 1.61x | 1.57x |
-| 128-token context | 2 | 1.41x | 1.37x |
+| 128-token context | 2 | 1.40x | 1.37x |
 | 128-token context | 4 | 1.55x | 1.51x |
-| 96-token context, flash twice as fast | 4 | 1.56x | 1.40x |
-| 96-token context, vector units twice as fast | 4 | 1.79x | 1.70x |
-| 96-token context, prompts that are not story openings | 4 | 1.51x | 1.47x |
+| 96-token context, flash twice as fast | 4 | 1.55x | 1.39x |
+| 96-token context, vector units twice as fast | 4 | 1.79x | 1.69x |
+| 96-token context, prompts that are not story openings | 4 | 1.50x | 1.47x |
 
 - **More than four tokens is not worth it.** Long runs of correct guesses are rare.
 - **Faster flash shrinks the gain**, because less time is spent waiting for weights. The absolute speed still rises.
@@ -54,7 +54,7 @@ How the 20 MB table does when the assumptions change:
 ## Will it fit?
 
 Probably, and without cutting the context. The [memory budget](SPECDEC_MEMORY_BUDGET.md) recommends four tokens at 128 tokens of
-context with one tile buffer and a larger flash FIFO: an estimated 71 of 75 block RAMs and 1.56x today's speed. The "overlapped" design
+context with one tile buffer and a larger flash FIFO: an estimated 71 of 75 block RAMs and 1.55x today's speed. The "overlapped" design
 in the tables above has a second tile buffer instead, which costs more memory for about the same speed.
 
 ## Method
@@ -77,9 +77,12 @@ vocabulary, and both) to within 0.02%. The cost of later positions comes from a 
 (`bench/results/decode_position_cycles.json`), in which all 4,096,000 logits also matched the C++ engine. It showed that attention
 costs 10,800 more cycles per position, plus 25,956 more at every 16th.
 
-**Link and PC.** 115,200 baud. A pass with several tokens sends 4 bytes plus 2 per token and gets 13 back
+**Link and PC.** 115,200 baud. A pass with several tokens sends 6 bytes plus 2 per token and gets 15 back
 ([message format](SERIAL_BATCH_PROTOCOL.md)).
 The PC's drafting time is measured in Python: 0.08 ms per pass for the table, 4 ms for the 260K model.
+
+**Check of the replay.** The PC side now exists in C++ (`engine/`). Running it against a simulated board gives the same tokens per pass as
+the replay in all 14 setups compared, and the same text as ordinary decoding on 440 prompts (`bench/results/specdec_host.json`).
 
 ## Limits
 
@@ -101,6 +104,8 @@ best one it had measured.
 python tools/engine/cosim.py --model 15m         # 30 minutes; per-position cycles are in build/cosim/15m_kv4/run.log
 python tools/specdec/study.py                    # 25 minutes; --reuse reruns only the cost model
 python tools/specdec/written_prompts.py
+python tools/specdec/build_drafter.py            # the guess table for the C++ side, 2 minutes
+python tools/specdec/check_host.py               # the C++ side against the study, 9 minutes on battery
 python -m pytest tests/test_specdec.py -q
 ```
 
