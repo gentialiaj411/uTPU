@@ -1,13 +1,14 @@
 {
   "meta": {
-    "generated_at_utc": "2026-12-24T23:35:06.060334+00:00",
-    "artifact_count": 123,
+    "generated_at_utc": "2026-12-25T05:20:38.323328+00:00",
+    "artifact_count": 124,
     "claim_count": 86,
     "artifacts": [
       "bench/results/_buffer_resident_fashion_rtl20.json",
       "bench/results/_buffer_resident_mnist_rtl20.json",
       "bench/results/baseline_8x8_current_rtl_synth.json",
       "bench/results/batched_gemm_correctness.json",
+      "bench/results/board2_sim.json",
       "bench/results/board_fit_audit.json",
       "bench/results/boolean_pin_check.json",
       "bench/results/boolean_top_impl.json",

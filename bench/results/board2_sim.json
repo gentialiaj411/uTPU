@@ -1,0 +1,864 @@
+{
+  "status": "blocked",
+  "simulated": "RTL in Verilator with a stand-in decoder. No board, no Vivado.",
+  "sources": {
+    "rtl/board2/batch_ctrl.sv": "cdf4ca346599e73d39fb6b6162687ec8b15d7ba5e9879f8efbf2c064150d2b9e",
+    "rtl/board2/batch_board_core.sv": "3e1c23deba8ef44fe3ec3359b66dc6af813d736d48f364edbe314c4e917d7470",
+    "rtl/board/uart_rx.sv": "5c49019524ef282374eeb148d296b16eb19be003b823870abf8a5d11303aba17",
+    "rtl/board/uart_tx.sv": "1947759999bcfee390fd02ae820f1ed708b1ecfa67bf38f5879dc7ef81d13360",
+    "rtl/board/board_ctrl.sv": "653ea5890efd3036275b01b6b5c956b47a46d3d2ef477ad525b0f099083b3580",
+    "tools/board2/sim/board2_tb.sv": "3fa2fae9b88a15e314a9b5f28c9c9971f1746393303fc6e5d83fa5c16ca51af3",
+    "tools/board2/sim/rtl_board.hpp": "a8df0ad0bb954061019e48f5a2f3e9b651dbdb4a1089adae8b65928773ea0478",
+    "tools/board2/sim/board2_test.cpp": "dc01c8ddf21342585faa0fd04926d16ecacd129e28d30a6cb31868614c644c57"
+  },
+  "builds": {
+    "scaled4": {
+      "parameters": {
+        "CLK_HZ": 921600,
+        "MAX_COUNT": 4,
+        "VOCAB": 8192
+      },
+      "status": "blocked",
+      "groups": {},
+      "campaigns": [],
+      "failures": [
+        "[WinError 4551] An Application Control policy has blocked this file"
+      ]
+    },
+    "scaled1": {
+      "parameters": {
+        "CLK_HZ": 921600,
+        "MAX_COUNT": 1,
+        "VOCAB": 8192
+      },
+      "status": "blocked",
+      "groups": {},
+      "campaigns": [],
+      "failures": [
+        "[WinError 4551] An Application Control policy has blocked this file"
+      ]
+    },
+    "scaled2": {
+      "parameters": {
+        "CLK_HZ": 921600,
+        "MAX_COUNT": 2,
+        "VOCAB": 8192
+      },
+      "status": "blocked",
+      "groups": {},
+      "campaigns": [],
+      "failures": [
+        "[WinError 4551] An Application Control policy has blocked this file"
+      ]
+    },
+    "scaled3": {
+      "parameters": {
+        "CLK_HZ": 921600,
+        "MAX_COUNT": 3,
+        "VOCAB": 8192
+      },
+      "status": "blocked",
+      "groups": {},
+      "campaigns": [],
+      "failures": [
+        "[WinError 4551] An Application Control policy has blocked this file"
+      ]
+    },
+    "engine260k": {
+      "parameters": {
+        "CLK_HZ": 921600,
+        "MAX_COUNT": 4,
+        "VOCAB": 512
+      },
+      "status": "pass",
+      "groups": {
+        "old_frames": {
+          "checks": 14,
+          "failures": 0
+        },
+        "engine": {
+          "checks": 2,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "engine, no faults",
+          "texts": 12,
+          "frames": 907,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "engine, everything 2% each",
+          "texts": 12,
+          "frames": 2764,
+          "faults": 1248,
+          "retries": 863,
+          "board_errors": 191,
+          "stale": 52,
+          "rereads": 12,
+          "stopped": 2,
+          "wrong": 0
+        }
+      ],
+      "notes": [],
+      "failures": [],
+      "seconds": 458.9
+    },
+    "real50mhz": {
+      "parameters": {
+        "CLK_HZ": 50000000,
+        "MAX_COUNT": 4,
+        "VOCAB": 8192
+      },
+      "status": "pass",
+      "groups": {
+        "examples": {
+          "checks": 9,
+          "failures": 0
+        },
+        "real_time": {
+          "checks": 7,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "50 MHz, no faults",
+          "texts": 1,
+          "frames": 13,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "50 MHz, bad line",
+          "texts": 4,
+          "frames": 66,
+          "faults": 15,
+          "retries": 14,
+          "board_errors": 4,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "notes": [],
+      "failures": [],
+      "seconds": 395.7
+    }
+  },
+  "planted_faults": {
+    "status": "pass",
+    "without_a_fault": {
+      "status": "pass",
+      "note": "The controller with the fault switches built in and none selected. Same tests and numbers as the scaled4 build. Two runs of one program: the second repeated differential at full length and added faults.",
+      "groups": {
+        "examples": {
+          "checks": 9,
+          "failures": 0
+        },
+        "commands": {
+          "checks": 6,
+          "failures": 0
+        },
+        "guesses": {
+          "checks": 240,
+          "failures": 0
+        },
+        "errors": {
+          "checks": 57,
+          "failures": 0
+        },
+        "quiet": {
+          "checks": 14,
+          "failures": 0
+        },
+        "timeouts": {
+          "checks": 9,
+          "failures": 0
+        },
+        "positions": {
+          "checks": 6,
+          "failures": 0
+        },
+        "old_frames": {
+          "checks": 14,
+          "failures": 0
+        },
+        "busy": {
+          "checks": 5,
+          "failures": 0
+        },
+        "known_gaps": {
+          "checks": 9,
+          "failures": 0
+        },
+        "differential": {
+          "checks": 5964,
+          "failures": 0
+        },
+        "original": {
+          "checks": 856,
+          "failures": 0
+        },
+        "clean": {
+          "checks": 8,
+          "failures": 0
+        },
+        "faults": {
+          "checks": 40,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 4,
+          "frames": 336,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 2 per pass",
+          "texts": 4,
+          "frames": 200,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 3 per pass",
+          "texts": 4,
+          "frames": 152,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 4 per pass",
+          "texts": 4,
+          "frames": 132,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "flipped bits",
+          "texts": 15,
+          "frames": 539,
+          "faults": 90,
+          "retries": 82,
+          "board_errors": 36,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "damaged bursts",
+          "texts": 15,
+          "frames": 602,
+          "faults": 105,
+          "retries": 98,
+          "board_errors": 47,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "cut off",
+          "texts": 15,
+          "frames": 629,
+          "faults": 108,
+          "retries": 107,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "one byte lost",
+          "texts": 15,
+          "frames": 544,
+          "faults": 80,
+          "retries": 76,
+          "board_errors": 1,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "one byte too many",
+          "texts": 15,
+          "frames": 566,
+          "faults": 102,
+          "retries": 88,
+          "board_errors": 43,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "missing",
+          "texts": 15,
+          "frames": 623,
+          "faults": 88,
+          "retries": 85,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "repeated",
+          "texts": 15,
+          "frames": 478,
+          "faults": 97,
+          "retries": 8,
+          "board_errors": 4,
+          "stale": 32,
+          "rereads": 1,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "late",
+          "texts": 15,
+          "frames": 574,
+          "faults": 107,
+          "retries": 13,
+          "board_errors": 4,
+          "stale": 4,
+          "rereads": 3,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "noise on the wire",
+          "texts": 15,
+          "frames": 685,
+          "faults": 132,
+          "retries": 105,
+          "board_errors": 48,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "line held low",
+          "texts": 15,
+          "frames": 618,
+          "faults": 105,
+          "retries": 81,
+          "board_errors": 10,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "bad stop bit",
+          "texts": 15,
+          "frames": 682,
+          "faults": 112,
+          "retries": 104,
+          "board_errors": 2,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "board reset",
+          "texts": 15,
+          "frames": 539,
+          "faults": 5,
+          "retries": 4,
+          "board_errors": 4,
+          "stale": 0,
+          "rereads": 4,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "pass never ends",
+          "texts": 15,
+          "frames": 495,
+          "faults": 17,
+          "retries": 17,
+          "board_errors": 17,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "everything, 1% each",
+          "texts": 60,
+          "frames": 2450,
+          "faults": 555,
+          "retries": 419,
+          "board_errors": 106,
+          "stale": 15,
+          "rereads": 14,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "everything, 4% each",
+          "texts": 15,
+          "frames": 865,
+          "faults": 765,
+          "retries": 462,
+          "board_errors": 126,
+          "stale": 23,
+          "rereads": 3,
+          "stopped": 12,
+          "wrong": 0
+        }
+      ],
+      "notes": [
+        "original frames=220",
+        "differential streams=150 messages=2829 passes=1604 worst_offset_bits=1.00 errors: 01=64 02=26 03=32 06=25 07=271 08=324"
+      ],
+      "failures": []
+    },
+    "faults": {
+      "1": {
+        "fault": "CRC starts at 0000",
+        "caught_by": [
+          "examples",
+          "commands",
+          "guesses",
+          "errors",
+          "quiet",
+          "timeouts",
+          "positions",
+          "old_frames",
+          "busy",
+          "known_gaps",
+          "differential",
+          "clean"
+        ],
+        "first_message": "example: info: got 69 01 04 80 00 00 20 ad 2a want 69 01 04 80 00 00 20 5c e4 "
+      },
+      "2": {
+        "fault": "CRC polynomial 8005",
+        "caught_by": [
+          "examples",
+          "commands",
+          "guesses",
+          "errors",
+          "quiet",
+          "timeouts",
+          "positions",
+          "old_frames",
+          "busy",
+          "known_gaps",
+          "differential",
+          "clean"
+        ],
+        "first_message": "example: info: got 69 01 04 80 00 00 20 ce 8c want 69 01 04 80 00 00 20 5c e4 "
+      },
+      "3": {
+        "fault": "CRC result ignored",
+        "caught_by": [
+          "examples",
+          "errors",
+          "differential"
+        ],
+        "first_message": "example: damaged frame: got 6d 01 00 2c 01 8c 13 00 00 64 00 00 00 b2 e9 want 45 07 04 "
+      },
+      "4": {
+        "fault": "CRC leaves out the first byte",
+        "caught_by": [
+          "examples",
+          "commands",
+          "guesses",
+          "errors",
+          "quiet",
+          "timeouts",
+          "positions",
+          "old_frames",
+          "busy",
+          "known_gaps",
+          "differential",
+          "clean"
+        ],
+        "first_message": "example: prompt: got 45 07 00 want 6d 00 00 00 02 88 13 00 00 52 3d 01 00 f2 73 "
+      },
+      "5": {
+        "fault": "reply tag not copied",
+        "caught_by": [
+          "examples",
+          "guesses",
+          "timeouts",
+          "positions",
+          "differential",
+          "clean"
+        ],
+        "first_message": "example: guesses: got 6d 00 02 ff 1f 8c 13 00 00 fb ff ff ff 42 cc want 6d 01 02 ff 1f 8c 13 00 00 fb ff ff ff 41 b9 "
+      },
+      "6": {
+        "fault": "a right guess counts after a wrong one",
+        "caught_by": [
+          "faults"
+        ],
+        "first_message": "a mix of faults gave a wrong text"
+      },
+      "7": {
+        "fault": "next is the choice after the given tokens, whatever was accepted",
+        "caught_by": [
+          "examples",
+          "guesses",
+          "differential",
+          "clean"
+        ],
+        "first_message": "example: guesses: got 6d 01 01 2c 01 8c 13 00 00 64 00 00 00 6a a0 want 6d 01 02 ff 1f 8c 13 00 00 fb ff ff ff 41 b9 "
+      },
+      "8": {
+        "fault": "next position never lowered",
+        "caught_by": [
+          "guesses",
+          "timeouts",
+          "positions",
+          "differential"
+        ],
+        "first_message": "count 2 given 1 right 0: next expected position"
+      },
+      "9": {
+        "fault": "no discard after an unknown byte",
+        "caught_by": [
+          "quiet",
+          "differential"
+        ],
+        "first_message": "V within 10 ms of an unknown byte is discarded: got 76 03 want (nothing)"
+      },
+      "10": {
+        "fault": "T and S allowed during an M text",
+        "caught_by": [
+          "old_frames",
+          "differential"
+        ],
+        "first_message": "T is refused during an M text: got 52 5c 1d 08 20 00 00 64 00 00 00 want 45 08 03 "
+      },
+      "11": {
+        "fault": "quiet time 5 ms",
+        "caught_by": [
+          "quiet",
+          "differential"
+        ],
+        "first_message": "quiet for 10 ms, then the error: the reply came after 5006 us"
+      },
+      "12": {
+        "fault": "quiet time not restarted by bytes",
+        "caught_by": [
+          "quiet",
+          "differential"
+        ],
+        "first_message": "a byte starts the 10 ms again: the reply came after 10006 us"
+      },
+      "13": {
+        "fault": "no pass limit",
+        "caught_by": [
+          "timeouts",
+          "original"
+        ],
+        "first_message": "04, and the text now ends where the pass began: got (nothing)want 45 04 02 "
+      },
+      "14": {
+        "fault": "token bytes swapped",
+        "caught_by": [
+          "examples",
+          "commands",
+          "guesses",
+          "errors",
+          "quiet",
+          "timeouts",
+          "positions",
+          "old_frames",
+          "known_gaps",
+          "differential",
+          "clean"
+        ],
+        "first_message": "decoder: token outside the vocabulary"
+      },
+      "15": {
+        "fault": "03 checked before 01 and 02",
+        "caught_by": [
+          "errors",
+          "old_frames",
+          "original"
+        ],
+        "first_message": "02 at position 255: got 45 03 06 want 45 02 06 "
+      },
+      "16": {
+        "fault": "given above count allowed",
+        "caught_by": [
+          "errors",
+          "differential"
+        ],
+        "first_message": "06 for counts 21 : got (nothing)want 45 06 80 "
+      },
+      "17": {
+        "fault": "context check ignores count",
+        "caught_by": [
+          "errors"
+        ],
+        "first_message": "02 because of count: got 45 04 7d want 45 02 80 "
+      },
+      "18": {
+        "fault": "decoder not reset after the pass limit",
+        "caught_by": [
+          "timeouts",
+          "original"
+        ],
+        "first_message": "dec_abort lasts 16 clocks, not 0"
+      },
+      "19": {
+        "fault": "next position counts rejected guesses",
+        "caught_by": [
+          "guesses",
+          "positions",
+          "differential"
+        ],
+        "first_message": "count 2 given 1 right 0: next expected position"
+      },
+      "20": {
+        "fault": "X does not allow T again",
+        "caught_by": [
+          "old_frames",
+          "known_gaps",
+          "differential"
+        ],
+        "first_message": "T is allowed again after X: got 45 08 00 want 52 5c 1d 08 20 00 00 64 00 00 00 "
+      },
+      "21": {
+        "fault": "listens before the reply's last byte is out",
+        "caught_by": [
+          "busy"
+        ],
+        "first_message": "a byte during the last byte of the reply is ignored"
+      },
+      "22": {
+        "fault": "half a frame is kept forever",
+        "caught_by": [
+          "timeouts",
+          "differential",
+          "original"
+        ],
+        "first_message": "after 340 ms half a frame is dropped"
+      },
+      "23": {
+        "fault": "next position not set when a pass starts",
+        "caught_by": [
+          "timeouts"
+        ],
+        "first_message": "04, and the text now ends where the pass began: got 45 04 04 want 45 04 02 "
+      },
+      "24": {
+        "fault": "a missing result goes unnoticed",
+        "caught_by": [
+          "timeouts"
+        ],
+        "first_message": "a missing result is an error, not a wrong text: got 6d 4e 00 e1 15 0a 04 00 00 00 00 00 00 6d 18 want 45 04 03 "
+      },
+      "25": {
+        "fault": "reply CRC low byte first",
+        "caught_by": [
+          "examples",
+          "commands",
+          "guesses",
+          "timeouts",
+          "positions",
+          "differential",
+          "clean"
+        ],
+        "first_message": "example: info: got 69 01 04 80 00 00 20 e4 5c want 69 01 04 80 00 00 20 5c e4 "
+      },
+      "26": {
+        "fault": "cycle count one too high",
+        "caught_by": [
+          "examples",
+          "guesses",
+          "timeouts",
+          "positions",
+          "old_frames",
+          "differential",
+          "original"
+        ],
+        "first_message": "example: prompt: got 6d 00 00 00 02 89 13 00 00 52 3d 01 00 b5 a0 want 6d 00 00 00 02 88 13 00 00 52 3d 01 00 f2 73 "
+      },
+      "27": {
+        "fault": "only the first token checked against the vocabulary",
+        "caught_by": [
+          "errors",
+          "differential"
+        ],
+        "first_message": "01 in slot 1: got 6d 01 00 ed 0f 6b 05 00 00 c8 2c 01 00 7c 58 want 45 01 05 "
+      },
+      "28": {
+        "fault": "error 07 sent without waiting for quiet",
+        "caught_by": [
+          "differential"
+        ],
+        "first_message": "stream 0, message 2 is 1739.921472 bit times off"
+      },
+      "29": {
+        "fault": "T sets the next position even when it repeats an older one",
+        "caught_by": [
+          "old_frames",
+          "original"
+        ],
+        "first_message": "T does not lower the next position: got 45 03 01 want 45 03 02 "
+      },
+      "30": {
+        "fault": "SPI input inverted",
+        "caught_by": [
+          "original"
+        ],
+        "first_message": "frame 5 53 02 01 54 21 : got 73 01 58 want 73 01 a7 "
+      },
+      "31": {
+        "fault": "given 0 allowed",
+        "caught_by": [
+          "errors"
+        ],
+        "first_message": "06 for counts 01 : got (nothing)want 45 06 80 "
+      },
+      "32": {
+        "fault": "a line held low counts as quiet",
+        "caught_by": [
+          "quiet"
+        ],
+        "first_message": "a break is not quiet: the reply came after 10006 us"
+      }
+    }
+  },
+  "area_estimate": {
+    "tool": "Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
+    "note": "estimate: Yosys synth_xilinx, not Vivado. Without the UART. Read with slang (part of YoWASP Yosys: set UTPU_YOSYS). State machines keep their encoding, because this Yosys crashes when it recodes them.",
+    "board_ctrl (today)": {
+      "luts": 474,
+      "flip_flops": 477,
+      "cells": {
+        "CARRY4": 40,
+        "FDRE": 476,
+        "FDSE": 1,
+        "LUT2": 69,
+        "LUT3": 85,
+        "LUT4": 71,
+        "LUT5": 88,
+        "LUT6": 161
+      }
+    },
+    "batch_ctrl, 1 per pass": {
+      "luts": 615,
+      "flip_flops": 346,
+      "cells": {
+        "CARRY4": 50,
+        "FDRE": 329,
+        "FDSE": 17,
+        "LUT2": 115,
+        "LUT3": 101,
+        "LUT4": 94,
+        "LUT5": 144,
+        "LUT6": 161,
+        "MUXF7": 8,
+        "MUXF8": 4,
+        "RAM32M": 2
+      }
+    },
+    "batch_ctrl, 2 per pass": {
+      "luts": 623,
+      "flip_flops": 346,
+      "cells": {
+        "CARRY4": 50,
+        "FDRE": 329,
+        "FDSE": 17,
+        "LUT2": 110,
+        "LUT3": 131,
+        "LUT4": 101,
+        "LUT5": 134,
+        "LUT6": 147,
+        "MUXF7": 6,
+        "MUXF8": 3,
+        "RAM32M": 2
+      }
+    },
+    "batch_ctrl, 3 per pass": {
+      "luts": 659,
+      "flip_flops": 346,
+      "cells": {
+        "CARRY4": 50,
+        "FDRE": 329,
+        "FDSE": 17,
+        "LUT2": 127,
+        "LUT3": 137,
+        "LUT4": 100,
+        "LUT5": 144,
+        "LUT6": 151,
+        "MUXF7": 7,
+        "MUXF8": 3,
+        "RAM32M": 2
+      }
+    },
+    "batch_ctrl, 4 per pass": {
+      "luts": 657,
+      "flip_flops": 346,
+      "cells": {
+        "CARRY4": 50,
+        "FDRE": 329,
+        "FDSE": 17,
+        "LUT2": 122,
+        "LUT3": 123,
+        "LUT4": 118,
+        "LUT5": 149,
+        "LUT6": 145,
+        "MUXF7": 4,
+        "MUXF8": 2,
+        "RAM32M": 2
+      }
+    }
+  },
+  "verilator": "Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261112",
+  "unconfirmed": [
+    "Windows Smart App Control refused to start the builds with status \"blocked\" on 2026-12-24. The scaled4 tests ran in the planted-fault build instead (without_a_fault).",
+    "One to three tokens per pass (MAX_COUNT below 4) are unconfirmed. A single earlier run with two gave no wrong text, but some of its edge and differential checks failed. The causes found were in the tests; they were corrected, and the build has been blocked since."
+  ]
+}

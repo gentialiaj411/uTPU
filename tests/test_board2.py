@@ -67,3 +67,4 @@ def test_saved_results_are_current():
         content = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
         assert hashlib.sha256(content).hexdigest() == digest, f"{name} changed: run tools/board2/run.py --output {SAVED.relative_to(ROOT).as_posix()}"
     assert all(c["wrong"] == 0 for b in saved["builds"].values() for c in b["campaigns"])
+    assert len(saved["planted_faults"]["faults"]) == len(board2.MUTANTS) and all(f["caught_by"] for f in saved["planted_faults"]["faults"].values())

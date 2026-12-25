@@ -124,11 +124,12 @@ def parse(text: str) -> dict:
                     "notes": re.findall(r"^INFO (.*)$", text, re.M), "failures": re.findall(r"^FAIL (.*)$", text, re.M)}
 
 
-def run_mutants(numbers: list[int]) -> dict:
+def run_mutants(numbers: list[int], long: bool = False) -> dict:
     exe = build("mutants", {"CLK_HZ": SCALED, "MAX_COUNT": 4, "VOCAB": 8192}, ("BATCH_MUTANTS",))
     extra = ["--texts", "4", "--streams", "15"]
     log = BUILD / "mutants"
-    clean = run(exe, MUTANT_GROUPS, extra, log / "none.log")
+    # Without a fault this is the same controller as in scaled4. `long` gives it the same amount of work.
+    clean = run(exe, [*MUTANT_GROUPS, "faults"] if long else MUTANT_GROUPS, ["--texts", "15", "--streams", "150"] if long else extra, log / "none.log")
     if clean["status"] != "pass":
         return {"status": clean["status"], "problem": "the tests fail without a fault", "failures": clean["failures"]}
     out: dict = {"status": "pass", "without_a_fault": clean, "faults": {}}
@@ -189,6 +190,7 @@ def main() -> int:
     parser.add_argument("--groups", help="with --only: run just these test groups, separated by commas")
     parser.add_argument("--texts", type=int, help="texts per kind of fault, instead of each build's own number")
     parser.add_argument("--mutants", nargs="*", type=int, metavar="N", help="plant faults: all of them, or the ones listed")
+    parser.add_argument("--long", action="store_true", help="with --mutants: first run all of scaled4's tests in the same program without a fault")
     parser.add_argument("--area", action="store_true")
     parser.add_argument("--output", type=Path, default=BUILD / "results.json")
     args = parser.parse_args()
@@ -215,7 +217,7 @@ def main() -> int:
         for f in r["failures"]:
             print("  " + f)
     if everything or args.mutants is not None:
-        planted = run_mutants(args.mutants or list(MUTANTS))
+        planted = run_mutants(args.mutants or list(MUTANTS), args.long)
         if planted["status"] != "blocked" or "planted_faults" not in result:
             result["planted_faults"] = planted
         if planted["status"] != "pass":
