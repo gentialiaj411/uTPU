@@ -1,0 +1,45 @@
+name: Board side
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install simulator and Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator g++ make cmake ninja-build
+          verilator --version
+          python -m pip install -r requirements-decoder.txt
+
+      - name: Fetch the 260K model
+        run: python tools/llama2c/download.py --only stories260K/
+
+      - name: Build the C++ engine and the PC side
+        run: |
+          cmake -S engine -B build/engine -G Ninja
+          cmake --build build/engine
+
+      - name: The PC's own code writes texts through the simulated RTL on a bad line, and every planted fault is caught
+        run: python -m pytest tests/test_board2.py -v -rs
+        env:
+          UTPU_BOARD2_FULL: "1"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: board2-logs
+          path: |
+            build/board2/**/*.log
