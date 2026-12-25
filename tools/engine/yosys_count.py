@@ -1,0 +1,67 @@
+"""Rough resource count of the decoder with Yosys, for when Vivado is not available. Synthesis only: no placement, no timing.
+
+    pip install yowasp-yosys        # in its own environment; the plain Yosys package cannot read this SystemVerilog
+    python tools/engine/yosys_count.py --yosys path/to/yowasp-yosys --model 15m --rtl rtl/decode2
+
+Trust the differences between two runs more than the numbers: docs/DECODE2.md compares Yosys with Vivado on rtl/decode.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import time
+from pathlib import Path
+
+from cosim import BOARD_CONTEXT, ROOT, SOURCES, rtl_parameters
+from bundle import load_export
+
+LUTS = {**{f"LUT{n}": 1 for n in range(1, 7)}, "RAM32M": 4, "RAM64M": 4, "RAM32X1D": 2, "RAM64X1D": 2, "RAM128X1D": 4,
+        "RAM32X1S": 1, "RAM64X1S": 1, "RAM128X1S": 2, "RAM256X1S": 4, "SRL16E": 1, "SRLC32E": 1}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--yosys", default="yowasp-yosys")
+    parser.add_argument("--model", choices=tuple(BOARD_CONTEXT), default="15m")
+    parser.add_argument("--rtl", type=Path, default=ROOT / "rtl/decode")
+    parser.add_argument("--parameter", action="append", default=[], metavar="NAME=VALUE")
+    parser.add_argument("--define", action="append", default=[],
+                        help="with TOKENS=4 use SLOT_ROTATE: otherwise Yosys removes the memory that one token per pass never reaches")
+    args = parser.parse_args()
+    values = rtl_parameters(load_export(args.model), args.model, 4)[1] | dict(item.split("=", 1) for item in args.parameter)
+    names = set(re.findall(r"\b([A-Z][A-Z0-9_]*)\s*=", (args.rtl / "top_decode.sv").read_text(encoding="utf-8").split(") (")[0]))
+    rtl = args.rtl.resolve().relative_to(ROOT).as_posix()      # Yosys runs in the repository: the WebAssembly build sees only that
+    sources = [f"{rtl}/{name}" for name in (*SOURCES, "scratch_ram.sv") if (args.rtl / name).exists()]
+    work = ROOT / "build/yosys" / "_".join([args.rtl.name, args.model, *(item.replace("=", "") for item in args.parameter), *args.define])
+    work.mkdir(parents=True, exist_ok=True)
+    here = work.relative_to(ROOT).as_posix()
+    ports = "clk, rst, start, st_valid, input logic [15:0] token, input logic [%d:0] pos, input logic [7:0] st_data" % (BOARD_CONTEXT[args.model].bit_length() - 2)
+    extra = ", .kv_scale_err" if "scratch_ram.sv" in " ".join(sources) else ""
+    (work / "top.sv").write_text(f"""module count_top (input logic {ports}, output logic seek_req, st_ready, busy, done, logit_valid, kv_scale_err,
+    output logic [31:0] seek_addr, output logic [15:0] token_out, logit_idx, output logic signed [31:0] logit_val);
+  top_decode #({", ".join(f".{k}({v})" for k, v in values.items() if k in names)}) dut (.clk, .rst, .start, .token, .pos, .seek_req, .seek_addr,
+    .st_valid, .st_data, .st_ready, .busy, .done, .token_out, .logit_valid, .logit_idx, .logit_val{extra});
+endmodule
+""", encoding="utf-8")
+    # rtl/decode declares two signals late and assigns enums without a cast; Yosys has no "distributed" style for ROMs.
+    (work / "run.ys").write_text(f"""read_slang --threads 1 --allow-use-before-declare --relax-enum-conversions {"".join(f"-D {d} " for d in args.define)}--top count_top {" ".join(sources)} {here}/top.sv
+setattr -set rom_style "logic" a:rom_style=distributed
+synth_xilinx -family xc7 -top count_top
+tee -o {here}/stat.txt stat -tech xilinx
+""", encoding="utf-8")
+    began = time.time()
+    (work / "stat.txt").unlink(missing_ok=True)
+    run = subprocess.run([args.yosys, "-q", "-l", f"{here}/yosys.log", "-s", f"{here}/run.ys"], cwd=ROOT, capture_output=True, text=True)
+    if run.returncode or not (work / "stat.txt").exists():
+        raise SystemExit("yosys failed: " + (run.stdout + run.stderr)[-600:])
+    cells = {name: int(count) for count, name in re.findall(r"^\s+(\d+)\s+([A-Z][A-Z0-9_]+)$", (work / "stat.txt").read_text(), re.M)}
+    print(json.dumps({"rtl": args.rtl.name, "model": args.model, "parameters": args.parameter, "defines": args.define,
+                      "lut": sum(LUTS.get(n, 0) * c for n, c in cells.items()), "ff": sum(c for n, c in cells.items() if n.startswith("FD")),
+                      "dsp": cells.get("DSP48E1", 0), "bram36": cells.get("RAMB36E1", 0) + cells.get("RAMB18E1", 0) / 2,
+                      "seconds": round(time.time() - began)}))
+
+
+if __name__ == "__main__":
+    main()

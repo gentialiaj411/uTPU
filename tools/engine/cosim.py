@@ -60,6 +60,15 @@ DDR = """  wire sclk, cs_n, pad_sclk, pad_cs_n; wire [3:0] io_o, io_oe, io_i, f_
     .cs_n(pad_cs_n), .host_o(pad_io_o), .host_oe(~pad_io_t), .flash_o(f_o), .flash_oe(f_oe));"""
 
 
+def rtl_parameters(export: dict, model: str, kv_bits: int) -> tuple[bytes, dict]:
+    """The flash image and the parameters top_decode needs for it."""
+    image, parameters = pack(export)
+    parameters |= {"MAX_SEQ": BOARD_CONTEXT[model], "KV4": int(kv_bits == 4)}
+    if model == "15m":
+        parameters |= {"ROPE_CS": '"rtl/decode/luts/rope_cs_q15_h48_p128.mem"', "ROPE_DEPTH": 3072}
+    return image, parameters
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", choices=tuple(BOARD_CONTEXT), default="260k")
@@ -88,10 +97,7 @@ def main() -> int:
     if args.vocab_keep:
         kept = json.loads(args.vocab_keep.read_text(encoding="utf-8"))["kept_original_ids"]
         prompt = [kept.index(token) for token in prompt]
-    image, parameters = pack(export)
-    parameters |= {"MAX_SEQ": context, "KV4": int(args.kv_bits == 4)}
-    if args.model == "15m":
-        parameters |= {"ROPE_CS": '"rtl/decode/luts/rope_cs_q15_h48_p128.mem"', "ROPE_DEPTH": 3072}
+    image, parameters = rtl_parameters(export, args.model, args.kv_bits)
     parameters |= dict(item.split("=", 1) for item in args.parameter)
     tag = [args.model, *([str(parameters["VOCAB"])] if args.vocab_keep else []), f"kv{args.kv_bits}",
            *([] if rtl.name == "decode" else [rtl.name]), *([] if args.flash == "ideal" else [args.flash]),
