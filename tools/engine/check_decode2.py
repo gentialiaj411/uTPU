@@ -1,7 +1,7 @@
 """Check rtl/decode2 against the C++ engine with 1 to 4 tokens per pass, plant faults in it, and compute the speedup.
 
     python tools/engine/check_decode2.py             # writes bench/results/decode2_check.json, about 2 hours from nothing
-    python tools/engine/check_decode2.py --icarus    # a shorter list with the independent bench of passes_icarus.py, writes decode2_icarus.json
+    python tools/engine/check_decode2.py --icarus    # the independent bench of passes_icarus.py, writes decode2_icarus.json
     python tools/engine/check_decode2.py --small --output build/ci/decode2_check.json     # without the 15M model, for CI
 
 Needs what tools/engine/cosim.py needs. Results in build/cosim are kept until the RTL or the test bench changes.
@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -29,7 +30,8 @@ SMALL = ("--model", "260k", *DDR)
 PRUNED = ("--model", "15m", "--vocab-keep", "tools/vocabprune/idmaps/idmap_8192.json", *DDR)
 ROOM4 = ("--parameter", "TOKENS=4", "--name")
 A, B = (*SMALL, *ROOM4, "p4_ddr"), (*PRUNED, *ROOM4, "p4_15m")
-MIXED = ("--plan", "mixed", "--fill")
+MIXED = ("--plan", "mixed")
+FILL = (*MIXED, "--texts", "3", "--fill")          # memories start with random values, which the flash model does not allow for its pins
 
 # The 260K model runs its whole 64-token context, the 15M model its whole 128-token context.
 RUNS = {
@@ -40,6 +42,8 @@ RUNS = {
     "room3": (*SMALL, "--tokens", "3", "--name", "p3_ddr"),
     "room3_mixed": (*SMALL, "--tokens", "3", *MIXED, "--texts", "3", "--seed", "3", "--name", "p3_ddr"),
     "room4_ideal": ("--model", "260k", "--tokens", "4", "--name", "p4_ideal"),
+    "room2_random_memory": ("--model", "260k", "--tokens", "2", *FILL, "--seed", "7", "--name", "p2_ideal"),
+    "room4_random_memory": ("--model", "260k", "--tokens", "4", *FILL, "--seed", "8", "--name", "p4_ideal"),
     # one design with room for four
     **{f"tokens{n}": (*A, "--tokens", str(n)) for n in (1, 2, 3, 4)},
     **{f"tokens{n}_all_rejected": (*A, "--tokens", str(n), "--plan", "reject") for n in (2, 3, 4)},
@@ -47,7 +51,7 @@ RUNS = {
     # the real model
     "15m_tokens1": (*B, "--tokens", "1", "--steps", "4"),
     "15m_tokens4": (*B, "--tokens", "4"),
-    "15m_mixed": (*B, "--tokens", "4", *MIXED),
+    "15m_mixed": (*PRUNED, *ROOM4, "p4_15m_mixed", "--tokens", "4", *MIXED),      # its own program, so that it can run next to the one above
 }
 # Without several tokens nothing may have changed: per-position cycles of step 4a, commit ef5ca32.
 SAME_AS_4A = {"room1_ideal": "260k_ideal", "room1": "260k_ddr", "tokens1": "260k_ddr", "15m_tokens1": "15m_ddr"}
@@ -57,8 +61,10 @@ FULL, REJECT, MIX = ("--tokens", "4", "--steps", "12"), ("--tokens", "4", "--ste
                     ("--tokens", "4", "--steps", "24", "--plan", "mixed", "--texts", "2", "--seed", "5")
 SEEN = """
     logic [PW:0] fault_seen = '0;       // planted: one past the highest position ever written in this text
-    always_ff @(posedge clk) if (state == IDLE && start) begin if (pos == '0) fault_seen <= '0; end
-        else if (done && 32'(pos_r) + 32'(last) >= 32'(fault_seen)) fault_seen <= (PW+1)'(32'(pos_r) + 32'(last) + 1);
+    always_ff @(posedge clk) begin       // the next start may come in the same cycle as done, so both must count
+        if (done && !refused && 32'(pos_r) + 32'(last) >= 32'(fault_seen)) fault_seen <= (PW+1)'(32'(pos_r) + 32'(last) + 1);
+        if (state == IDLE && start && pos == '0) fault_seen <= '0;
+    end
 """
 # name: (run, [(file, kind, correct text, faulty text)]). Kind: "expr" and "stmt" put a switch around the text; "add" inserts code after it.
 FAULTS = {
@@ -102,7 +108,7 @@ FAULTS = {
 INVISIBLE = {"old_kv_entries_kept_after_a_rejection": FULL, "old_values_kept_after_a_rejection": FULL}
 
 
-# The same questions for Icarus, which runs about 10,000 cycles per second: mostly on tiny models cut out of the 260K one.
+# A second opinion from another simulator and another test bench, on tiny models cut out of the 260K one. Icarus runs about 10,000 cycles per second.
 def tiny(seed: int, *arguments: str) -> tuple[str, ...]:
     return ("--tiny", str(seed), *arguments)
 
@@ -113,17 +119,8 @@ I_RUNS = {
        for room, seed, context, stall, bits in ((1, 1, 9, 0, 4), (2, 2, 18, 35, 4), (3, 3, 13, 0, 8), (4, 4, 20, 35, 4), (4, 5, 17, 70, 8), (4, 6, 9, 0, 4))},
     "tiny_text_mixed": tiny(1, "--plan", "mixed", "--seed", "6"),
     "tiny_text_all_rejected": tiny(1, "--plan", "reject"),
-    "all_rejected4": ("--plan", "reject", "--steps", "6"),
-    "mixed4": ("--plan", "mixed", "--steps", "16", "--seed", "6"),
-    "flash4": ("--flash", "ddr", "--steps", "7"),
-    "whole_context4": ("--tokens", "4"),
-    "15m_tokens4": ("--model", "15m", "--vocab-keep", "tools/vocabprune/idmaps/idmap_8192.json", "--flash", "ddr", "--steps", "12"),
-    **{f"whole_context{n}": ("--tokens", str(n)) for n in (3, 2, 1)},
+    "260k_mixed": ("--plan", "mixed", "--steps", "8", "--seed", "8"),
 }
-# These faults sit in memories that a tiny model does not fill, so they need the 260K one.
-BIG = {"fifo_write_pointer_wraps_at_4k": (), "fifo_ignores_full": (), "fifo_stops_at_4k": ("--flash", "ddr"), "bank_write_select_ignored": (), "last_bank_half_size": ()}
-I_FULL, I_REJECT, I_MIX = tiny(1, "--steps", "8"), tiny(1, "--steps", "6", "--plan", "reject"), tiny(1, "--steps", "12", "--plan", "mixed", "--seed", "2")
-
 
 def digest(paths) -> str:
     total = hashlib.sha256()
@@ -205,7 +202,7 @@ def faulty_copy() -> None:
 
 def faults(key: str) -> tuple[dict, dict]:
     faulty_copy()
-    plain = key
+    plain, key = key + SEEN, key + repr(FAULTS)
     build = (*SMALL, *ROOM4, "p4_faults")
     good, out = {}, {}
     for run in (FULL, REJECT, MIX):
@@ -248,58 +245,34 @@ def icarus_run(name: str, rtl: Path, arguments: tuple[str, ...], key: str) -> di
     return result
 
 
-def icarus(only: str | None) -> int:
-    key = digest([*sources(), *bench_files("icarus")])
-    faulty_copy()
-    out = {"status": "incomplete", "label": "RTL simulation with Icarus Verilog, no Vivado run and no board", "not_run_yet": [], "runs": {}, "faults": {}}
-
-    def save():
-        out["not_run_yet"] = [n for n in (*I_RUNS, *FAULTS) if n not in out["runs"] and n not in out["faults"]]
-        fine = [r["status"] == "pass" for r in out["runs"].values()] + [f["caught"] for f in out["faults"].values()]
-        out["status"] = "pass" if all(fine) and not out["not_run_yet"] else "incomplete"
-        out["sha256"] = {p.relative_to(ROOT).as_posix(): digest([p]) for p in (*sources(), *bench_files("icarus"))}
-        (RESULTS / "decode2_icarus.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
-
-    def shown(result):
-        return {k: v for k, v in result.items() if k != "key"}
-    if only != "faults":
-        for name, arguments in I_RUNS.items():
-            if only == "small" and (name.startswith("whole") or name.startswith("15m")):
-                continue
-            out["runs"][name] = shown(icarus_run(name, NEW, arguments, key))
-            print(name, {k: out["runs"][name].get(k) for k in ("status", "passes", "logits_compared", "rejected_tokens", "overwritten_tokens", "aborted_passes",
-                                                               "first_problem", "seconds")}, flush=True)
-            save()
-    if only != "runs":
-        for number, (name, (run, edits)) in enumerate(FAULTS.items(), 1):
-            short = ("--steps", "4", *BIG[name]) if name in BIG else {FULL: I_FULL, REJECT: I_REJECT, MIX: I_MIX}[run]
-            honest_name = "no_fault_" + ("260k" if name in BIG else "tiny") + ("_ddr" if "ddr" in short else "") + ("_reject" if "reject" in short else "_mixed" if "mixed" in short else "")
-            honest = icarus_run(honest_name, FAULTY, short, key)
-            out["runs"][honest_name] = shown(honest)
-            if "reject" in short and not honest.get("rejected_tokens"):
-                raise SystemExit("the rejection run rejects nothing, so it proves nothing")
-            result = icarus_run(f"fault_{name}", FAULTY, (*short, "--fault", str(number)), key + repr(edits))
-            slower = result["status"] == "pass" and result["cycles"] != honest["cycles"]
-            out["faults"][name] = {"caught": honest["status"] == "pass" and (result["status"] == "fail" or slower), "problems": result.get("problems"),
-                                   "first_problem": result.get("first_problem") or ("only the cycle count differs" if slower else result.get("message"))}
-            if name in INVISIBLE:                           # the same fault with every guess right
-                out["faults"][name]["without_a_rejection"] = icarus_run(f"fault_{name}_no_rejection", FAULTY, (*I_FULL, "--fault", str(number)), key + repr(edits))["status"]
-            print(name, out["faults"][name], flush=True)
-            save()
-    save()
-    return int(out["status"] != "pass")
+def icarus() -> int:
+    key, runs = digest([*sources(), *bench_files("icarus")]), {}
+    for name, arguments in I_RUNS.items():
+        runs[name] = {k: v for k, v in icarus_run(name, NEW, arguments, key).items() if k not in ("key", "cycles")}
+        print(name, {k: runs[name].get(k) for k in ("status", "passes", "logits_compared", "aborted_passes", "first_problem", "seconds")}, flush=True)
+    good = all(r["status"] == "pass" for r in runs.values())
+    (RESULTS / "decode2_icarus.json").write_text(json.dumps({
+        "status": "pass" if good else "fail", "label": "RTL simulation with Icarus Verilog, no Vivado run and no board", "runs": runs,
+        "sha256": {p.relative_to(ROOT).as_posix(): digest([p]) for p in (*sources(), *bench_files("icarus"))}}, indent=1) + "\n", encoding="utf-8")
+    return int(not good)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--small", action="store_true", help="leave out the 15M model")
     parser.add_argument("--output", type=Path, default=RESULTS / "decode2_check.json")
-    parser.add_argument("--icarus", nargs="?", const="all", choices=("all", "small", "runs", "faults"), help="small leaves out the runs that take an hour or more")
+    parser.add_argument("--only", metavar="REGEX", help="just do these runs and keep their results for a later call, so that several can go in parallel")
+    parser.add_argument("--icarus", action="store_true", help="only the independent bench, about 30 minutes")
     args = parser.parse_args()
     if args.icarus:
-        return icarus(args.icarus)
+        return icarus()
     key = digest([*sources(), *bench_files("verilator")])
     runs = {}
+    if args.only:
+        for name, arguments in RUNS.items():
+            if re.fullmatch(args.only, name):
+                print(name, cosim(name, NEW, arguments, key)["status"], flush=True)
+        return 0
     for name, arguments in RUNS.items():
         if args.small and "15m" in name:
             continue
@@ -318,7 +291,7 @@ def main() -> int:
               "not_confirmed": missing, "runs": {n: {k: r[k] for k in keep if k in r} for n, r in runs.items()},
               "one_token_takes_the_same_cycles_as_step_4a": same, "copy_with_no_fault_switched_on": honest, "faults": caught,
               "passes_15m": {n: runs[n]["pass_list"] for n in ("15m_tokens1", "15m_tokens4", "15m_mixed") if "pass_list" in runs.get(n, {})},
-              "sha256": {p.relative_to(ROOT).as_posix(): digest([p]) for p in (*sources(), ROOT / "engine/cosim/cosim.cpp")}}
+              "sha256": {p.relative_to(ROOT).as_posix(): digest([p]) for p in (*sources(), *bench_files("verilator"))}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print("not confirmed:", missing or "nothing")

@@ -86,8 +86,8 @@ the replay in all 14 setups compared, and the same text as ordinary decoding on 
 
 ## Limits
 
-- The model of a multi-token pass assumes control logic that does not exist yet, with no extra cycles for it. It also assumes the
-  RMSNorm unit reuses its own copy of its weights.
+- The pass times here come from a cycle model. The decoder has since been built and simulated: its passes are within 0.075% of the
+  model, and the speedup from measured cycles is 1.555x ([DECODE2.md](DECODE2.md)). No board has run it.
 - USB delay is left out. It would slow every design once per pass, so leaving it out does not favor speculation.
 - The 40 other prompts were written for this check. They are still simple sentences, because this model only writes children's stories.
 - The full-vocabulary rows in the saved results reuse guesses measured with the smaller vocabulary.

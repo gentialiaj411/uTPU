@@ -7,7 +7,7 @@ block RAMs, 4 free.** That is about 1.55x today's speed on story openings and 1.
 The project's own limit is 68 (`tools/decode_gate.py`), so the larger FIFO also needs that limit raised on purpose.
 
 Only the "today" figures come from Vivado. Every other number is an estimate. The two savings and the larger FIFO now exist in RTL and are
-checked in simulation, with a rough count from Yosys: see [DECODE2.md](DECODE2.md). The token loop does not exist yet.
+checked in simulation, with a rough count from Yosys. So does the token loop: see [DECODE2.md](DECODE2.md).
 
 ## Two savings and one thing not to build
 

@@ -44,14 +44,8 @@ def measured_passes(results: Path) -> dict[tuple[int, int], int]:
     found = []
     one = json.loads((results / "decode2_step4a_cycles.json").read_text(encoding="utf-8"))["cycles_by_position"]["15m_ddr"]
     found += [(p, 1, c) for p, c in enumerate(one)]                       # step 4a. One token per pass still takes the same cycles
-    full = json.loads((results / "decode2_icarus.json").read_text(encoding="utf-8"))["runs"].get("15m_tokens4")
-    if full and full["status"] == "pass":
-        found += [(4 * i, 4, c) for i, c in enumerate(c for c in full["cycles"] if c > 10)]     # refused requests take one cycle
-    if (results / "decode2_pass_times.json").exists():
-        found += [tuple(p) for p in json.loads((results / "decode2_pass_times.json").read_text(encoding="utf-8"))["passes"]]
-    if (results / "decode2_check.json").exists():                          # the Verilator runs, where Windows allows them
-        for rows in json.loads((results / "decode2_check.json").read_text(encoding="utf-8")).get("passes_15m", {}).values():
-            found += [(p, n, c) for p, n, _, _, c in (map(int, row.split()) for row in rows)]
+    for rows in json.loads((results / "decode2_check.json").read_text(encoding="utf-8"))["passes_15m"].values():
+        found += [(p, n, c) for p, n, _, _, c in (map(int, row.split()) for row in rows)]
     passes = {}
     for position, count, cycles in found:
         assert abs(passes.setdefault((position, count), cycles) - cycles) < 300, f"the pass at {position} took different times"

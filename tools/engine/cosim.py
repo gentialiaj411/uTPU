@@ -121,6 +121,8 @@ def main() -> int:
     steps = args.steps or context
     if not 1 <= steps <= context:
         parser.error(f"--steps must be between 1 and {context}")
+    if args.fill and args.flash == "ddr":
+        parser.error("--fill needs --flash ideal: the flash model stops when its pins start with random values")
     library = args.engine_build / "libutpu.a"
     if not library.exists():
         parser.error(f"{library} is missing: build the engine first")

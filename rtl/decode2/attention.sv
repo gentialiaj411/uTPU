@@ -70,10 +70,11 @@ module attention
         wword[W-1 -: SB] = kv_scale[SB-1:0];
         for (int j = 0; j < HS; j++) wword[j*CB +: CB] = kv_codes[j*8 +: CB];
     end
-    initial kv_scale_err = 1'b0;                     // an FPGA register starts with this value
+    logic scale_err = 1'b0;                          // an FPGA register starts with this value
     always_ff @(posedge clk)
-        if (kv_we && (64'(kv_scale) >> SB) != 0) kv_scale_err <= 1'b1;
-        else if (err_clear) kv_scale_err <= 1'b0;
+        if (kv_we && (64'(kv_scale) >> SB) != 0) scale_err <= 1'b1;
+        else if (err_clear) scale_err <= 1'b0;
+    assign kv_scale_err = scale_err;
     wire [FA-1:0] wfa = FA'((32'(kv_layer) * MAX_SEQ + 32'(kv_pos)) * KV_HEADS + 32'(kv_head) + (kv_is_v ? DEPTH : 0));
     logic [FA-1:0] raddr, raddr_d;
     logic [W-1:0]  kvq_r;

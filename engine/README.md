@@ -15,7 +15,8 @@ cmake --build build/engine
 ctest --test-dir build/engine              # kernels, serial client and faulty line; no model needed
 python -m pytest tests/test_engine.py      # every logit against NumPy
 python tools/engine/cosim.py --model 260k  # every logit against the simulated hardware, for the full context
-python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --flash ddr  # the second decoder, behind the timed flash model
+python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --flash ddr --tokens 4               # four tokens per pass, behind the timed flash model
+python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --flash ddr --tokens 4 --plan mixed  # with wrong guesses and aborted passes
 python tools/engine/bench.py               # speed
 ```
 
@@ -51,7 +52,8 @@ filled is updated as tokens arrive. In a batch, each token keeps its own copy of
 ## The PC side of the board
 
 The board spends nearly all its time reading weights, so the PC guesses up to three tokens and the board checks them in one pass
-([study](../docs/SPECDEC_STUDY.md)). No hardware for this exists yet. Everything below runs against a simulated board.
+([study](../docs/SPECDEC_STUDY.md)). The decoder for this works in simulation ([DECODE2.md](../docs/DECODE2.md)), but nothing has run on a
+board. Everything below runs against a simulated board.
 
 ```bash
 python tools/specdec/build_drafter.py                # once, 2 minutes: guess table and vocabulary
