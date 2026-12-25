@@ -98,7 +98,9 @@ struct Maker {
     }
     Write write(int layer, int pos, int head, bool v) {
         const int limit = 1 << (cb - 1);
-        return {layer, pos, head, v, scale(), codes(chance(rng, 20) ? -limit : -(limit - 1), limit - 1)};
+        const uint32_t s = scale();
+        const int low = chance(rng, 20) ? -limit : -(limit - 1);
+        return {layer, pos, head, v, s, codes(low, limit - 1)};
     }
     Head head(bool first) {
         Head h{};
@@ -114,7 +116,8 @@ struct Maker {
         if (first) h.before.clear();
         for (int n = static_cast<int>(below(rng, 20)); n > 0; --n) {
             const int other = (h.layer + 1 + static_cast<int>(below(rng, static_cast<uint64_t>(layers - 1)))) % layers;
-            h.during.push_back(write(other, static_cast<int>(below(rng, static_cast<uint64_t>(seq))), static_cast<int>(below(rng, static_cast<uint64_t>(heads))), chance(rng, 50)));
+            const int p = static_cast<int>(below(rng, static_cast<uint64_t>(seq))), k = static_cast<int>(below(rng, static_cast<uint64_t>(heads)));
+            h.during.push_back(write(other, p, k, chance(rng, 50)));
         }
         h.gap = chance(rng, 60) ? 0 : static_cast<int>(below(rng, 12));
         h.q = codes(-128, 127);
@@ -163,10 +166,12 @@ int main(int argc, char** argv) {
 
     const int operations = argc > 2 ? std::atoi(argv[2]) : 200;
     std::vector<std::vector<int64_t>> results[2];
+    bool after_cut = false;
     for (int n = 0; n < operations; ++n) {
         Head h = make.head(n == 0);
+        if (after_cut) { h.before.clear(); h.gap = 0; }        // start while cut-off work could still be in the pipelines
         // The two sides are at different points when a reset comes, so what it cuts off is dropped. The next head follows at once.
-        const bool cut = chance(make.rng, 8);
+        const bool cut = !after_cut && chance(make.rng, 15);
         const uint64_t noise = make.rng();
         const int when = 1 + static_cast<int>(below(make.rng, static_cast<uint64_t>(60 + 30 * h.pos)));
         for (auto& s : side) {
@@ -174,7 +179,7 @@ int main(int argc, char** argv) {
             s.run(h, Rng(noise));
             results[s.i].push_back(cut ? std::vector<int64_t>{} : s.got);
         }
-        if (cut) for (auto& s : side) s.reset(1);
+        after_cut = cut;
     }
     const long bad = compare("attention", results[0], results[1]);
     top->final();
