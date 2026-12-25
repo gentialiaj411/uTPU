@@ -1,9 +1,9 @@
-// Single-token decode engine: one RunQIntegerLlama.forward_argmax step per start pulse.
+// Decode engine for 1 to TOKENS tokens per pass: one RunQIntegerLlama.forward_argmax step per token, one read of the weights per pass.
 //
 // Weights stream from a byte image (tools/decode/pack_decode_image.py) through an 8-bit
 // valid/ready port with a seek request; the KV cache and all activations stay on chip.
-// A prefetcher streams each token's four image segments in order (embedding codes, embedding
-// scales, layers, classifier) into a FIFO_DEPTH-byte FIFO, so flash reads overlap compute; the
+// A prefetcher streams the pass's image segments in order (embedding codes and scales of each token, layers,
+// classifier) into a FIFO_DEPTH-byte FIFO, so flash reads overlap compute; the
 // sequencer only pops bytes. Flash protocol: seek_req (one cycle) loads seek_addr; st_valid must
 // be low in that cycle; afterwards bytes arrive in address order under valid/ready.
 // A fixed-function sequencer walks the per-layer step list below (parameterized by the model
@@ -15,15 +15,27 @@
 // Scratch buffers: X residual, XB norm/attention out, Q, K, V, H1, H3, T (GEMV temp). Buffers that are never needed at the same
 // time share space (function sa).
 //
-// This is the second design (rtl/decode is the implemented one). Same results; a 16 KiB flash FIFO, shared scratch space, 24-bit KV
-// scales. TOKENS sizes the per-token memories (scratch, input codes, input scales) for several tokens per pass, and `slot` picks
-// the token. The sequencer still runs one token per pass, so slot stays 0.
+// Several tokens per pass. Every step finishes for all tokens of the pass before the next step begins; `slot` is the token at work.
+//   matrix steps   load one weight tile, use it for every token, then load the next (G_START to G_WRITE repeat per slot)
+//   RMSNorm        the first token reads the weights from the stream, the others reuse the unit's copy
+//   KV store       runs for all tokens before attention starts, so a token sees the ones before it. Attention reads positions
+//                  0 to its own, so it never sees the ones after it.
+// Nothing is kept from one pass to the next except the KV cache, and a pass writes only the positions it is given. Rejected
+// tokens therefore need no cleanup: the next pass starts at the first rejected position and overwrites it before anything reads it.
+//
+// Request: count, pos and tokens are taken in the cycle of start while busy is low. Token i is tokens[16*i +: 16] and sits at
+// position pos + i. Reply: one res_valid per token, in token order, with the model's choice after that token and its logit. done
+// comes with the last one. A request that does not fit (count 0, count > TOKENS, or past the context) gets done without any result
+// and changes nothing. Token ids are not checked. Comparing guesses with results is the serial controller's work
+// (docs/SERIAL_BATCH_PROTOCOL.md). To abort a pass, raise rst and repeat the pass from the same pos: the KV cache survives.
+//
+// This is the second design (rtl/decode is the implemented one): 16 KiB flash FIFO, shared scratch space, 24-bit KV scales.
 module top_decode
     import decode_pkg::*;
 #(
     parameter int D = 64, H = 172, NL = 5, NH = 8, NKV = 4, HS = 8, VOCAB = 512, MAX_SEQ = 64,
     parameter int KV4 = 0,
-    parameter int TOKENS = 1,                        // tokens per pass the memories have room for
+    parameter int TOKENS = 1,                        // most tokens per pass, 1 to 4. Sizes the scratch, input codes and input scales
     parameter int KV_SCALE_BITS = 24,                // stored bits of a KV scale; kv_scale_err reports one that does not fit
     parameter int CLS4 = 1, WQ4 = 0, WK4 = 0, WV4 = 0, WO4 = 0, W14 = 1, W34 = 1, W24 = 0,
     parameter longint CLS_BASE = 0, EMB_SCALE_BASE = 19456, LAYERS_BASE = 24576, IMAGE_BYTES = 220864,
@@ -39,8 +51,9 @@ module top_decode
     input  logic               clk,
     input  logic               rst,
     input  logic               start,
-    input  logic [15:0]        token,
-    input  logic [$clog2(MAX_SEQ)-1:0] pos,
+    input  logic [2:0]         count,               // tokens in this pass
+    input  logic [$clog2(MAX_SEQ)-1:0] pos,         // position of the first one
+    input  logic [16*TOKENS-1:0] tokens,
     output logic               seek_req,
     output logic [31:0]        seek_addr,
     input  logic               st_valid,
@@ -48,8 +61,11 @@ module top_decode
     output logic               st_ready,
     output logic               busy,
     output logic               done,
-    output logic [15:0]        token_out,
-    output logic               logit_valid,
+    output logic               res_valid,
+    output logic [15:0]        res_token,
+    output logic signed [31:0] res_logit,
+    output logic               logit_valid,         // every logit, 16 of each token in turn
+    output logic [1:0]         logit_slot,          // the token it belongs to
     output logic [15:0]        logit_idx,
     output logic signed [31:0] logit_val,
     output logic               kv_scale_err         // a KV scale was too large to store: results are wrong until reset
@@ -72,11 +88,12 @@ module top_decode
 
     // ---------------- scratch memory ----------------
 `ifdef DECODE_CHECK
-    logic               chk_rd = 1'b0;    // a scratch read was started, and for which buffer
+    logic               chk_rd = 1'b0;    // a scratch read was started, and for which buffer of which token
     logic [2:0]         chk_rbuf, chk_wbuf;
+    logic [TKW-1:0]     chk_rslot, chk_wslot;
     logic [TKW+2:0]     chk_owner [SCR_N];
 `endif
-    logic [TKW-1:0]     slot;             // which token's buffers are in use
+    logic [TKW-1:0]     slot, last;       // the token at work, and the last one of this pass
     logic [SAW-1:0]     rd_addr, wr_addr;
     logic signed [31:0] scr_q, wr_data;
     logic               wr_en;
@@ -100,13 +117,13 @@ module top_decode
     task automatic scr_read(input logic [2:0] b, input logic [LW-1:0] i);
         rd_addr <= sa(b, i);
 `ifdef DECODE_CHECK
-        chk_rd <= 1'b1; chk_rbuf <= b;
+        chk_rd <= 1'b1; chk_rbuf <= b; chk_rslot <= slot;
 `endif
     endtask
     task automatic scr_write(input logic [2:0] b, input logic [LW-1:0] i, input logic signed [31:0] value);
         wr_en <= 1'b1; wr_addr <= sa(b, i); wr_data <= value;
 `ifdef DECODE_CHECK
-        chk_wbuf <= b;
+        chk_wbuf <= b; chk_wslot <= slot;
 `endif
     endtask
 
@@ -133,8 +150,9 @@ module top_decode
     logic [5:0]    sc_wg;
     logic [31:0]   mrf_q [16];
     logic [7:0]    srf_q [16];
-    logic [PW-1:0] pos_r;            // position and layer of the running pass
+    logic [PW-1:0] pos_r, pos_s;     // position of the pass's first token, and of the token at work
     logic [4:0]    layer;
+    always_ff @(posedge clk) pos_s <= pos_r + PW'(slot);      // one cycle after slot; the first use is several cycles later
     // ---------------- units ----------------
     logic gv_start, gv_in_valid, gv_in_ready, gv_busy, gv_done, gv_int4, gv_nib, gv_chunk_last, gv_tile_last;
     logic [16*8-1:0]  gv_w;
@@ -159,7 +177,7 @@ module top_decode
     logic [15:0] rm_gamma;
     rmsnorm #(.MAX_D(D)) rms (.clk, .rst, .recip_d(33'(RECIP_D)), .gfb(5'(GFB)), .mult(32'(NORM_MULT)),
         .shift(7'(NORM_SHIFT)), .eps(64'(EPS)), .in_valid(rm_in_valid), .in_last(rm_in_last), .x_in(rm_x),
-        .gamma_in(rm_gamma), .in_ready(rm_in_ready), .out_valid(rm_out_valid), .out(rm_out), .done(rm_done));
+        .gamma_in(rm_gamma), .gamma_keep(slot != '0), .in_ready(rm_in_ready), .out_valid(rm_out_valid), .out(rm_out), .done(rm_done));
 
     logic [1:0] va_op;
     logic va_op_start, va_in_valid, va_in_ready, va_out_valid;
@@ -167,7 +185,7 @@ module top_decode
     logic [31:0] va_m;
     logic [6:0]  va_sh;
     vec_alu #(.ROPE_DEPTH(ROPE_DEPTH), .ROPE_CS(ROPE_CS)) va (.clk, .rst, .op(va_op),
-        .op_start(va_op_start), .rope_base(16'(32'(pos_r) * (HS / 2))), .rope_half(6'(HS / 2)),
+        .op_start(va_op_start), .rope_base(16'(32'(pos_s) * (HS / 2))), .rope_half(6'(HS / 2)),
         .silu_mult(32'(SILU_MULT)), .silu_shift(7'(SILU_SHIFT)), .swiglu_mult(32'(SWIGLU_MULT)),
         .swiglu_shift(7'(SWIGLU_SHIFT)), .in_valid(va_in_valid), .a(va_a), .b(va_b), .m(va_m), .sh(va_sh),
         .in_ready(va_in_ready), .out_valid(va_out_valid), .out0(va_out0), .out1(va_out1));
@@ -180,9 +198,9 @@ module top_decode
     attention #(.LAYERS(NL), .MAX_SEQ(MAX_SEQ), .KV_HEADS(NKV), .HS(HS), .CB(KV4 ? 4 : 8),
                 .LANES(HS < 8 ? HS : 8), .SB(KV_SCALE_BITS)) attn (
         .clk, .rst, .score_mult(32'(SCORE_MULT)), .score_shift(7'(SCORE_SHIFT)), .kv4(KV4 != 0),
-        .kv_we(at_kv_we), .kv_is_v(at_kv_is_v), .kv_layer($clog2(NL)'(layer)), .kv_pos(pos_r),
+        .kv_we(at_kv_we), .kv_is_v(at_kv_is_v), .kv_layer($clog2(NL)'(layer)), .kv_pos(pos_s),
         .kv_head(at_head), .kv_codes(hcodes), .kv_scale(hscale), .start(at_start), .layer($clog2(NL)'(layer)),
-        .head(at_head), .pos(pos_r), .q_codes(hcodes), .q_scale(hscale), .busy(at_busy),
+        .head(at_head), .pos(pos_s), .q_codes(hcodes), .q_scale(hscale), .busy(at_busy),
         .out_valid(at_out_valid), .out(at_out), .done(at_done), .kv_scale_err);
 
     // ---------------- sequencer ----------------
@@ -206,7 +224,6 @@ module top_decode
     } state_t;
     state_t state, q_ret;
 
-    logic [15:0]   tok_r;
     logic [LW-1:0] i, n, oi, q_start, q_len, q_group, ci, gi, qg_cnt;
     logic [2:0]    src, dst, src2;
     logic          q_head_mode;
@@ -222,14 +239,18 @@ module top_decode
     logic [7:0]    gamma_lo;
     logic [$clog2(NH):0] h;
     logic          kv_v;
-    logic signed [31:0] best_val;
-    logic [15:0]   best_idx;
-    logic          best_any;
+    logic signed [31:0] best_val [TOKENS];
+    logic [15:0]   best_idx [TOKENS];
+    logic          refused;          // the request did not fit: finish without results
     logic          bv;               // a GEMV beat is presented
 
     // ---------------- prefetch FIFO (first-word-fall-through) ----------------
     // The reader keeps filling this while the arithmetic runs. At half a byte per cycle 16 KiB covers 32,768 cycles of
     // vector work before the flash has to stop; 4 KiB covered 8,192, less than one attention or RMSNorm step.
+    if (TOKENS < 1 || TOKENS > 4) begin : g_bad_tokens
+        $error("top_decode: TOKENS=%0d is not 1 to 4", TOKENS);
+        top_decode_tokens_not_1_to_4 u_bad ();
+    end
     if (FIFO_DEPTH < 8 || (FIFO_DEPTH & (FIFO_DEPTH - 1)) != 0) begin : g_bad_fifo_depth
         $error("top_decode: FIFO_DEPTH=%0d is not a power of two", FIFO_DEPTH);
         top_decode_fifo_depth_not_a_power_of_two u_bad ();    // some tools ignore $error
@@ -240,7 +261,7 @@ module top_decode
     logic [FW:0]   f_count;          // bytes in fmem not yet moved to the output register
     logic [7:0]  st_byte;            // FIFO output register
     logic        f_ov;
-    wire byte_want = (state == E_CODES) || (state == E_SCALES) || (state == R_G0) || (state == R_G1) ||
+    wire byte_want = (state == E_CODES) || (state == E_SCALES) || ((state == R_G0 || state == R_G1) && slot == '0) ||
                      (state == G_SCALES) || (state == G_CODES);
     wire byte_ok   = f_ov && byte_want;
     wire f_push    = st_valid && st_ready;
@@ -279,18 +300,23 @@ module top_decode
     end
 
 
-    // segment prefetcher: walks this token's four image segments in consumption order
+    wire fits = (count != 3'd0) && (32'(count) <= TOKENS) && (32'(pos) + 32'(count) <= MAX_SEQ);
+
+    // segment prefetcher: walks the pass's image segments in consumption order. Segments 0 and 1, a token's embedding codes and
+    // scales, repeat for every token.
     logic [1:0]  pf_seg;
     logic        pf_active, pf_seek;
     logic [31:0] pf_left;
-    logic [15:0] pf_tok;
+    logic [16*TOKENS-1:0] pf_toks;     // the token being fetched is in the low 16 bits
+    logic [TKW-1:0]       pf_more;     // tokens still to fetch after it
+    wire  [15:0] pf_tok = pf_toks[15:0];
     assign st_ready = pf_active && !pf_seek && (pf_left != 0) && (f_count < (FW+1)'(FIFO_DEPTH - 2));
     always_ff @(posedge clk) begin
         seek_req <= 1'b0;
         if (rst) begin
             pf_active <= 1'b0; pf_seek <= 1'b0;
-        end else if (state == IDLE && start) begin
-            pf_active <= 1'b1; pf_seg <= 2'd0; pf_seek <= 1'b1; pf_tok <= token;
+        end else if (state == IDLE && start && fits) begin
+            pf_active <= 1'b1; pf_seg <= 2'd0; pf_seek <= 1'b1; pf_toks <= tokens; pf_more <= TKW'(count - 3'd1);
         end else if (pf_active) begin
             if (pf_seek) begin
                 seek_req <= 1'b1; pf_seek <= 1'b0;
@@ -305,7 +331,9 @@ module top_decode
                 pf_left <= pf_left - 1'b1;
                 if (pf_left == 32'd1) begin
                     if (pf_seg == 2'd3) pf_active <= 1'b0;
-                    else begin pf_seg <= pf_seg + 1'b1; pf_seek <= 1'b1; end
+                    else if (pf_seg == 2'd1 && pf_more != '0) begin
+                        pf_seg <= 2'd0; pf_seek <= 1'b1; pf_toks <= pf_toks >> 16; pf_more <= pf_more - 1'b1;
+                    end else begin pf_seg <= pf_seg + 1'b1; pf_seek <= 1'b1; end
                 end
             end
         end
@@ -358,12 +386,14 @@ module top_decode
         // single-cycle strobes
         wr_en <= 1'b0; gv_start <= 1'b0; aq_in_valid <= 1'b0; rm_in_valid <= 1'b0;
         va_in_valid <= 1'b0; va_op_start <= 1'b0; at_kv_we <= 1'b0; at_start <= 1'b0; done <= 1'b0;
-        logit_valid <= 1'b0;
+        logit_valid <= 1'b0; res_valid <= 1'b0;
         if (rst) begin
             state <= IDLE; slot <= '0;
         end else case (state)
             IDLE: if (start) begin
-                tok_r <= token; pos_r <= pos; step <= ST_EMBED; layer <= '0; state <= DISPATCH;
+                pos_r <= pos; layer <= '0; slot <= '0; refused <= !fits;
+                last <= fits ? TKW'(count - 3'd1) : '0;
+                step <= step_t'(fits ? ST_EMBED : ST_DONE); state <= DISPATCH;
             end
             DISPATCH: case (step)
                 ST_EMBED:  state <= E_SEEK;
@@ -378,7 +408,7 @@ module top_decode
                 L_G1:      gemv_cfg(16'(H), 16'(D), W14 != 0, BH1, 1'b0);
                 L_G3:      gemv_cfg(16'(H), 16'(D), W34 != 0, BH3, 1'b0);
                 L_G2:      gemv_cfg(16'(D), 16'(H), W24 != 0, BT, 1'b0);
-                ST_CLS:    begin best_any <= 1'b0; gemv_cfg(16'(VOCAB), 16'(D), CLS4 != 0, BT, 1'b1); end
+                ST_CLS:    gemv_cfg(16'(VOCAB), 16'(D), CLS4 != 0, BT, 1'b1);
                 L_ROPE_Q, L_ROPE_K: begin
                     src <= (step == L_ROPE_Q) ? BQ : BK; n <= LW'((step == L_ROPE_Q) ? D / 2 : KVD / 2);
                     va_op <= 2'd0; va_op_start <= 1'b1; i <= '0; state <= P_RD0;
@@ -388,16 +418,18 @@ module top_decode
                 L_ADD_O, L_ADD_F: begin src <= BX; src2 <= BT; dst <= BX; va_op <= 2'd2; n <= LW'(D); i <= '0; state <= V_RD0; end
                 L_SWIGLU:  begin src <= BH1; src2 <= BH3; dst <= BH1; va_op <= 2'd1; n <= LW'(H); i <= '0; state <= V_RD0; end
                 ST_SEEK_C: state <= NEXT;
-                default: begin                 // ST_DONE
-                    token_out <= best_idx; done <= 1'b1; state <= IDLE;
-`ifdef SLOT_ROTATE                             // simulation only: use the next token's memories for the next pass
-                    slot <= (32'(slot) == TOKENS - 1) ? '0 : slot + 1'b1;
-`endif
+                default: begin                 // ST_DONE: one result per cycle
+                    res_valid <= !refused; res_token <= best_idx[slot]; res_logit <= best_val[slot];
+                    if (slot == last) begin done <= 1'b1; state <= IDLE; end else slot <= slot + 1'b1;
                 end
             endcase
-            NEXT: begin
-                if (step == L_ADD_F && 32'(layer) != NL - 1) begin layer <= layer + 1'b1; step <= L_RMS_ATT; end
-                else step <= step_t'(step + 1'b1);
+            NEXT: begin                        // the same step for the next token, or the next step. Matrix steps arrive here with the last token
+                if (slot != last) slot <= slot + 1'b1;
+                else begin
+                    slot <= '0;
+                    if (step == L_ADD_F && 32'(layer) != NL - 1) begin layer <= layer + 1'b1; step <= L_RMS_ATT; end
+                    else step <= step_t'(step + 1'b1);
+                end
                 state <= DISPATCH;
             end
 
@@ -425,10 +457,13 @@ module top_decode
                 if (i == LW'(D - 1)) state <= NEXT; else begin i <= i + 1'b1; state <= E_RD; end
             end
 
-            // ---------------- RMSNorm (gamma streamed, two bytes per element) ----------------
+            // ---------------- RMSNorm (gamma streamed, two bytes per element, with the pass's first token only) ----------------
             R_RD: begin scr_read(src, i); state <= R_WAIT; end
             R_WAIT: state <= R_G0;
-            R_G0: begin hold <= scr_q; if (byte_ok) begin gamma_lo <= st_byte; state <= R_G1; end end
+            R_G0: if (slot != '0) begin        // the unit still has the weights (gamma_keep)
+                rm_x <= scr_q; rm_in_last <= (i == LW'(D - 1)); rm_in_valid <= 1'b1;
+                if (i == LW'(D - 1)) state <= R_OUT; else begin i <= i + 1'b1; state <= R_RD; end
+            end else begin hold <= scr_q; if (byte_ok) begin gamma_lo <= st_byte; state <= R_G1; end end
             R_G1: if (byte_ok) begin
                 rm_x <= hold; rm_gamma <= {st_byte, gamma_lo}; rm_in_last <= (i == LW'(D - 1)); rm_in_valid <= 1'b1;
                 if (i == LW'(D - 1)) state <= R_OUT; else begin i <= i + 1'b1; state <= R_RD; end
@@ -461,7 +496,7 @@ module top_decode
                 end
             end
 
-            // ---------------- GEMV tiles ----------------
+            // ---------------- GEMV tiles: load one, then use it for every token of the pass ----------------
             G_SCALES: if (byte_ok) begin
                 if (bc == 3'd2) begin
                     bc <= '0; rr <= rr + 1'b1;
@@ -494,8 +529,8 @@ module top_decode
                 v = gv_res[rr[3:0]*32 +: 32];
                 if (row < g_rows) begin
                     if (g_cls) begin
-                        logit_valid <= 1'b1; logit_idx <= row; logit_val <= v;
-                        if (!best_any || v > best_val) begin best_val <= v; best_idx <= row; best_any <= 1'b1; end
+                        logit_valid <= 1'b1; logit_slot <= 2'(slot); logit_idx <= row; logit_val <= v;
+                        if (row == '0 || v > best_val[slot]) begin best_val[slot] <= v; best_idx[slot] <= row; end
                     end else begin
                         scr_write(dst, LW'(row), v);
                     end
@@ -503,8 +538,9 @@ module top_decode
                 rr <= rr + 1'b1;
                 if (rr == 5'd15) begin
                     rr <= '0; gg <= '0; bc <= '0;
-                    if (g_tile + 1'b1 == g_ntiles) state <= NEXT;
-                    else begin g_tile <= g_tile + 1'b1; state <= G_SCALES; end
+                    if (slot != last) begin slot <= slot + 1'b1; state <= G_START; end      // same tile, next token
+                    else if (g_tile + 1'b1 == g_ntiles) state <= NEXT;
+                    else begin slot <= '0; g_tile <= g_tile + 1'b1; state <= G_SCALES; end
                 end
             end
 
@@ -566,13 +602,14 @@ module top_decode
     endtask
     always_ff @(posedge clk) if (!rst) begin
         if (f_push && 32'(f_count) >= FIFO_DEPTH) complain("the FIFO overflowed", 32'(f_count), FIFO_DEPTH);
-        if (done && (f_ov || f_count != 0 || pf_active)) complain("weights were left over at the end", 32'(f_count), pf_left);
+        if (done && !refused && (f_ov || f_count != 0 || pf_active)) complain("weights were left over at the end", 32'(f_count), pf_left);
+        if (state != IDLE && slot > last) complain("a token beyond the pass is at work", 32'(slot), 32'(last));
         // every scratch word remembers which buffer of which token wrote it last
         if (wr_en) begin
-            chk_owner[wr_addr] <= {slot, chk_wbuf};
-            if (32'(wr_addr) / WPT != 32'(slot)) complain("a write left its token's scratch space", 32'(wr_addr), 32'(slot));
+            chk_owner[wr_addr] <= {chk_wslot, chk_wbuf};
+            if (32'(wr_addr) / WPT != 32'(chk_wslot)) complain("a write left its token's scratch space", 32'(wr_addr), 32'(chk_wslot));
         end
-        if (chk_rd && chk_owner[rd_addr] !== {slot, chk_rbuf}) complain("a scratch word was read after another buffer took it", 32'(rd_addr), 32'(chk_rbuf));
+        if (chk_rd && chk_owner[rd_addr] !== {chk_rslot, chk_rbuf}) complain("a scratch word was read after another buffer took it", 32'(rd_addr), 32'(chk_rbuf));
         // where the time goes: waiting for the flash, or the flash waiting for room
         if (byte_want && !f_ov) stat_starved <= stat_starved + 1;
         if (pf_active && !pf_seek && pf_left != 0 && !st_ready) stat_full <= stat_full + 1;

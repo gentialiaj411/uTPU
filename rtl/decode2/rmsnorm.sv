@@ -1,5 +1,7 @@
 // RMSNorm, bit-exact with numerics_v2 runq_runtime._rms_high.
 //
+// gamma_keep = 1 during a capture reuses the weights of the previous vector and ignores gamma_in.
+//
 // Capture (one x/gamma pair per beat): ss += x*x in int64 (numpy wrap semantics).
 // Then, sequentially with one shared seq_mul:
 //   mean  = div_const_rne(ss, D) + eps          reciprocal estimate + correction (fixed.py); exact RNE only for ss <= 2^31,
@@ -27,6 +29,7 @@ module rmsnorm
     input  logic               in_last,
     input  logic signed [31:0] x_in,
     input  logic [15:0]        gamma_in,
+    input  logic               gamma_keep,
     output logic               in_ready,
     output logic               out_valid,
     output logic signed [31:0] out,
@@ -93,7 +96,7 @@ module rmsnorm
             case (state)
                 CAP: if (in_valid) begin
                     xmem[count[AW-1:0]] <= x_in;
-                    gmem[count[AW-1:0]] <= gamma_in;
+                    if (!gamma_keep) gmem[count[AW-1:0]] <= gamma_in;
                     count <= count + 1'b1;
                     if (in_last) state <= SQ_FLUSH;
                 end
