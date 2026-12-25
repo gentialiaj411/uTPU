@@ -52,7 +52,9 @@ public:
     ~SystemBoard() { top_->final(); }
 
     Time now() const { return rtl::ns(static_cast<double>(cycle_) * rtl::kPeriod); }
-    void reset() { reset_ = 4; ++resets; stall_now_ = false; }
+    // The reset also reaches the flash reader, which may be in the middle of a byte. The flash model takes that for a mistake, because during an
+    // abort it is one. So the reset waits a few clocks for the end of the byte. The real board is only reset when the FPGA is configured.
+    void reset() { reset_ = 4; ++resets; }
     void stall_next_pass() { stall_next_ = true; }
     void noise_towards_pc(Time start, Time length) { noise_from_ = static_cast<double>(start.count()); noise_to_ = noise_from_ + static_cast<double>(length.count()); }
 
@@ -73,8 +75,8 @@ public:
         half();
         ++cycle_;
         ++total_clocks;
-        t.rst = reset_ > 0;
-        if (reset_) --reset_;
+        t.rst = reset_ > 0 && (t.rst || cycle_ < 40 || t.between_bytes);
+        if (t.rst) { --reset_; stall_now_ = false; }
         t.hold = stall_now_ && cycle_ >= stall_at_;
         t.lose = lose_;
         t.rxd = to_board.level(now + rtl::kPeriod);
@@ -91,6 +93,7 @@ public:
 
     // Sends the bytes and returns everything that comes back until the line has been quiet for `wait`.
     Bytes ask(const Bytes& bytes, Time wait) {
+        while (messages.pending()) clock();       // the end of the last reply
         messages.take();
         Time at = now();
         for (uint8_t b : bytes) { to_board.byte(at, b); at += rtl::kByte; }

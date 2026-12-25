@@ -2,6 +2,7 @@
 
     pip install yowasp-yosys        # in its own environment; the plain Yosys package cannot read this SystemVerilog
     python tools/engine/yosys_count.py --yosys path/to/yowasp-yosys --model 15m --rtl rtl/decode2
+    python tools/engine/yosys_count.py --yosys path/to/yowasp-yosys --joined                       # with the board link and the flash reader
 
 Trust the differences between two runs more than the numbers: docs/DECODE2.md compares Yosys with Vivado on rtl/decode.
 """
@@ -21,6 +22,37 @@ LUTS = {**{f"LUT{n}": 1 for n in range(1, 7)}, "RAM32M": 4, "RAM64M": 4, "RAM32X
         "RAM32X1S": 1, "RAM64X1S": 1, "RAM128X1S": 2, "RAM256X1S": 4, "SRL16E": 1, "SRLC32E": 1}
 
 
+def count(yosys: str, here: str, read: str, top: str, more: str = "") -> dict:
+    """Yosys has no "distributed" style for ROMs, so those are marked as logic. "more" is an extra command before synthesis."""
+    work = ROOT / here
+    (work / "run.ys").write_text(f"""read_slang --threads 1 --allow-use-before-declare --relax-enum-conversions {read}
+setattr -set rom_style "logic" a:rom_style=distributed
+{more}
+synth_xilinx -family xc7 -top {top}
+tee -o {here}/stat.txt stat -tech xilinx
+""", encoding="utf-8")
+    began = time.time()
+    (work / "stat.txt").unlink(missing_ok=True)
+    run = subprocess.run([yosys, "-q", "-l", f"{here}/yosys.log", "-s", f"{here}/run.ys"], cwd=ROOT, capture_output=True, text=True)
+    if run.returncode or not (work / "stat.txt").exists():
+        raise SystemExit("yosys failed: " + (run.stdout + run.stderr)[-600:])
+    # With several modules the total comes last.
+    cells = {name: int(number) for number, name in re.findall(r"^\s+(\d+)\s+([A-Z][A-Z0-9_]+)$", (work / "stat.txt").read_text(), re.M)}
+    return {"lut": sum(LUTS.get(n, 0) * c for n, c in cells.items()), "ff": sum(c for n, c in cells.items() if n.startswith("FD")),
+            "dsp": cells.get("DSP48E1", 0), "bram36": cells.get("RAMB36E1", 0) + cells.get("RAMB18E1", 0) / 2, "seconds": round(time.time() - began)}
+
+
+def joined(args) -> None:
+    work = ROOT / "build/yosys" / "_".join(["joined", *(item.replace("=", "") for item in args.parameter)])
+    work.mkdir(parents=True, exist_ok=True)
+    sources = [*(f"rtl/decode2/{n}" for n in (SOURCES[0], *EXTRA, *SOURCES[1:], "qspi_reader.sv")), *(f"rtl/board/{n}.sv" for n in ("uart_rx", "uart_tx", "qspi_pad_regs")),
+               *(f"rtl/board2/{n}.sv" for n in ("batch_ctrl", "batch_board_core", "joined_core"))]
+    sets = "".join(f"-G {item} " for item in args.parameter)
+    # Yosys 0.72 stops with an internal error when it recodes the state machines of the joined design, so they stay as written.
+    cells = count(args.yosys, work.relative_to(ROOT).as_posix(), f"{sets}--top joined_core {' '.join(sources)}", "joined_core", 'setattr -set fsm_encoding "none" w:*')
+    print(json.dumps({"rtl": "joined", "parameters": args.parameter, **cells}))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--yosys", default="yowasp-yosys")
@@ -29,7 +61,10 @@ def main() -> None:
     parser.add_argument("--parameter", action="append", default=[], metavar="NAME=VALUE")
     parser.add_argument("--define", action="append", default=[],
                         help="Verilog define")
+    parser.add_argument("--joined", action="store_true", help="count the whole design without clock and pads, rtl/board2/joined_core.sv, with its own parameters")
     args = parser.parse_args()
+    if args.joined:
+        return joined(args)
     values = rtl_parameters(load_export(args.model), args.model, 4)[1] | dict(item.split("=", 1) for item in args.parameter)
     names = set(re.findall(r"\b([A-Z][A-Z0-9_]*)\s*=", (args.rtl / "top_decode.sv").read_text(encoding="utf-8").split(") (")[0]))
     rtl = args.rtl.resolve().relative_to(ROOT).as_posix()      # Yosys runs in the repository: the WebAssembly build sees only that
@@ -48,22 +83,9 @@ def main() -> None:
     .st_valid, .st_data, .st_ready, .busy, .done, .logit_valid, .logit_idx, .logit_val, {extra});
 endmodule
 """, encoding="utf-8")
-    # rtl/decode declares two signals late and assigns enums without a cast; Yosys has no "distributed" style for ROMs.
-    (work / "run.ys").write_text(f"""read_slang --threads 1 --allow-use-before-declare --relax-enum-conversions {"".join(f"-D {d} " for d in args.define)}--top count_top {" ".join(sources)} {here}/top.sv
-setattr -set rom_style "logic" a:rom_style=distributed
-synth_xilinx -family xc7 -top count_top
-tee -o {here}/stat.txt stat -tech xilinx
-""", encoding="utf-8")
-    began = time.time()
-    (work / "stat.txt").unlink(missing_ok=True)
-    run = subprocess.run([args.yosys, "-q", "-l", f"{here}/yosys.log", "-s", f"{here}/run.ys"], cwd=ROOT, capture_output=True, text=True)
-    if run.returncode or not (work / "stat.txt").exists():
-        raise SystemExit("yosys failed: " + (run.stdout + run.stderr)[-600:])
-    cells = {name: int(count) for count, name in re.findall(r"^\s+(\d+)\s+([A-Z][A-Z0-9_]+)$", (work / "stat.txt").read_text(), re.M)}
-    print(json.dumps({"rtl": args.rtl.name, "model": args.model, "parameters": args.parameter, "defines": args.define,
-                      "lut": sum(LUTS.get(n, 0) * c for n, c in cells.items()), "ff": sum(c for n, c in cells.items() if n.startswith("FD")),
-                      "dsp": cells.get("DSP48E1", 0), "bram36": cells.get("RAMB36E1", 0) + cells.get("RAMB18E1", 0) / 2,
-                      "seconds": round(time.time() - began)}))
+    defines = "".join(f"-D {d} " for d in args.define)
+    cells = count(args.yosys, here, f"{defines}--top count_top {' '.join(sources)} {here}/top.sv", "count_top")
+    print(json.dumps({"rtl": args.rtl.name, "model": args.model, "parameters": args.parameter, "defines": args.define, **cells}))
 
 
 if __name__ == "__main__":

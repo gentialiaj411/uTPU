@@ -6,7 +6,8 @@ module system_tb #(
     parameter string IMG = "flash.mem"
 ) (
     input  logic clk, rst, rxd, hold, lose,
-    output logic txd, started, aborted, finished
+    output logic txd, started, aborted, finished,
+    output logic between_bytes       // a reset now would not cut a flash byte or command in half
 );
     wire       pad_sclk, pad_cs_n;
     wire [3:0] pad_io_o, pad_io_t, f_o, f_oe;
@@ -14,6 +15,7 @@ module system_tb #(
     joined_core #(.CLK_HZ(CLK_HZ), .TOKENS(TOKENS), .FAST_UNITS(FAST_UNITS), .FIFO_DEPTH(FIFO_DEPTH), .KV_SCALE_BITS(KV_SCALE_BITS), .FLASH_BASE(FLASH_BASE)
         `MODEL_PARAMETERS) dut (.clk, .rst, .uart_rx(rxd), .uart_tx(txd), .pad_sclk, .pad_cs_n, .pad_io_o, .pad_io_t, .pad_io_i(bus),
         .hold, .lose, .tb_start(started), .tb_abort(aborted), .tb_done(finished));
+    assign between_bytes = !dut.pt_active && (dut.u_rd.cs_n_q || (!dut.u_rd.sclk_q && dut.u_rd.abort_ddr));
     for (genvar i = 0; i < 4; i++) begin : g_bus
         assign bus[i] = !pad_io_t[i] ? pad_io_o[i] : 1'bz;
         assign bus[i] = f_oe[i] ? f_o[i] : 1'bz;

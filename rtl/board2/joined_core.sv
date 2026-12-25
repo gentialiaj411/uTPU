@@ -103,7 +103,7 @@ module joined_core #(
         .busy(dec_busy), .done(dec_done), .res_valid, .res_token, .res_logit,
         .logit_valid, .logit_slot, .logit_idx, .logit_val, .kv_scale_err);
 
-    // CAP_DLY: qspi_pad_regs adds one register on the way out and one on the way in
+    // The constraints find u_pr by this name. CAP_DLY: qspi_pad_regs adds one register on the way out and one on the way in
     qspi_reader #(.CAP_DLY(2), .DDR(DDR)) u_rd (
         .clk, .rst(rd_rst), .seek_req, .seek_addr(rd_addr), .st_ready(rd_ready), .st_valid(rd_valid), .st_data,
         .sclk(r_sclk), .cs_n(r_cs_n), .io_o(r_io_o), .io_oe(r_io_oe), .io_i);
@@ -112,7 +112,7 @@ module joined_core #(
     assign cs_n  = pt_own ? pt_cs_n : r_cs_n;
     assign io_o  = pt_own ? {3'b110, pt_mosi} : r_io_o;            // IO2 and IO3 are WP# and HOLD# in single-bit mode: keep them high
     assign io_oe = pt_own ? 4'b1101 : r_io_oe;
-    qspi_pad_regs u_pads (.clk, .sclk, .cs_n, .io_o, .io_oe, .pad_sclk, .pad_cs_n, .pad_io_o, .pad_io_t, .pad_io_i, .io_i);
+    qspi_pad_regs u_pr (.clk, .sclk, .cs_n, .io_o, .io_oe, .pad_sclk, .pad_cs_n, .pad_io_o, .pad_io_t, .pad_io_i, .io_i);
 
 `ifdef JOIN_TEST
     // Did the planted fault ever change a signal? A fault that never does proves nothing.

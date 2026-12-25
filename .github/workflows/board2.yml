@@ -44,3 +44,43 @@ jobs:
           name: board2-logs
           path: |
             build/board2/**/*.log
+
+  whole-system:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install simulator and Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator g++ make cmake ninja-build tcl
+          verilator --version
+          python -m pip install -r requirements-decoder.txt
+
+      - name: Fetch the 260K model, generate lookup tables, build the engine and the PC side
+        run: |
+          python tools/llama2c/download.py --only stories260K/
+          python tools/decode/gen_luts.py
+          cmake -S engine -B build/engine -G Ninja
+          cmake --build build/engine
+
+      - name: The PC's own code writes right texts through serial line, controller, decoder and flash model
+        run: python -m pytest tests/test_joined.py -v -rs
+        env:
+          UTPU_REQUIRE_SIMULATION: "1"
+
+      - name: Every planted connection fault switches on and is caught
+        run: python tools/board2/system.py --faults --output build/ci/system_faults.json
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: whole-system-logs
+          path: |
+            build/ci/*.json
+            build/system/**/*.log

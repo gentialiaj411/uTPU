@@ -39,31 +39,34 @@ class Measured:
         return self.costs.cycles(position, count, 0.5, False, NEW_FIFO) + min(near, key=lambda e: abs(e[0] - position))[1]
 
 
-def measured_passes(results: Path) -> dict[tuple[int, int], int]:
+def measured_passes(rows: dict[str, list[str]]) -> dict[tuple[int, int], int]:
     """Every simulated pass of the 15M model with 8,192 tokens of vocabulary behind the flash model: (position, tokens) -> cycles."""
-    found = []
-    one = json.loads((results / "decode2_step4a_cycles.json").read_text(encoding="utf-8"))["cycles_by_position"]["15m_ddr"]
-    found += [(p, 1, c) for p, c in enumerate(one)]                       # step 4a. One token per pass still takes the same cycles
-    for rows in json.loads((results / "decode2_check.json").read_text(encoding="utf-8"))["passes_15m"].values():
-        found += [(p, n, c) for p, n, _, _, c in (map(int, row.split()) for row in rows)]
     passes = {}
-    for position, count, cycles in found:
-        assert abs(passes.setdefault((position, count), cycles) - cycles) < 300, f"the pass at {position} took different times"
+    for lines in rows.values():
+        for position, count, _, _, cycles in (map(int, row.split()) for row in lines):
+            assert abs(passes.setdefault((position, count), cycles) - cycles) < 300, f"the pass at {position} took different times"
     return passes
+
+
+class Nothing:
+    """A decoder that takes no time, to count the serial line alone."""
+    def cycles(self, position, count, rate, overlap): return 0.0
 
 
 def main() -> None:
     from tools.specdec import study
-    from tools.specdec.cost import CLOCK, FIFO, Costs
+    from tools.specdec.cost import CLOCK, FIFO, Costs, fast_costs, frame_cycles
     from tools.specdec.drafters import Calibrated, NgramTable
-    passes = measured_passes(study.RESULTS)
-    costs = Costs(8192, study.attention_extra(study.RESULTS / "decode_position_cycles.json"))
-    measured = Measured(costs, passes)
-    errors = {count: [e / costs.cycles(p, count, 0.5, False, NEW_FIFO) for p, e in rows] for count, rows in measured.errors.items()}
+    read = lambda name: json.loads((study.RESULTS / name).read_text(encoding="utf-8"))        # noqa: E731
+    extra = study.attention_extra(study.RESULTS / "decode_position_cycles.json")
+    first_design = Costs(8192, extra)
+    models = {"old_units": Costs(8192, extra), "fast_units": fast_costs(8192, extra, read("vec2.json")["measured"]["units_15m"])}
+    simulated = {"old_units": measured_passes(read("decode2_step4b_cycles.json")["passes_15m"]), "fast_units": measured_passes(read("decode2_check.json")["passes_15m"])}
+    timing = {units: Measured(models[units], simulated[units]) for units in models}
 
-    class Model:                                  # the prediction: 4 KiB FIFO is today's design, 16 KiB the second one
-        def __init__(self, fifo): self.fifo = fifo
-        def cycles(self, position, count, rate, overlap): return costs.cycles(position, count, rate, overlap, self.fifo)
+    class Model:                                  # the prediction for the second design, or today's design with its 4 KiB FIFO
+        def __init__(self, costs, fifo): self.costs, self.fifo = costs, fifo
+        def cycles(self, position, count, rate, overlap): return self.costs.cycles(position, count, rate, overlap, self.fifo)
 
     saved = json.loads(study.REPLAYS.read_text(encoding="utf-8"))
     dev, test = ([r["tokens"] for r in saved[p]] for p in ("development", "test"))
@@ -73,32 +76,51 @@ def main() -> None:
     text = study.load_text()
     stories = [t for name in ("TinyStories-train.slice.txt", "TinyStories-valid.txt")
                for t in map(text.encode_story, study.stories(study.DATA / name)) if tuple(t[:n]) not in held]
-    written = json.loads((study.RESULTS / "specdec_written_prompts.json").read_text(encoding="utf-8"))
+    written = read("specdec_written_prompts.json")
     starts = [len(text.encode_story(p)) for p in written["prompts"]]
     sets = {"story openings": (saved["replays"]["ngram_20mb"][1], test, [n] * len(test)),
             "other prompts": (study.replay(Calibrated(NgramTable(stories, 5), dev, [n] * len(dev)), written["texts"], starts), written["texts"], starts)}
+    shared = dict(context=CONTEXT, rate=0.5, overlap=False)
+    one = shared | dict(most=0, threshold=0.0, host_cycles=0.0)
     out = {}
-    for tokens in (2, 3, 4):
-        settings = dict(context=CONTEXT, most=tokens - 1, rate=0.5, host_cycles=host, overlap=False)
-        limit = min(study.THRESHOLDS, key=lambda x: study.totals(saved["replays"]["ngram_20mb"][0], [n] * len(dev), costs=Model(NEW_FIFO), threshold=x, **settings)[:, 1].sum())
-        for name, (table, texts, first) in sets.items():
-            blank = study.oracle(texts, first)
-            one = dict(context=CONTEXT, most=0, threshold=0.0, rate=0.5, host_cycles=0.0, overlap=False)
-            today = study.totals(blank, first, costs=Model(FIFO), **one)
-            row = {}
-            for label, timing in (("predicted", Model(NEW_FIFO)), ("measured", measured)):
-                run = study.totals(table, first, costs=timing, threshold=limit, **settings)
-                row[label] = study.speedup(run, today) | {"tokens_per_second": round(float(CLOCK * run[:, 0].sum() / run[:, 1].sum()), 2)}
-                row["tokens_per_pass"] = round(float(run[:, 0].sum() / run[:, 2].sum()), 3)
-                row[f"{label}_vs_second_design_one_token"] = study.speedup(run, study.totals(blank, first, costs=timing, **one))["speedup"]
-            out[f"{tokens} tokens, {name}"] = row
-            print(tokens, name, row)
-    result = {"label": "Calculated from RTL simulation cycles; link and PC time included, USB delay not", "context": CONTEXT,
-              "passes_simulated": [[p, n, c, round(costs.cycles(p, n, 0.5, False, NEW_FIFO))] for (p, n), c in sorted(passes.items())],
-              "columns": "position, tokens, simulated cycles, cycles the study's model gives", "largest_error_of_the_model": round(max(abs(e) for rows in errors.values() for e in rows), 6),
-              "mean_error_by_tokens": {c: round(float(np.mean(rows)), 6) for c, rows in sorted(errors.items())},
-              "share_of_replayed_passes_simulated": round(measured.used[0] / sum(measured.used), 3), "speed": out}
-    print({k: v for k, v in result.items() if k != "speed"})
+    for units, measured in timing.items():
+        for tokens in (2, 3, 4):
+            settings = shared | dict(most=tokens - 1, host_cycles=host, link=frame_cycles)
+            # the limit for guessing is chosen on the development texts, with the model's times
+            limit = min(study.THRESHOLDS, key=lambda x: study.totals(saved["replays"]["ngram_20mb"][0], [n] * len(dev), costs=Model(models[units], NEW_FIFO), threshold=x, **settings)[:, 1].sum())
+            for name, (table, texts, first) in sets.items():
+                blank = study.oracle(texts, first)
+                today = study.totals(blank, first, costs=Model(first_design, FIFO), **one)
+                run = study.totals(table, first, costs=measured, threshold=limit, **settings)
+                predicted = study.totals(table, first, costs=Model(models[units], NEW_FIFO), threshold=limit, **settings)
+                link = study.totals(table, first, costs=Nothing(), threshold=limit, **(settings | dict(host_cycles=0.0)))[:, 1].sum()
+                alone = study.totals(blank, first, costs=measured, **one, link=frame_cycles)
+                nothing = lambda count: 0.0                                                    # noqa: E731
+                decoder = [study.totals(table, first, costs=measured, threshold=limit, **(settings | dict(host_cycles=0.0, link=nothing))),
+                           study.totals(blank, first, costs=Model(first_design, FIFO), **one, link=nothing)]
+                written_tokens, ms = run[:, 0].sum(), 1000 / CLOCK
+                row = study.speedup(run, today) | {
+                    "speedup_predicted_by_the_model": study.speedup(predicted, today)["speedup"], "speedup_of_the_decoder_alone": study.speedup(*decoder)["speedup"],
+                    "against_the_same_design_with_one_token_per_pass": study.speedup(run, alone)["speedup"],
+                    "tokens_per_pass": round(float(written_tokens / run[:, 2].sum()), 3), "tokens_per_second": round(float(CLOCK * written_tokens / run[:, 1].sum()), 2),
+                    "ms_per_token": {"all": round(float(run[:, 1].sum() / written_tokens * ms), 2), "decoder": round(float(decoder[0][:, 1].sum() / written_tokens * ms), 2),
+                                     "serial_line": round(float(link / written_tokens * ms), 2), "pc": round(float(host * run[:, 2].sum() / written_tokens * ms), 4)},
+                    "today_ms_per_token": {"all": round(float(today[:, 1].sum() / written_tokens * ms), 2), "decoder": round(float(decoder[1][:, 1].sum() / written_tokens * ms), 2)},
+                    "guess_only_above_chance": limit}
+                out.setdefault(units, {})[f"{tokens} tokens, {name}"] = row
+                print(units, tokens, name, row)
+        alone_rows = {name: study.speedup(study.totals(study.oracle(texts, first), first, costs=measured, **one, link=frame_cycles),
+                                          study.totals(study.oracle(texts, first), first, costs=Model(first_design, FIFO), **one)) for name, (_, texts, first) in sets.items()}
+        out[units]["1 token"] = alone_rows
+    result = {"label": "Calculated from RTL simulation cycles. Serial line and PC time included, USB delay not. Compared with the first design (rtl/decode) at one token per pass",
+              "context": CONTEXT, "columns": "position, tokens, simulated cycles, cycles the model gives", "speed": out}
+    for units, measured in timing.items():
+        errors = {count: [e / models[units].cycles(p, count, 0.5, False, NEW_FIFO) for p, e in rows] for count, rows in measured.errors.items()}
+        result[units] = {"passes_simulated": [[p, c, t, round(models[units].cycles(p, c, 0.5, False, NEW_FIFO))] for (p, c), t in sorted(simulated[units].items())],
+                         "largest_error_of_the_model": round(max(abs(e) for rows in errors.values() for e in rows), 6),
+                         "mean_error_by_tokens": {c: round(float(np.mean(rows)), 6) for c, rows in sorted(errors.items())},
+                         "share_of_replayed_passes_simulated": round(measured.used[0] / sum(measured.used), 3)}
+        print(units, {k: v for k, v in result[units].items() if k != "passes_simulated"})
     (study.RESULTS / "decode2_speed.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
 
 

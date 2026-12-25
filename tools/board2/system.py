@@ -112,7 +112,7 @@ def run(exe: Path, groups: list[str], arguments: list[str], log: Path, timeout: 
     text = log.read_text(encoding="utf-8", errors="replace")
     rules = re.findall(r"^CHECK .*$", text, re.M)
     done = {m[1]: {"checks": int(m[2]), "failures": int(m[3])} for m in re.finditer(r"^GROUP (\w+) checks=(\d+) failures=(\d+)", text, re.M)}
-    status = "timeout" if state is None else "pass" if state == 0 and not rules and sorted(done) == sorted(groups) else "fail" if state in (0, 1) else "error"
+    status = "timeout" if state is None else "pass" if state == 0 and not rules and sorted(done) == sorted(groups) else "fail" if state in (0, 1) and sorted(done) == sorted(groups) else "error"      # the flash model stops the program in the middle of a group
     return {"status": status, "groups": done,
             "campaigns": [{"name": m[1], **{k: int(v) for k, v in re.findall(r"(\w+)=(\d+)", m[2])}} for m in re.finditer(r'^CAMPAIGN name="([^"]+)" (.*)$', text, re.M)],
             "stories": [{"prompt": m[1], **{k: float(v) if "." in v else int(v) for k, v in re.findall(r"(\w+)=([\d.]+)", m[2])}} for m in re.finditer(r'^STORY prompt="([^"]+)" (.*)$', text, re.M)],
@@ -143,7 +143,7 @@ def planted(numbers: list[int]) -> dict:
             flash = r["status"] == "error" and any("FLASH" in f for f in r["failures"])
             if r["switched_on"] and (r["status"] == "fail" or flash):
                 caught.append(group)
-                first = first or r["failures"][0]
+                first = next((line for f in r["failures"] for line in f.splitlines() if "FLASH" in line), None) if flash else r["failures"][0]
                 break
         out["faults"][str(n)] = {"fault": FAULTS[n], "switched_on": switched, "caught_by": caught, "first_message": first}
         if not (switched and caught):
