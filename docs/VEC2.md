@@ -19,8 +19,8 @@ Cycles per token for the 15M model, all six layers, mean over positions 0 to 127
 | SwiGLU | 115,212 | 87,564 | 1.3x |
 | RoPE | 36,312 | 25,944 | 1.4x |
 
-The basis is a simulation of the whole decoder at positions 0 to 35. Attention's saving follows a fixed amount, plus one per block of 16
-positions, plus one per position. That formula matches all 36 positions exactly, and positions 36 to 127 are calculated with it.
+The basis is a simulation of the whole decoder at all 128 positions. Attention's saving is a fixed amount, plus one per block of 16
+positions, plus one per position. That formula matches every position exactly.
 
 **SwiGLU could gain more, but not without changing the sequencer.** The unit can take an element every 5 cycles. `top_decode.sv` waits
 for each result before it reads the next two operands, so only the shorter latency (13 cycles instead of 19) counts. A sequencer that
@@ -64,16 +64,9 @@ Estimated with Yosys, both versions with identical settings. No placement and no
   scales with the top bit set, shifts from 0 to 127, block edges, operations without a pause, resets in the middle, and
   inputs offered while a unit is busy. This includes inputs the model never produces, such as sums that overflow.
 - The whole decoder with the three units gave the C++ engine's logits: 260K model with INT8 and with INT4
-  KV cache (64 positions, 32,768 logits each), and 15M model with INT4 (36 positions, 1,152,000 logits).
-- 21 planted faults, such as a table without its second half or a missing last element. Each was caught (one only in an earlier
-  run, see below).
+  KV cache (64 positions, 32,768 logits each), and 15M model with INT4 (128 positions, 4,096,000 logits).
+- 21 planted faults, such as a table without its second half or a missing last element. Each was caught.
 - The test found one real mistake during development: two SwiGLU elements 6 cycles apart collided in the multiplier.
-
-**Not confirmed here.** Windows Smart App Control refuses some freshly built programs, and which ones changes from build to build:
-
-- Attention alone in the 15M INT4 shape never ran. The 15M decoder run above and the same table path at two other sizes do cover it.
-- Attention alone in the 260K INT4 shape and the `ATF_MUT_KSCALE` fault passed, but were blocked in the last run, after a change to the test
-  program. So `bench/results/vec2.json` lists them as unconfirmed.
 
 `.github/workflows/vec2.yml` runs everything except the 15M decoder on Linux. It has not run yet, because nothing was pushed.
 

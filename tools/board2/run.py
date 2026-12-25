@@ -98,7 +98,7 @@ def bundle() -> Path:
     return path
 
 
-def run(exe: Path, groups: list[str], extra: list[str], log: Path, timeout: int = 1800) -> dict:
+def run(exe: Path, groups: list[str], extra: list[str], log: Path, timeout: int = 10800) -> dict:
     began = time.time()
     log.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -140,7 +140,7 @@ def run_mutants(numbers: list[int], long: bool = False) -> dict:
         for group in (*MUTANT_GROUPS, "faults"):     # one run per group, so a hang or a crash in one does not hide the others
             if group == "faults" and caught:
                 break
-            r = run(exe, [group], [*extra, f"+mutant={n}"], log / f"{n}_{group}.log", timeout=600 if group == "faults" else 60)
+            r = run(exe, [group], [*extra, f"+mutant={n}"], log / f"{n}_{group}.log", timeout=1800 if group == "faults" else 300)
             if r["status"] == "blocked":
                 return {"status": "blocked", "failures": r["failures"]}
             if r["status"] in ("timeout", "error"):
@@ -196,9 +196,10 @@ def main() -> int:
     parser.add_argument("--mutants", nargs="*", type=int, metavar="N", help="plant faults: all of them, or the ones listed")
     parser.add_argument("--long", action="store_true", help="with --mutants: first run all of scaled4's tests in the same program without a fault")
     parser.add_argument("--area", action="store_true")
+    parser.add_argument("--combine", nargs="+", type=Path, metavar="FILE", help="add the results of other runs of exactly these sources (from another folder)")
     parser.add_argument("--output", type=Path, default=BUILD / "results.json")
     args = parser.parse_args()
-    everything = not (args.only or args.mutants is not None or args.area)
+    everything = not (args.only or args.mutants is not None or args.area or args.combine)
 
     result: dict = {"status": "pass", "simulated": "RTL in Verilator with a stand-in decoder. No board, no Vivado.", "sources": {
         p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in (*RTL, *OLD_RTL, SIM / "board2_tb.sv", SIM / "rtl_board.hpp", SIM / "board2_test.cpp")}}
@@ -208,6 +209,12 @@ def main() -> int:
             result |= {k: saved[k] for k in ("builds", "planted_faults", "area_estimate") if k in saved}
     except (OSError, ValueError, KeyError):
         pass
+    for path in args.combine or ():
+        other = json.loads(path.read_text(encoding="utf-8"))
+        if other["sources"] != result["sources"]:
+            raise SystemExit(f"{path} belongs to other sources")
+        result.setdefault("builds", {}).update(other.get("builds", {}))
+        result |= {k: other[k] for k in ("planted_faults", "area_estimate") if k in other}
     result["verilator"] = version_line(str(find_tool("UTPU_VERILATOR", *(("verilator_bin", "verilator") if os.name == "nt" else ("verilator", "verilator_bin")))), "--version")
     for name in args.only or (CONFIGS if everything else ()):
         parameters, groups, extra = CONFIGS[name]

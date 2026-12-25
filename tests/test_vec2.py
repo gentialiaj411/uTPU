@@ -45,6 +45,15 @@ def test_planted_fault_is_caught(fault):
     assert outcome["mismatches"] > 0, f"nobody noticed that {meaning}"
 
 
+def test_saved_results_are_complete():
+    saved = json.loads(RESULT.read_text(encoding="utf-8"))
+    measured = saved["measured"]
+    assert saved["status"] == "pass" and not measured["unconfirmed"]
+    assert set(measured["compared"]) == {f"{u} {c}" for u, configs in check.CONFIGS.items() for c in configs}
+    assert set(measured["faults"]) == set(check.FAULTS) and all(f["caught"] for f in measured["faults"].values())
+    assert all(d["status"] == "pass" and d["mismatches"] == 0 for d in measured["decoder"].values())
+
+
 def test_every_fault_in_the_rtl_is_listed():
     text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "rtl/vec2").glob("*.sv"))
     planted = {word for line in text.splitlines() if line.startswith(("`ifdef", "`ifndef")) for word in line.split()[1:2]}

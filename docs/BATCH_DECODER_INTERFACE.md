@@ -84,11 +84,24 @@ Estimates from Yosys, not Vivado, without the UART. Both controllers are measure
 | controller | LUTs | flip-flops |
 |---|---:|---:|
 | `board_ctrl.sv`, today | 474 | 477 |
-| `batch_ctrl.sv`, one token per pass | 615 | 346 |
-| `batch_ctrl.sv`, four tokens per pass | 657 | 346 |
+| `batch_ctrl.sv`, one token per pass | 608 | 346 |
+| `batch_ctrl.sv`, four tokens per pass | 650 | 346 |
 
-That is 183 more LUTs for the new frames and the guess checking together. The [memory budget](SPECDEC_MEMORY_BUDGET.md) allows about 300 for
+That is 176 more LUTs for the new frames and the guess checking together. The [memory budget](SPECDEC_MEMORY_BUDGET.md) allows about 300 for
 the frames, and about 500 for guess checking and the decoder's token loop. The token loop is not built yet.
+
+## How it was tested
+
+The PC's own client (`board_client.cpp`, `speculative.cpp`, unchanged) wrote texts through the simulated RTL, bit by bit. Results are in
+`bench/results/board2_sim.json`.
+
+- **599 texts, 6,807 line faults, no wrong text**, with builds for one, two, three and four tokens per pass. 26 texts stopped with an error,
+  which is what the client should do when the line is too bad. With every kind of fault at 4% at once, 12 of 15 stopped. With 1% each, none of 60 did.
+- 24 of the texts came from the 260K model through the C++ engine. Five ran at the real 50 MHz, 115,200 baud and time limits.
+- Random bytes give the same replies as `sim_board.cpp`, within 1 bit time. `T`, `S`, `V` and `X` behave as in `board_ctrl.sv`.
+- 32 planted faults, each caught by a failed check. Crashes and timeouts do not count.
+
+The decoder is a stand-in in all of this. Nothing has run on a board.
 
 ## Connecting today's decoder
 
