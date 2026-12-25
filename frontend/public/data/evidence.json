@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at_utc": "2026-12-24T23:35:06.060334+00:00",
-    "artifact_count": 123,
+    "generated_at_utc": "2026-12-25T03:51:51.078666+00:00",
+    "artifact_count": 124,
     "claim_count": 86,
     "artifacts": [
       "bench/results/_buffer_resident_fashion_rtl20.json",
@@ -123,6 +123,7 @@
       "bench/results/utpu_conv2d_validation.json",
       "bench/results/utpu_cycle_model_heldout.json",
       "bench/results/utpu_small_cnn_validation.json",
+      "bench/results/vec2.json",
       "bench/results/vocab_prune_ddr_rtl.json",
       "bench/results/vocab_prune_rtl.json",
       "bench/results/vocab_prune_study.json",
