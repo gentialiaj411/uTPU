@@ -100,12 +100,15 @@ void SimBoard::run_frame(Time at) {
     if (std::any_of(tokens, tokens + count, [&](int32_t t) { return t >= model_.vocab(); })) return refuse(at, kBadToken);
     if (position + count > model_.context()) return refuse(at, kPastContext);
     if (position > next_) return refuse(at, kPositionSkipped);
+    if (position > 0 && (!text_open_ || frame_[4] != text_) && !rules_.first_draft && !rules_.ignore_text) return refuse(at, kOtherText);
 
     text_open_ = true;
+    text_ = frame_[4];
     const int before = next_;
     next_ = position;                   // from here on, later positions no longer belong to this text
     if (std::exchange(stall_, false)) return refuse(at + kBoardPassLimit, kPassTooLong);
     compute(position, {tokens, static_cast<std::size_t>(count)});
+    if (scale_error_) return refuse(at + Time{int64_t{rules_.cycles(position, count)} * 20}, kScaleTooLarge);
     int accepted = 0;
     while (given + accepted < count && tokens[given + accepted] == best_[given + accepted - 1]) ++accepted;
     next_ = position + given + accepted;
@@ -131,6 +134,7 @@ void SimBoard::step_frame(Time at) {
     if (position > next_) return refuse(at, kPositionSkipped);
     if (std::exchange(stall_, false)) return refuse(at + kBoardPassLimit, kPassTooLong);
     compute(position, {&token, 1});
+    if (scale_error_) return refuse(at + Time{int64_t{rules_.cycles(position, 1)} * 20}, kScaleTooLarge);
     if (position == next_) ++next_;
     const uint32_t cycles = rules_.cycles(position, 1);
     std::vector<uint8_t> r{kStepReply, static_cast<uint8_t>(best_[0]), static_cast<uint8_t>(best_[0] >> 8)};
@@ -141,6 +145,7 @@ void SimBoard::step_frame(Time at) {
 
 void SimBoard::compute(int position, std::span<const int32_t> tokens) {
     ++passes_;
+    scale_error_ = std::exchange(spoil_, false) || (scale_error_ && position > 0);
     model_.run(position, tokens, best_, logit_);
 }
 

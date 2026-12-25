@@ -112,8 +112,9 @@ void test_examples(const char* path) {
     };
     const Bytes ask = get("Info request"), info = get("Info reply"), prompt = get("Prompt"), prompt_reply = get("Prompt reply"),
                 guess = get("Guesses"), guess_reply = get("Guesses reply"), alone = get("One token"), mixed = get("Mixed"), damaged = get("Damaged frame"),
-                refused = get("Damaged frame reply");
-    check(ex.size() == 10, "every example in the document is tested");
+                refused = get("Damaged frame reply"),
+                other = get("Other text"), other_reply = get("Other text reply");
+    check(ex.size() == 12, "every example in the document is tested");
     const int32_t t1[] = {1, 403, 260, 29}, t2[] = {512, 300, 7000, 41}, t3[] = {8191}, t4[] = {300, 301, 302};
 
     // The client writes these frames and understands these replies. The script has no answer to the last two.
@@ -131,6 +132,7 @@ void test_examples(const char* path) {
     ClientOptions single;
     single.attempts = 1;
     single.first_tag = 2;
+    single.first_text = 1;       // this client never sends a position 0, so it stays at text 1
     BoardClient last(tail, single);
     last.connect(8192);
     message_of<LinkError>([&] { last.run(7, t3, 1); });
@@ -155,6 +157,7 @@ void test_examples(const char* path) {
     check(answer(prompt) == prompt_reply, "board: prompt");
     check(answer(damaged) == refused, "board: damaged frame");
     check(answer(guess) == guess_reply, "board: guesses");
+    check(answer(other) == other_reply, "board: a frame of another text");
     check(answer(alone).size() == protocol::kRunReplyBytes, "board: one token");
     check(answer(mixed) == Bytes({0x45, 3, 8}), "board: position 10 skips ahead of 8");
 }
@@ -318,6 +321,47 @@ void test_first_draft_fails() {
     check(board.wrong > 0 && tag.wrong > 0, "the campaign detects the first draft's mistakes");
 }
 
+// Short texts one after the other on one line, so that a late frame meets the next text. Returns the number of wrong texts.
+int texts_in_a_row(int runs, bool ignore_text, uint64_t& lost) {
+    std::mt19937_64 rng(17);
+    int wrong = 0;
+    for (int i = 0; i < runs; ++i) {
+        toy::Model model(8192, 128);
+        BoardRules rules;
+        rules.ignore_text = ignore_text;
+        SimBoard board(model, rules);
+        Faults f;
+        f.duplicated = f.late = 0.15;
+        SimulatedLink link(board, f, static_cast<uint64_t>(i));
+        MeteredConnection metered(link);
+        ClientOptions options;
+        options.first_tag = static_cast<uint8_t>(i * 37);
+        options.first_text = static_cast<uint8_t>(i * 101);             // some runs go through 255 to 0
+        BoardClient client(metered, options);
+        client.connect(8192);
+        const toy::Drafter drafter(8192);
+        for (int k = 0; k < 8; ++k) {
+            const auto prompt = random_prompt(rng, 8192);
+            GenerateOptions g;
+            g.limit = static_cast<int>(prompt.size() + 1 + rng() % 16);
+            try {
+                const Generated out = generate(client, metered, &drafter, prompt, g);
+                wrong += out.text != toy::greedy(prompt, 8192, g.limit);
+                lost += static_cast<uint64_t>(out.restarts);
+            } catch (const LinkError&) {}                               // giving up is allowed, a wrong text is not
+        }
+    }
+    return wrong;
+}
+
+void test_texts_in_a_row() {
+    uint64_t lost = 0, unused = 0;
+    const int with = texts_in_a_row(500, false, lost), without = texts_in_a_row(500, true, unused);
+    std::printf("  4000 short texts in a row: %d wrong, %llu re-read. Without the text number: %d wrong\n", with, static_cast<unsigned long long>(lost), without);
+    check(with == 0, "a late frame never changes the next text");
+    check(without > 0 && lost > 0, "the campaign would notice a missing text number");
+}
+
 // ---- single situations ----
 
 struct Bench {
@@ -336,8 +380,8 @@ struct Bench {
     std::vector<int32_t> text;
 };
 
-Bytes frame(int position, std::vector<int32_t> tokens, int given, uint8_t tag) {
-    Bytes b{0x4D, static_cast<uint8_t>(given << 4 | static_cast<int>(tokens.size())), static_cast<uint8_t>(position), tag};
+Bytes frame(int position, std::vector<int32_t> tokens, int given, uint8_t tag, uint8_t text = 1) {      // 1: the first text of a client
+    Bytes b{0x4D, static_cast<uint8_t>(given << 4 | static_cast<int>(tokens.size())), static_cast<uint8_t>(position), tag, text};
     for (int32_t t : tokens) { b.push_back(static_cast<uint8_t>(t)); b.push_back(static_cast<uint8_t>(t >> 8)); }
     const uint16_t crc = protocol::crc16(b);
     b.push_back(static_cast<uint8_t>(crc >> 8));
@@ -368,7 +412,7 @@ void test_situations() {
             Bench b(rules);
             b.fill(84);
             Bytes rest = frame(84, {0x1E0A, 9, 9}, 1, 0x3C);
-            rest.erase(rest.begin(), rest.begin() + 2);                  // 54 3C 0A 1E ...: token 0A3C at position 1E
+            rest.erase(rest.begin(), rest.begin() + 2);                  // 54 3C 01 0A 1E 09: token 013C at position 0A
             b.link.resend(rest, 0ns);
             b.link.sleep(2s);
             const int32_t next = b.next(84);
@@ -405,6 +449,46 @@ void test_situations() {
         b.board.reset();
         const std::string error = message_of<TextLost>([&] { b.next(31); });
         check(error == "the board expected position 0, not 31", "a reset is noticed: " + error);
+    }
+    {   // A frame of an earlier text is delivered late and fits exactly into the next one. Without the text number nobody notices.
+        for (const bool ignore : {false, true}) {
+            BoardRules rules;
+            rules.ignore_text = ignore;
+            Bench b(rules);
+            b.fill(3);                                                   // text 1
+            const auto old = b.text[0] + 1;
+            b.fill(1);                                                   // text 2 has got to position 1
+            b.link.resend(frame(0, {old}, 1, 200, 1), 0ns);
+            b.link.sleep(2s);
+            bool lost = false;
+            int32_t next = -1;
+            try { next = b.next(1); } catch (const TextLost& e) { lost = std::string(e.what()).find("another text") != std::string::npos; }
+            check(ignore ? !lost && next != b.text[2] : lost, "a late frame of another text is noticed only through its text number");
+        }
+    }
+    {   // Stray bytes: an X, then a T frame for position 0. The board must not go on with the M text.
+        for (const bool ignore : {false, true}) {
+            BoardRules rules;
+            rules.ignore_text = ignore;
+            Bench b(rules);
+            b.fill(1);
+            b.link.resend(Bytes{'X'}, 0ns);
+            b.link.resend(Bytes{'T', 99, 0, 0, 0, 0}, 5ms);
+            b.link.sleep(2s);
+            bool lost = false;
+            int32_t next = -1;
+            try { next = b.next(1); } catch (const TextLost&) { lost = true; }
+            check(ignore ? !lost && next != b.text[2] : lost, "after X and T only position 0 goes on");
+        }
+    }
+    {   // A KV scale that does not fit is an error, never a text. The next text works again.
+        Bench b;
+        b.fill(5);
+        b.board.spoil_next_scale();
+        const std::string error = message_of<LinkError>([&] { b.next(5); });
+        check(error.find("error 10 (a KV scale") != std::string::npos, "error 0A is reported: " + error);
+        b.fill(5);
+        check(b.next(5) == b.text[6], "a new text after error 0A");
     }
     {   // Wrong or missing board.
         toy::Model model(300, 128);
@@ -471,6 +555,7 @@ int main(int argc, char** argv) {
     test_situations();
     test_faults();
     test_first_draft_fails();
+    test_texts_in_a_row();
     std::printf(failures ? "%d failures\n" : "all host tests pass\n", failures);
     return failures ? EXIT_FAILURE : EXIT_SUCCESS;
 }

@@ -46,6 +46,8 @@ struct BoardRules {
     uint32_t (*cycles)(int position, int count) = estimated_cycles;
     // Answer like a build that only knows T frames.
     bool old_build = false;
+    // Format 1: any M frame may continue any text, also after X or T. Only tests use it, to show what the text number is for.
+    bool ignore_text = false;
     // The behaviour the first version of the document asked for. Only tests use it, to show why the rules changed.
     bool first_draft = false;
 };
@@ -62,6 +64,7 @@ public:
 
     void reset();                               // the reset button: forgets the text
     void stall_next_pass() { stall_ = true; }   // the next pass hits the board's own time limit
+    void spoil_next_scale() { spoil_ = true; }  // the next pass stores a KV scale that does not fit
     uint64_t passes() const { return passes_; }
 
 private:
@@ -82,7 +85,9 @@ private:
     uint8_t code_ = 0;                          // kQuiet: the error to report afterwards, 0 for none
     int next_ = 0;                              // next expected position
     bool text_open_ = false;                    // an M frame has started a text
-    bool stall_ = false;
+    uint8_t text_ = 0;                          // its number
+    bool stall_ = false, spoil_ = false;
+    bool scale_error_ = false;                  // a KV entry of this text is damaged. Only a new text clears it
     uint64_t passes_ = 0;
     int32_t best_[protocol::kMaxCount] = {}, logit_[protocol::kMaxCount] = {};
     std::vector<Message> sent_;

@@ -19,11 +19,11 @@ inline constexpr uint8_t kStep = 0x54, kStepReply = 0x52;       // T, R: one tok
 inline constexpr uint8_t kSpi = 0x53;                           // S
 inline constexpr uint8_t kError = 0x45;                         // E
 
-inline constexpr uint8_t kFormat = 1, kBatchBuild = 3;          // in the I and V replies
+inline constexpr uint8_t kFormat = 2, kBatchBuild = 3;          // in the I and V replies
 inline constexpr int kMaxCount = 15;                            // `count` has four bits
-inline constexpr std::size_t kRunHeader = 4, kCrcBytes = 2, kRunReplyBytes = 15, kInfoReplyBytes = 9, kStepReplyBytes = 11, kErrorBytes = 3;
+inline constexpr std::size_t kRunHeader = 5, kCrcBytes = 2, kRunReplyBytes = 15, kInfoReplyBytes = 9, kStepReplyBytes = 11, kErrorBytes = 3;
 
-enum Error : uint8_t { kBadToken = 1, kPastContext = 2, kPositionSkipped = 3, kPassTooLong = 4, kSpiTooLong = 5, kBadCount = 6, kBadCrc = 7, kTextOpen = 8 };
+enum Error : uint8_t { kBadToken = 1, kPastContext = 2, kPositionSkipped = 3, kPassTooLong = 4, kSpiTooLong = 5, kBadCount = 6, kBadCrc = 7, kTextOpen = 8, kOtherText = 9, kScaleTooLarge = 10 };
 
 inline constexpr Time kReplyTimeout = std::chrono::seconds(6);            // the PC gives up on a reply
 inline constexpr Time kRestOfReply = std::chrono::milliseconds(250);      // from a reply's first byte to its last

@@ -15,7 +15,7 @@ namespace utpu {
 struct LinkError : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
-// The board no longer holds the text before this position, for example because it was reset.
+// The board no longer holds the text before this position: it was reset, or an old frame made it start another text.
 struct TextLost : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
@@ -41,6 +41,7 @@ struct ClientOptions {
     Time reply_timeout = protocol::kReplyTimeout;
     Time retry_delay = protocol::kRetryDelay;
     uint8_t first_tag = 0;                    // give each run of the program its own, so an old reply cannot match
+    uint8_t first_text = 0;                   // likewise for the text number, so an old frame cannot match
     // T frames have no error check and cannot report the vocabulary, so an old board is refused unless this describes it.
     BoardInfo old_board{};                    // set vocab and context to allow it
 };
@@ -52,6 +53,7 @@ public:
     // Finds out what is connected. Call it first. Throws if nothing answers or the vocabulary is not `expected_vocab`.
     const BoardInfo& connect(int expected_vocab);
     // Runs tokens at positions position, position + 1, ... in one pass. The first `given` are certain, the rest are guesses.
+    // Every call with position 0 starts a new text and gives it the next text number.
     PassResult run(int position, std::span<const int32_t> tokens, int given);
 
     const BoardInfo& info() const { return info_; }
@@ -68,7 +70,7 @@ private:
     ClientOptions options_;
     BoardInfo info_;
     LinkStats stats_;
-    uint8_t tag_;
+    uint8_t tag_, text_;
     uint8_t reply_[16] = {};
 };
 

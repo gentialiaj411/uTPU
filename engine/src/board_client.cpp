@@ -19,6 +19,8 @@ const char* describe(uint8_t code) {
         case kBadCount: return "bad token counts";
         case kBadCrc: return "the frame arrived damaged";
         case kTextOpen: return "T and S frames are refused while M frames write a text";
+        case kOtherText: return "the board holds another text";
+        case kScaleTooLarge: return "a KV scale does not fit the board's memory";
         default: return "unknown error";
     }
 }
@@ -33,7 +35,7 @@ bool crc_ok(std::span<const uint8_t> frame) {
 
 }  // namespace
 
-BoardClient::BoardClient(Connection& connection, ClientOptions options) : connection_(connection), options_(options), tag_(options.first_tag) {
+BoardClient::BoardClient(Connection& connection, ClientOptions options) : connection_(connection), options_(options), tag_(options.first_tag), text_(options.first_text) {
     if (options_.attempts < 1) throw std::invalid_argument("at least one attempt is needed");
 }
 
@@ -82,6 +84,7 @@ void BoardClient::exchange(std::span<const uint8_t> frame, uint8_t reply, std::s
                 }
                 case Got::kError:
                     ++stats_.board_errors;
+                    if (reply_[1] == kOtherText && position > 0) throw TextLost("the board holds another text than the one at position " + std::to_string(position));
                     if (reply_[1] == kPositionSkipped && position > 0) throw TextLost("the board expected position " + std::to_string(reply_[2]) + ", not " + std::to_string(position));
                     problem = "the board reported error " + std::to_string(reply_[1]) + " (" + describe(reply_[1]) + ")";
                     break;
@@ -105,7 +108,7 @@ const BoardInfo& BoardClient::connect(int expected_vocab) {
         connection_.discard_input();
         connection_.write(info);
         if (receive(kInfoReply, kInfoReplyBytes, connection_.now() + wait) == Got::kReply && crc_ok({reply_, kInfoReplyBytes})) {
-            if (reply_[1] != kFormat) throw LinkError("the board uses message format " + std::to_string(reply_[1]) + ", this program knows format 1");
+            if (reply_[1] != kFormat) throw LinkError("the board uses message format " + std::to_string(reply_[1]) + ", this program knows format " + std::to_string(kFormat));
             info_ = {reply_[2], u16(reply_ + 3), u16(reply_ + 5), true};
             if (info_.vocab != expected_vocab)
                 throw LinkError("the board's vocabulary has " + std::to_string(info_.vocab) + " tokens, this program's files have " + std::to_string(expected_vocab));
@@ -143,6 +146,8 @@ PassResult BoardClient::run(int position, std::span<const int32_t> tokens, int g
     frame[1] = static_cast<uint8_t>(given << 4 | count);
     frame[2] = static_cast<uint8_t>(position);
     frame[3] = tag;
+    if (position == 0) ++text_;               // the first frame of a text, also when the same text has to be read again
+    frame[4] = text_;
     std::size_t size = kRunHeader;
     for (int32_t t : tokens) {
         frame[size++] = static_cast<uint8_t>(t);

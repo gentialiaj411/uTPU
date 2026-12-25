@@ -4,8 +4,9 @@
 //   'M' run a pass -> 'm'     'I' limits -> 'i'     'V' build -> 'v' 03     'X' new text -> 'x'     errors -> 'E' code next
 //   'T' and 'S' keep the formats and behaviour of rtl/board/board_ctrl.sv, but are refused (08) from the first accepted M until X.
 //
-// Three rules keep a damaged line from changing the text without anyone noticing:
+// Four rules keep a damaged line from changing the text without anyone noticing:
 //   * A pass sets next_pos when it starts and again when it ends, even downwards: a repeated old frame may overwrite later positions.
+//   * An M frame past position 0 must carry the number of the text the board holds. X and T close the text, so then only position 0 will do.
 //   * After an unknown byte, a bad count or a bad CRC, everything is discarded until the line has been quiet for 10 ms.
 //   * A pass that hits the watchdog, or ends without one result per token, resets the decoder and reports error 04.
 //
@@ -44,6 +45,7 @@ module batch_ctrl #(
     input  logic [15:0]              res_token,
     input  logic signed [31:0]       res_logit,
     input  logic                     dec_done,
+    input  logic                     kv_scale_err,  // with dec_done: a KV entry of this text is damaged, so the results mean nothing
     input  logic                     logit_valid,   // every logit of the first token, for T frames
     input  logic [15:0]              logit_idx,
     input  logic signed [31:0]       logit_val,
@@ -58,7 +60,7 @@ module batch_ctrl #(
     int mutant;
     initial if (!$value$plusargs("mutant=%d", mutant)) mutant = 0;
 `endif
-    localparam int FBN = (3 + 2 * MAX_COUNT > 10) ? 3 + 2 * MAX_COUNT : 10;
+    localparam int FBN = (4 + 2 * MAX_COUNT > 10) ? 4 + 2 * MAX_COUNT : 10;
     localparam logic [15:0] CRC_INIT = 16'hFFFF;
 
     typedef enum logic [3:0] {S_IDLE, S_GATHER, S_CHECK, S_RUN, S_FINISH, S_ABORT, S_QUIET, S_PT_WAIT, S_PT, S_TX, S_TX_NEXT, S_TX_END} st_t;
@@ -66,7 +68,7 @@ module batch_ctrl #(
     typedef enum logic [2:0] {K_M, K_T, K_S, K_I, K_V, K_X, K_E} kind_t;
     kind_t kind;                                    // the frame being handled, then the reply being sent
 
-    // Bytes after the command.  M: counts pos tag tokens...   T: token(2) pos index(2)   S: ntx nrx bytes...
+    // Bytes after the command.  M: counts pos tag text tokens...   T: token(2) pos index(2)   S: ntx nrx bytes...
     logic [7:0]  fb [FBN];
     logic [3:0]  have;                              // bytes received after the command
     logic [7:0]  prev;                              // the byte before this one
@@ -74,6 +76,7 @@ module batch_ctrl #(
     logic        tok_bad;
     logic [8:0]  next_pos;                          // next expected position
     logic        text_open;                         // an M frame has started a text
+    logic [7:0]  text_id;                           // its number
     logic [7:0]  code;                              // error to report; in S_QUIET, 0 reports nothing
     logic [31:0] tmr;                               // frame timeout, quiet time, abort length and SPI wait
     logic [31:0] cyc;
@@ -103,13 +106,13 @@ module batch_ctrl #(
     wire [3:0] nh        = have + 4'd1;
     wire [2:0] m_count   = fb[0][2:0];
     wire [2:0] m_given   = fb[0][6:4];
-    wire [3:0] m_tok_end = 4'd3 + {m_count, 1'b0};           // bytes after the command, without the CRC (at most 11)
+    wire [3:0] m_tok_end = 4'd4 + {m_count, 1'b0};           // bytes after the command, without the CRC (at most 12)
     wire       is_m      = (kind == K_M);
     wire       is_t      = (kind == K_T);
     wire [3:0] rx_cnt    = rx_data[3:0], rx_giv = rx_data[7:4];
     wire       bad_count = (rx_cnt == 0) || (rx_cnt > 4'(MAX_COUNT)) || (rx_giv == 0 && !`BUG(31)) || (rx_giv > rx_cnt && !`BUG(16));
     // the high byte of a token is arriving
-    wire       tok_hi    = is_t ? (have == 4'd1) : is_m && have > 4'd3 && !have[0] && have < m_tok_end && !(`BUG(27) && have > 4'd4);
+    wire       tok_hi    = is_t ? (have == 4'd1) : is_m && have > 4'd4 && have[0] && have < m_tok_end && !(`BUG(27) && have > 4'd5);
     wire       complete  = is_m ? (nh >= 4'd2 && nh == m_tok_end + 4'd2) : is_t ? (nh == 4'd5) : (nh >= 4'd2 && nh == 4'd2 + fb[0][3:0]);
     wire       s_bad     = (kind == K_S) && nh == 4'd2 && (fb[0] > 8'd8 || rx_data > 8'd8);
 
@@ -118,12 +121,13 @@ module batch_ctrl #(
     wire [8:0] pos       = {1'b0, is_m ? fb[1] : fb[2]};
     wire       pos_bad   = pos + (`BUG(17) ? 9'd1 : 9'(count)) > 9'(MAX_SEQ);
     wire       gap_bad   = pos > next_pos;
+    wire       other_bad = is_m && pos != 0 && ((!text_open && !`BUG(34)) || (fb[3] != text_id && !`BUG(33)));
     wire       crc_bad   = is_m && crc != 16'h0000 && !`BUG(3);
 
     assign dec_count = count;
     assign dec_pos   = pos[PW-1:0];
     always_comb begin
-        for (int i = 0; i < MAX_COUNT; i++) dec_tokens[16*i +: 16] = `BUG(14) ? {fb[3 + 2*i], fb[4 + 2*i]} : {fb[4 + 2*i], fb[3 + 2*i]};
+        for (int i = 0; i < MAX_COUNT; i++) dec_tokens[16*i +: 16] = `BUG(14) ? {fb[4 + 2*i], fb[5 + 2*i]} : {fb[5 + 2*i], fb[4 + 2*i]};
         if (!is_m) dec_tokens[15:0] = {fb[1], fb[0]};
     end
 
@@ -133,7 +137,7 @@ module batch_ctrl #(
     logic [15:0] guess;
     always_comb begin
         guess = '0;
-        for (int i = 0; i < MAX_COUNT; i++) if (nres == 3'(i)) guess = {fb[4 + 2*i], fb[3 + 2*i]};
+        for (int i = 0; i < MAX_COUNT; i++) if (nres == 3'(i)) guess = {fb[5 + 2*i], fb[4 + 2*i]};
     end
     wire [2:0] nres_now  = (nres == 3'd7) ? 3'd7 : nres + 3'(res_valid);   // stops at 7, so too many results never look right
     wire       is_first  = (nres_now == given);               // the first choice that is news to the PC
@@ -171,7 +175,7 @@ module batch_ctrl #(
             K_S: txb = (rptr == 0) ? 8'h73 : (rptr == 4'd1) ? fb[1] : rb[3'(rptr - 4'd2)];
             K_I: case (rptr)
                 4'd0: txb = 8'h69;
-                4'd1: txb = 8'h01;
+                4'd1: txb = 8'h02;                      // message format
                 4'd2: txb = 8'(MAX_COUNT);
                 4'd3: txb = CTX16[7:0];
                 4'd4: txb = CTX16[15:8];
@@ -241,12 +245,12 @@ module batch_ctrl #(
                     code <= 8'h07;
                     if (`BUG(28)) begin kind <= K_E; rlen <= 4'd3; st <= S_TX; end
                     else st <= S_QUIET;
-                end else if (tok_bad || pos_bad || gap_bad) begin
-                    code <= `BUG(15) ? (gap_bad ? 8'h03 : pos_bad ? 8'h02 : 8'h01) : (tok_bad ? 8'h01 : pos_bad ? 8'h02 : 8'h03);
+                end else if (tok_bad || pos_bad || gap_bad || other_bad) begin
+                    code <= `BUG(15) ? (gap_bad ? 8'h03 : pos_bad ? 8'h02 : 8'h01) : (tok_bad ? 8'h01 : pos_bad ? 8'h02 : gap_bad ? 8'h03 : 8'h09);
                     kind <= K_E; rlen <= 4'd3; st <= S_TX;
                 end else begin
                     // from here on, later positions no longer belong to this text
-                    if (is_m) begin text_open <= 1'b1; if (!`BUG(8) && !`BUG(23)) next_pos <= pos; end
+                    if (is_m) begin text_open <= 1'b1; text_id <= fb[3]; if (!`BUG(8) && !`BUG(23)) next_pos <= pos; end
                     dec_start <= 1'b1; st <= S_RUN;
                 end
             end
@@ -262,7 +266,9 @@ module batch_ctrl #(
                     end
                 end
                 if (is_t && logit_valid && logit_idx == {fb[4], fb[3]}) val_r <= logit_val;
-                if (dec_done) st <= (nres_now == count || `BUG(24)) ? S_FINISH : S_ABORT;
+                if (dec_done && nres_now == count && kv_scale_err && !`BUG(35)) begin
+                    code <= 8'h0A; kind <= K_E; rlen <= 4'd3; st <= S_TX;       // the text ends at pos, as after 04
+                end else if (dec_done) st <= (nres_now == count || `BUG(24)) ? S_FINISH : S_ABORT;
                 else if (cyc >= 32'(WDOG) && !`BUG(13)) st <= S_ABORT;
             end
             S_FINISH: begin

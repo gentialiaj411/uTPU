@@ -116,5 +116,5 @@ class _Pass:
 
 def link_cycles(count: int) -> float:
     """Serial link for one pass, both ways. Today: T frame 6 bytes, R reply 11. Several tokens: the M and m frames of
-    docs/SERIAL_BATCH_PROTOCOL.md, 6 bytes plus two per token out and 15 back."""
-    return UART_CYCLES_PER_BYTE * (17 if count == 1 else 6 + 2 * count + 15)
+    docs/SERIAL_BATCH_PROTOCOL.md, 7 bytes plus two per token out and 15 back."""
+    return UART_CYCLES_PER_BYTE * (17 if count == 1 else 7 + 2 * count + 15)

@@ -16,8 +16,9 @@ The first version of this page had five mistakes that could change the text with
 | 1 | counts | low 4 bits: `count`, tokens in this frame. High 4 bits: `given`, how many of them are certain |
 | 2 | `pos` | position of the first token |
 | 3 | `tag` | any number. The reply repeats it. The PC uses the next number for every new frame |
-| 4 | tokens | `count` 16-bit ids |
-| 4 + 2 x count | CRC | 2 bytes |
+| 4 | text | number of the text. The PC uses the next number whenever it sends position 0 in a new frame |
+| 5 | tokens | `count` 16-bit ids |
+| 5 + 2 x count | CRC | 2 bytes |
 
 The first `given` tokens are text that is already decided. The rest are guesses. Three uses:
 
@@ -48,13 +49,16 @@ The board tracks the next expected position and accepts any `pos` up to it. For 
 
 - **Starting a pass sets it to `pos`. Finishing the pass sets it to `pos + given + accepted`**, even if it was higher before. A
   repeated frame can overwrite later positions with rejected guesses, so those positions no longer count.
-- A text can start at position 0 at any time. `X` is not needed first.
+- A text can start at position 0 at any time. `X` is not needed first. The board keeps the text number of that frame.
+- **A frame past position 0 must carry that number, or it is refused with error 09.** Otherwise a late frame of an earlier text could
+  fit into this one by chance.
+- **After `X`, a `T` frame or a reset the board holds no `M` text,** so only an `M` frame at position 0 is accepted.
 - **From the first accepted `M` frame until `X`, `T` and `S` frames are refused with error 08.** They have no CRC, so stray bytes
   could otherwise run as one. The Python client sends `X` before its `T` frames already.
 
 ## Ask what the board supports: `I`
 
-Send the single byte `49`. The reply is 9 bytes: `69`, format version (`01`), largest `count`, context length (16 bits),
+Send the single byte `49`. The reply is 9 bytes: `69`, format version (`02`), largest `count`, context length (16 bits),
 vocabulary size (16 bits), CRC (2 bytes). Ask once at the start and refuse to continue if the vocabulary is not the expected one.
 
 `V` answers with version `03` on this build. The current Python client refuses versions it does not know, which is what we want.
@@ -77,8 +81,11 @@ Same frame as today: `45`, code, next expected position. A refused frame runs no
 | 06 | `count` is 0 or too large, or `given` is 0 or more than `count` |
 | 07 | the CRC is wrong |
 | 08 | a `T` or `S` frame while `M` frames write a text |
+| 09 | the frame does not continue the text the board holds: another text number, or no `M` text since `X` or a `T` frame |
+| 0A | a KV scale did not fit the decoder's memory, so the result would be wrong. The text ends where the pass began |
 
-The board checks 06 as soon as the counts byte arrives, because the length depends on it. Then the CRC, then 01, 02 and 03.
+The board checks 06 as soon as the counts byte arrives, because the length depends on it. Then the CRC, then 01, 02, 03 and 09.
+Error 0A comes at the end of a pass, instead of a reply. It returns for every pass until a text starts at position 0.
 
 **On the board:**
 
@@ -90,10 +97,10 @@ The board checks 06 as soon as the counts byte arrives, because the length depen
 **On the PC:**
 
 - **Retry:** sending the same frame again, tag included, is always safe. Do it after no reply within 6 s, a damaged reply, or any
-  error except 03. First wait 0.4 s and discard any received bytes. Stop with an error after six attempts.
+  error except 03 and 09. First wait 0.4 s and discard any received bytes. Stop with an error after six attempts.
 - A reply that has started must be complete within 0.25 s. Otherwise it was cut off.
 - A valid reply with another tag answers an earlier frame. Skip it and keep waiting.
-- **After 03** the board has lost the text, for example because it was reset. Send the whole accepted text again from position 0. Do
+- **After 03 or 09** the board has lost the text, for example because it was reset. Send the whole accepted text again from position 0, with a new text number. Do
   not continue from the position in the error frame: error frames have no CRC. They need none, because the PC never takes text from them.
 - Check that a reply makes sense: `accepted` is at most the number of guesses, `next` is in the vocabulary, and `next` differs from the
   first rejected guess.
@@ -113,18 +120,20 @@ bits. Heavier damage gets past it about once in 65,000 times. The old `T` frames
 | what | bytes |
 |---|---|
 | Info request | `49` |
-| Info reply: up to 4 tokens, context 128, vocabulary 8192 | `69 01 04 80 00 00 20 5c e4` |
-| Prompt: four tokens (1, 403, 260, 29) at position 0, tag 0 | `4d 44 00 00 01 00 93 01 04 01 1d 00 3c 0a` |
+| Info reply: up to 4 tokens, context 128, vocabulary 8192 | `69 02 04 80 00 00 20 92 04` |
+| Prompt: four tokens (1, 403, 260, 29) at position 0, tag 0, text 1 | `4d 44 00 00 01 01 00 93 01 04 01 1d 00 67 d7` |
 | Prompt reply: next 512, 17,000,000 cycles, logit 81,234 | `6d 00 00 00 02 40 66 03 01 52 3d 01 00 7e 8f` |
-| Guesses: token 512 and guesses 300, 7000, 41 at position 4, tag 1 | `4d 14 04 01 00 02 2c 01 58 1b 29 00 05 91` |
-| Damaged frame: the same with one wrong bit | `4d 14 04 01 00 02 28 01 58 1b 29 00 05 91` |
+| Guesses: token 512 and guesses 300, 7000, 41 at position 4, tag 1 | `4d 14 04 01 01 00 02 2c 01 58 1b 29 00 dd a0` |
+| Damaged frame: the same with one wrong bit | `4d 14 04 01 01 00 02 28 01 58 1b 29 00 dd a0` |
 | Damaged frame reply: error 07, next expected position 4 | `45 07 04` |
 | Guesses reply: 2 guesses right, next 8191, 18,193,642 cycles, logit -5 | `6d 01 02 ff 1f ea 9c 15 01 fb ff ff ff 9e 0e` |
-| One token: 8191 alone at position 7, tag 2 | `4d 11 07 02 ff 1f 5b 24` |
-| Mixed: two given tokens and one guess (300, 301, 302) at position 10, tag 3 | `4d 23 0a 03 2c 01 2d 01 2e 01 40 d4` |
+| Other text: the next frame, but with text number 9 | `4d 11 07 02 09 ff 1f 6d 00` |
+| Other text reply: error 09, next expected position 7 | `45 09 07` |
+| One token: 8191 alone at position 7, tag 2 | `4d 11 07 02 01 ff 1f c4 a1` |
+| Mixed: two given tokens and one guess (300, 301, 302) at position 10, tag 3 | `4d 23 0a 03 01 2c 01 2d 01 2e 01 34 9e` |
 
 After "Guesses reply" the next frame starts at position 4 + 1 + 2 = 7, which is the "One token" example.
-A four-token pass uses 29 bytes, about 2.5 ms. The pass itself takes about 350 ms.
+A four-token pass uses 30 bytes, about 2.6 ms. The pass itself takes about 350 ms.
 
 ## What changed from the first version
 
@@ -137,3 +146,19 @@ Each of these could give a wrong text with no error:
 | Leftover bytes were only discarded after errors 06 and 07, and `T` was always allowed | A frame that lost its first bytes could run as a `T` frame and overwrite an earlier token | Discard after any unknown byte, and error 08 |
 | CRC-8 | One in 230 frames with two to four damaged bytes was accepted | CRC-16 |
 | "A timeout means use `T` frames" | One lost byte at the start would have switched off all error checking | Ask `V` as well, and never fall back silently |
+
+Joining the two halves showed two more gaps. Format 2 closes them:
+
+| gap in format 1 | what could happen | fix |
+|---|---|---|
+| Frames did not say which text they belong to | A copy of an old frame, delivered late, ended exactly where a new text had got to. It replaced tokens unnoticed | Text number, error 09 |
+| `X` allowed `T` frames again, and an `M` text could go on after them | Stray bytes that look like `X` and then like a `T` frame replaced the first token | After `X` or `T` only position 0 is accepted |
+
+**What is left:**
+
+- **The text number has 8 bits, so it repeats after 256 texts.** A late frame can still fit if it is exactly 256 texts old (or a multiple), has
+  a correct CRC, and ends exactly where the new text has got to. 256 texts take many minutes, and a USB cable does not hold a frame that long.
+- **A program that starts again picks its first number from the clock.** A frame left over from the run before has the same number about once
+  in 256 times. It then also has to fit the position.
+- **Replies carry the tag but no text number.** A reply is taken for another frame's only if it is exactly 256 frames late.
+- **Damage that the CRC misses,** about once in 65,000 heavily damaged frames, as before.

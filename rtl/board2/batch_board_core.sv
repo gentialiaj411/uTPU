@@ -1,6 +1,6 @@
 // UART + batch_ctrl, with the decoder left as a port (docs/BATCH_DECODER_INTERFACE.md). No vendor primitives.
 // The decoder and flash reader of step 4b connect here the way top_decode and qspi_reader do in rtl/board/boolean_core.sv:
-// reset both with rst | dec_abort, and give the flash pins to pt_* while pt_active is high.
+// reset the decoder with rst | dec_abort and the flash reader with rst alone, and give the flash pins to pt_* while pt_active is high.
 // uart_rx and uart_tx are the ones in rtl/board. Every time limit follows from CLK_HZ.
 module batch_board_core #(
     parameter int CLK_HZ    = 50_000_000,
@@ -27,6 +27,7 @@ module batch_board_core #(
     input  logic [15:0]              res_token,
     input  logic signed [31:0]       res_logit,
     input  logic                     dec_done,
+    input  logic                     kv_scale_err,
     input  logic                     logit_valid,
     input  logic [15:0]              logit_idx,
     input  logic signed [31:0]       logit_val,
@@ -45,6 +46,6 @@ module batch_board_core #(
     batch_ctrl #(.CLK_HZ(CLK_HZ), .MAX_COUNT(MAX_COUNT), .VOCAB(VOCAB), .MAX_SEQ(MAX_SEQ), .PW(PW), .PT_HALF(PT_HALF),
                  .FRAME_TMO(FRAME_TMO), .QUIET(QUIET), .WDOG(WDOG)) u_ctl (
         .clk, .rst, .rx_data, .rx_valid, .rx_low(!l1), .tx_data, .tx_start, .tx_busy,
-        .dec_start, .dec_abort, .dec_count, .dec_pos, .dec_tokens, .res_valid, .res_token, .res_logit, .dec_done,
+        .dec_start, .dec_abort, .dec_count, .dec_pos, .dec_tokens, .res_valid, .res_token, .res_logit, .dec_done, .kv_scale_err,
         .logit_valid, .logit_idx, .logit_val, .pt_active, .pt_sclk, .pt_cs_n, .pt_mosi, .pt_miso);
 endmodule

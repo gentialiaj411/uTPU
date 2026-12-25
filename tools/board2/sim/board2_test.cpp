@@ -18,9 +18,10 @@
 
 using namespace utpu;
 using namespace std::chrono_literals;
-using rtl::Bytes, rtl::RtlBoard, rtl::RtlLink, rtl::bits, rtl::kByte, rtl::kMaxCount, rtl::kVocab, rtl::kContext;
+using rtl::Bytes, rtl::RtlBoard, rtl::bits, rtl::kByte, rtl::kMaxCount, rtl::kVocab, rtl::kContext;
 
 namespace {
+using RtlLink = rtl::RtlLink<RtlBoard>;
 int checks = 0, failures = 0;
 
 bool check(bool ok, const std::string& what) {
@@ -45,8 +46,8 @@ Bytes with_crc(Bytes b) {
     b.push_back(static_cast<uint8_t>(crc));
     return b;
 }
-Bytes run_frame(int position, const std::vector<int32_t>& tokens, int given, int tag) {
-    Bytes b{0x4D, static_cast<uint8_t>(given << 4 | static_cast<int>(tokens.size())), static_cast<uint8_t>(position), static_cast<uint8_t>(tag)};
+Bytes run_frame(int position, const std::vector<int32_t>& tokens, int given, int tag, int text = 1) {
+    Bytes b{0x4D, static_cast<uint8_t>(given << 4 | static_cast<int>(tokens.size())), static_cast<uint8_t>(position), static_cast<uint8_t>(tag), static_cast<uint8_t>(text)};
     for (int32_t t : tokens) { b.push_back(static_cast<uint8_t>(t)); b.push_back(static_cast<uint8_t>(t >> 8)); }
     return with_crc(b);
 }
@@ -59,7 +60,7 @@ Bytes run_reply(int tag, int accepted, int32_t next, uint32_t cycles, int32_t lo
     return with_crc(b);
 }
 Bytes error(int code, int next) { return {0x45, static_cast<uint8_t>(code), static_cast<uint8_t>(next)}; }
-const Bytes kInfoReply = with_crc({0x69, 1, static_cast<uint8_t>(kMaxCount), static_cast<uint8_t>(kContext), static_cast<uint8_t>(kContext >> 8),
+const Bytes kInfoReply = with_crc({0x69, 2, static_cast<uint8_t>(kMaxCount), static_cast<uint8_t>(kContext), static_cast<uint8_t>(kContext >> 8),
                                    static_cast<uint8_t>(kVocab), static_cast<uint8_t>(kVocab >> 8)});
 
 uint32_t short_pass(int position, int count) { return static_cast<uint32_t>(900 + 7 * position + 113 * count); }
@@ -103,7 +104,7 @@ public:
 void test_examples(const std::string& document) {
     const bool real = rtl::kClockHz == 50'000'000;
     const auto ex = read_examples(document);
-    check(ex.size() == 10, "the document has ten examples");
+    check(ex.size() == 12, "the document has twelve examples");
     const auto cycles = [real](int position, int) { return real ? (position == 0 ? 17'000'000u : 18'193'642u) : 5000u + static_cast<uint32_t>(position); };
     const auto adapt = [&](Bytes reply, int position) {
         if (real) return reply;
@@ -119,6 +120,7 @@ void test_examples(const std::string& document) {
     same(board.ask(ex.at("Prompt"), wait), adapt(ex.at("Prompt reply"), 0), "example: prompt");
     same(board.ask(ex.at("Damaged frame"), 15ms), ex.at("Damaged frame reply"), "example: damaged frame");
     same(board.ask(ex.at("Guesses"), wait), adapt(ex.at("Guesses reply"), 4), "example: guesses");
+    same(board.ask(ex.at("Other text"), 15ms), ex.at("Other text reply"), "example: a frame of another text");
     const uint32_t seven = cycles(7, 1), ten = cycles(10, 3);
     same(board.ask(ex.at("One token"), wait), run_reply(2, 0, 300, seven, 9), "example: one token");
     same(board.ask(ex.at("Mixed"), 15ms), error(3, 8), "example: mixed frame, position 10 after 8");
@@ -344,7 +346,8 @@ void test_old_frames() {
     same(b.ask(step_frame(1, 3, 0)), error(3, 2), "T does not lower the next position");
     same(b.ask(step_frame(kVocab, 200, 0)), error(1, 2), "T: 01 first");
     same(b.ask(step_frame(1, kContext, 0)), error(2, 2), "T: 02");
-    b.ask(run_frame(2, {b.text[2]}, 1, 1), 30ms);
+    same(b.ask(run_frame(2, {b.text[2]}, 1, 1)), error(9, 2), "after a T frame an M text cannot go on");
+    for (int at = 0; at < 3; ++at) check(b.ask(run_frame(at, {b.text[static_cast<std::size_t>(at)]}, 1, at), 30ms).size() == 15, "but it can start");
     const uint64_t passes = b.board.decoder.passes;
     same(step(0, 0), error(8, 3), "T is refused during an M text");
     same(b.ask({'S', 1, 1, 0x05}), error(8, 3), "S is refused during an M text");
@@ -355,6 +358,48 @@ void test_old_frames() {
     b.ask({'X'});
     same(step(0, 0), reply(b.after(0), 0, 0), "T is allowed again after X");
     check(b.ask({'S', 1, 1, 0x05}).size() == 3, "S is allowed again after X");
+}
+
+void test_text_numbers() {
+    Bench b;
+    b.fill(5);
+    const uint64_t passes = b.board.decoder.passes;
+    for (int bit = 0; bit < 8; ++bit) same(b.ask(run_frame(5, {b.text[5]}, 1, 1, 1 ^ 1 << bit)), error(9, 5), "09 for wrong bit " + std::to_string(bit) + " of the text number");
+    same(b.ask(run_frame(3, {b.text[3]}, 1, 1, 9)), error(9, 5), "09 at an earlier position too");
+    same(b.ask(run_frame(6, {b.text[5]}, 1, 1, 9)), error(3, 5), "03 comes before 09");
+    same(b.ask(run_frame(5, {kVocab}, 1, 1, 9)), error(1, 5), "01 comes before 09");
+    check(b.board.decoder.passes == passes, "none of them ran");
+    check(b.ask(run_frame(5, {b.text[5]}, 1, 1)).size() == 15, "the text goes on after 09");
+    for (const int number : {0, 255, 1}) {
+        check(b.ask(run_frame(0, {b.text[0]}, 1, 1, number)).size() == 15, "position 0 takes any number");
+        same(b.ask(run_frame(1, {b.text[1]}, 1, 1, number ^ 0x55)), error(9, 1), "and makes it the text's number");
+        same(b.ask(run_frame(1, {b.text[1]}, 1, 1, number)), run_reply(1, 0, b.after(1), short_pass(1, 1), b.after(1) * 1000 - 4'000'000), "the text with that number goes on");
+    }
+    Bytes damaged = run_frame(0, {b.text[0]}, 1, 1, 77);
+    damaged.back() ^= 1;
+    b.ask(damaged);
+    check(b.ask(run_frame(2, {b.text[2]}, 1, 1)).size() == 15, "a refused frame does not change the number");
+}
+
+// kv_scale_err: the pass is an error, whatever it returned, until a text starts at position 0.
+void test_scale_error() {
+    Bench b;
+    b.fill(4);
+    b.board.decoder.spoil_next = true;
+    const Bytes f = run_frame(4, {b.text[4]}, 1, 9);
+    same(b.ask(f), error(10, 4), "0A, and the text ends where the pass began");
+    same(b.ask(f), error(10, 4), "0A again for the same frame");
+    b.board.decoder.stall_next = true;
+    same(b.ask(f, 6s), error(4, 4), "04 in between");
+    same(b.ask(f), error(10, 4), "0A survives an aborted pass");
+    b.board.decoder.short_next = true;
+    same(b.ask(f, 30ms), error(4, 4), "a missing result is reported first");
+    b.fill(4);
+    check(b.ask(f).size() == 15, "a new text ends it");
+    b.ask({'X'});
+    b.board.decoder.spoil_next = true;
+    same(b.ask(step_frame(b.text[0], 0, 0), 30ms), error(10, 0), "0A for a T frame");
+    check(b.ask(step_frame(b.text[0], 0, 0), 30ms).size() == 11, "and the next T frame at position 0 works");
 }
 
 // Nobody listens during a pass or a reply, up to the end of the reply's last byte.
@@ -371,8 +416,8 @@ void test_busy() {
     check(b.ask(f, 40ms).size() == 17, "a byte right after the reply is heard");
 }
 
-// Weaknesses of the message format itself, which the controller shares with sim_board.cpp. Both must behave alike, so
-// that a later change of the format is noticed here.
+// Two gaps of message format 1, which format 2 closes: the board now refuses the frame that used to run on the wrong text.
+// The controller and sim_board.cpp must behave alike.
 void test_known_gaps() {
     toy::Model hard(kVocab, kContext), soft(kVocab, kContext);
     // 1. A frame of an earlier text, delivered late, can fit exactly into the next text.
@@ -381,22 +426,25 @@ void test_known_gaps() {
         RtlBoard board(hard, short_pass);
         SimBoard sim(soft);
         Time at{0};
-        const auto both = [&](const Bytes& f) {
+        const auto both = [&](const Bytes& f) -> Bytes {
             const Bytes a = board.ask(f, 30ms);
             for (uint8_t v : f) sim.receive(at += kByte, v);
             sim.advance(at + 1s);
             Bytes s;
             for (const auto& m : sim.take_messages()) s.insert(s.end(), m.bytes.begin(), m.bytes.end());
             at += 10s;
-            check(a.size() == s.size() && (a.empty() || a[0] == s[0]) && (a.size() < 5 || a[0] != 'm' || (a[3] == s[3] && a[4] == s[4])), "both boards answer alike");
-            return a.size() == 15 ? a[3] | a[4] << 8 : -1;
+            check(a.size() == s.size() && (a.empty() || a[0] == s[0]) && (a.size() != 3 || a == s) && (a.size() < 5 || a[0] != 'm' || (a[3] == s[3] && a[4] == s[4])), "both boards answer alike");
+            return a;
         };
         const std::vector<int32_t> text{11, 12, 13};
         both(run_frame(0, {text[0]}, 1, 1));
-        if (which == 1) both(run_frame(0, {99}, 1, 200));                      // the first token of some earlier text
+        if (which == 1) both(run_frame(0, {99}, 1, 200, 7));                   // the first token of some earlier text
         else { both({'X'}); both(step_frame(99, 0, 0)); }
-        const int got = both(run_frame(1, {text[1]}, 1, 2));
-        check(got >= 0 && got != toy::next_token(std::span(text).first(2), kVocab), "known gap " + std::to_string(which) + " is still there (update the document if not)");
+        const std::string gap = "gap " + std::to_string(which);
+        same(both(run_frame(1, {text[1]}, 1, 2)), error(9, 1), gap + " is closed: the text cannot go on");
+        both(run_frame(0, {text[0]}, 1, 3, 2));                                // what the PC does after 09
+        const Bytes got = both(run_frame(1, {text[1]}, 1, 4, 2));
+        check(got.size() == 15 && (got[3] | got[4] << 8) == toy::next_token(std::span(text).first(2), kVocab), gap + ": sent again, the text is right");
     }
 }
 
@@ -435,12 +483,14 @@ void test_differential(int streams) {
         std::vector<std::pair<Time, uint8_t>> wire;     // start of each byte
         std::vector<SimBoard::Message> want;
         Time at = 1ms, busy{0};
-        int next = 0;                                   // a guess at the board's next position
+        int next = 0, text = 1;                         // a guess at the board's next position, and the number of the text
+        bool open = false;                              // whether an M frame may go on, as far as the replies tell
         const auto collect = [&] {
             for (auto& m : sim.take_messages()) {
                 busy = m.start + static_cast<int64_t>(m.bytes.size()) * kByte;
                 if (m.bytes[0] == 'm') next = -1;
                 if (m.bytes[0] == 'E') next = m.bytes[2];
+                open = m.bytes[0] == 'm' || (open && m.bytes[0] != 'x' && m.bytes[0] != 'R' && !(m.bytes[0] == 'E' && m.bytes[1] == 9));
                 want.push_back(std::move(m));
             }
         };
@@ -474,6 +524,8 @@ void test_differential(int streams) {
                 const int count = pick(1, kMaxCount), given = pick(1, count);
                 int position = next >= 0 ? next : pick(0, 30);
                 if (pick(0, 9) == 0) position = pick(0, 3) ? pick(0, std::max(next, 0)) : pick(0, 255);
+                if (!open && pick(0, 3)) position = 0;
+                if (position == 0 && pick(0, 1)) text = pick(0, 2);
                 std::vector<int32_t> seen(soft.memory.begin(), soft.memory.begin() + std::min(position, kContext)), tokens;
                 for (int i = 0; i < count; ++i) {
                     int32_t t = i < given || pick(0, 9) < 2 ? pick(0, kVocab - 1) : toy::next_token(seen, kVocab);
@@ -482,7 +534,7 @@ void test_differential(int streams) {
                     tokens.push_back(t);
                     seen.push_back(t);
                 }
-                Bytes f = run_frame(position, tokens, given, pick(0, 255));
+                Bytes f = run_frame(position, tokens, given, pick(0, 255), pick(0, 14) ? text : pick(0, 2));
                 switch (pick(0, 19)) {
                     case 0: f[static_cast<std::size_t>(pick(0, static_cast<int>(f.size()) - 1))] ^= static_cast<uint8_t>(1 << pick(0, 7)); break;
                     case 1: f.resize(static_cast<std::size_t>(pick(1, static_cast<int>(f.size()) - 1))); break;
@@ -541,7 +593,7 @@ void test_differential(int streams) {
     std::printf("INFO differential streams=%d messages=%llu passes=%llu worst_offset_bits=%.2f errors:", streams, static_cast<unsigned long long>(messages), static_cast<unsigned long long>(passes), worst);
     for (const auto& [k, n] : kinds) if (k < 256) std::printf(" %02d=%d", k, n);
     std::printf("\n");
-    if (streams >= 100 && !failures && kMaxCount == 4) for (int code : {1, 2, 3, 6, 7, 8}) check(kinds[code] > 0, "the random streams reach error 0" + std::to_string(code));
+    if (streams >= 100 && !failures && kMaxCount == 4) for (int code : {1, 2, 3, 6, 7, 8, 9}) check(kinds[code] > 0, "the random streams reach error 0" + std::to_string(code));
 }
 
 // ---- T, S, V and X, against rtl/board/board_ctrl.sv ----
@@ -626,6 +678,7 @@ void write_text(Tally& t, RtlBoard& board, const rtl::Faults& faults, uint64_t s
     MeteredConnection metered(link);
     ClientOptions options;
     options.first_tag = static_cast<uint8_t>(seed * 37);
+    options.first_text = static_cast<uint8_t>(seed * 101);
     BoardClient client(metered, options);
     std::vector<int32_t> seen = prompt;
     std::optional<Generated> done;
@@ -699,6 +752,46 @@ void test_faults(int texts) {
     print("everything, 1% each", mild);
     print("everything, 4% each", severe);
     check(mild.wrong == 0 && severe.wrong == 0, "a mix of faults gave a wrong text");
+}
+
+// Short texts one after the other on the same line and board, so that late frames of one text meet the next.
+void test_texts_in_a_row(int runs) {
+    Tally t;
+    const toy::Drafter drafter(kVocab);
+    std::mt19937_64 rng(31);
+    for (int i = 0; i < runs; ++i) {
+        toy::Model model(kVocab, kContext);
+        RtlBoard board(model, mixed_pass);
+        rtl::Faults f;
+        f.duplicated = f.late = 0.12;
+        RtlLink link(board, f, static_cast<uint64_t>(3000 + i));
+        MeteredConnection metered(link);
+        ClientOptions options;
+        options.first_text = static_cast<uint8_t>(253 + i);     // the number goes through 255 to 0
+        BoardClient client(metered, options);
+        client.connect(kVocab);
+        for (int k = 0; k < 6; ++k) {
+            std::vector<int32_t> prompt{1};
+            for (int n = static_cast<int>(rng() % 6); n > 0; --n) prompt.push_back(3 + static_cast<int32_t>(rng() % static_cast<uint64_t>(kVocab - 3)));
+            GenerateOptions g;
+            g.limit = static_cast<int>(prompt.size() + 1 + rng() % 12);
+            ++t.texts;
+            try {
+                const Generated out = generate(client, metered, &drafter, prompt, g);
+                t.wrong += out.text != toy::greedy(prompt, kVocab, g.limit);
+                t.restarts += out.restarts;
+            } catch (const LinkError& e) { ++t.stopped; t.error = e.what(); }
+        }
+        t.faults += link.injected;
+        t.frames += client.stats().frames;
+        t.retries += client.stats().retries;
+        t.errors += client.stats().board_errors;
+        t.stale += client.stats().stale_replies;
+        for (const auto& p : board.decoder.problems) check(false, "decoder interface: " + p);
+    }
+    print("short texts in a row, late frames", t);
+    check(t.wrong == 0, "a late frame changed the next text");
+    check(t.faults > static_cast<uint64_t>(runs), "frames were late");
 }
 
 // ---- the real model, through the C++ engine ----
@@ -811,7 +904,8 @@ int main(int argc, char** argv) try {
     const std::pair<const char*, std::function<void()>> groups[] = {
         {"examples", [&] { test_examples(document); }}, {"commands", test_commands}, {"guesses", test_guess_checking}, {"errors", test_errors},
         {"quiet", test_quiet}, {"timeouts", test_timeouts}, {"positions", test_positions}, {"old_frames", test_old_frames}, {"busy", test_busy},
-        {"known_gaps", test_known_gaps}, {"differential", [&] { test_differential(streams); }}, {"original", test_original},
+        {"known_gaps", test_known_gaps}, {"texts", test_text_numbers}, {"scale_error", test_scale_error}, {"in_a_row", [&] { test_texts_in_a_row(texts); }},
+        {"differential", [&] { test_differential(streams); }}, {"original", test_original},
         {"clean", [&] { test_clean(texts); }}, {"faults", [&] { test_faults(texts); }}, {"engine", [&] { test_engine(bundle, texts); }}, {"real_time", test_real_time}};
     std::stringstream wanted(argv[1]);
     bool ok = true;

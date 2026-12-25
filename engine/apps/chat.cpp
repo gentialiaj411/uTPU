@@ -181,7 +181,9 @@ int run(int argc, char** argv) {
     }
     MeteredConnection link(*connection);
     ClientOptions client_options;
-    client_options.first_tag = static_cast<uint8_t>(std::chrono::system_clock::now().time_since_epoch().count() / 1000);
+    const auto now = std::chrono::system_clock::now().time_since_epoch().count() / 1000;
+    client_options.first_tag = static_cast<uint8_t>(now);
+    client_options.first_text = static_cast<uint8_t>(now >> 8);
     if (a.old_board) {
         client_options.old_board.vocab = vocabulary.size();
         client_options.old_board.context = a.old_board;

@@ -14,7 +14,7 @@ module board2_tb #(
     input  logic                     res_valid,
     input  logic [15:0]              res_token,
     input  logic signed [31:0]       res_logit,
-    input  logic                     dec_done, logit_valid,
+    input  logic                     dec_done, kv_scale_err, logit_valid,
     input  logic [15:0]              logit_idx,
     input  logic signed [31:0]       logit_val,
     output logic                     pt_active, pt_sclk, pt_cs_n, pt_mosi,

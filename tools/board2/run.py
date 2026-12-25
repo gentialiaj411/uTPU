@@ -32,13 +32,13 @@ OLD_RTL = [ROOT / "rtl/board" / name for name in ("uart_rx.sv", "uart_tx.sv", "b
 SIM = ROOT / "tools/board2/sim"
 
 SCALED = 921_600        # eight clocks per bit: a six-second timeout takes a fraction of a second to simulate
-RULES = ["examples", "commands", "guesses", "errors", "quiet", "timeouts", "positions", "old_frames", "busy", "known_gaps"]
+RULES = ["examples", "commands", "guesses", "errors", "quiet", "timeouts", "positions", "old_frames", "busy", "known_gaps", "texts", "scale_error"]
 # name: (parameters, groups, extra arguments)
 CONFIGS = {
-    "scaled4": ({"CLK_HZ": SCALED, "MAX_COUNT": 4, "VOCAB": 8192}, [*RULES, "differential", "original", "clean", "faults"], ["--texts", "15", "--streams", "150"]),
-    "scaled1": ({"CLK_HZ": SCALED, "MAX_COUNT": 1, "VOCAB": 8192}, ["commands", "guesses", "errors", "quiet", "timeouts", "positions", "old_frames", "differential", "clean", "faults"], ["--texts", "4", "--streams", "20"]),
-    "scaled2": ({"CLK_HZ": SCALED, "MAX_COUNT": 2, "VOCAB": 8192}, ["commands", "guesses", "errors", "quiet", "timeouts", "positions", "old_frames", "differential", "clean", "faults"], ["--texts", "4", "--streams", "20"]),
-    "scaled3": ({"CLK_HZ": SCALED, "MAX_COUNT": 3, "VOCAB": 8192}, ["commands", "guesses", "errors", "quiet", "timeouts", "positions", "old_frames", "differential", "clean", "faults"], ["--texts", "4", "--streams", "20"]),
+    "scaled4": ({"CLK_HZ": SCALED, "MAX_COUNT": 4, "VOCAB": 8192}, [*RULES, "differential", "original", "clean", "faults", "in_a_row"], ["--texts", "15", "--streams", "150"]),
+    "scaled1": ({"CLK_HZ": SCALED, "MAX_COUNT": 1, "VOCAB": 8192}, ["commands", "guesses", "errors", "quiet", "timeouts", "positions", "old_frames", "texts", "scale_error", "differential", "clean", "faults"], ["--texts", "4", "--streams", "20"]),
+    "scaled2": ({"CLK_HZ": SCALED, "MAX_COUNT": 2, "VOCAB": 8192}, ["commands", "guesses", "errors", "quiet", "timeouts", "positions", "old_frames", "texts", "scale_error", "differential", "clean", "faults"], ["--texts", "4", "--streams", "20"]),
+    "scaled3": ({"CLK_HZ": SCALED, "MAX_COUNT": 3, "VOCAB": 8192}, ["commands", "guesses", "errors", "quiet", "timeouts", "positions", "old_frames", "texts", "scale_error", "differential", "clean", "faults"], ["--texts", "4", "--streams", "20"]),
     "engine260k": ({"CLK_HZ": SCALED, "MAX_COUNT": 4, "VOCAB": 512}, ["old_frames", "engine"], ["--texts", "12"]),
     "real50mhz": ({"CLK_HZ": 50_000_000, "MAX_COUNT": 4, "VOCAB": 8192}, ["examples", "real_time"], []),
 }
@@ -52,7 +52,7 @@ MUTANTS = {
     22: "half a frame is kept forever", 23: "next position not set when a pass starts", 24: "a missing result goes unnoticed",
     25: "reply CRC low byte first", 26: "cycle count one too high", 27: "only the first token checked against the vocabulary",
     28: "error 07 sent without waiting for quiet", 29: "T sets the next position even when it repeats an older one", 30: "SPI input inverted", 31: "given 0 allowed",
-    32: "a line held low counts as quiet",
+    32: "a line held low counts as quiet", 33: "a frame of another text accepted", 34: "a text goes on after X or T", 35: "a KV scale that does not fit goes unreported",
 }
 MUTANT_GROUPS = [*RULES, "differential", "original", "clean"]       # "faults" takes minutes, so it runs only if these find nothing
 
@@ -77,7 +77,7 @@ def build(name: str, parameters: dict[str, int], defines: tuple[str, ...] = ()) 
     work.mkdir(parents=True)
     flags = ["-std=gnu++20", "-DVL_TIME_CONTEXT", f"-I{(ROOT / 'engine/src').as_posix()}", f"-I{(ROOT / 'engine/include').as_posix()}",
              *[f"-DTB_{k}={v}" for k, v in parameters.items()]]
-    command = [str(verilator), "--cc", "--exe", "--build", "-Wno-fatal", "-O3", "--x-assign", "fast", "--x-initial", "fast", "-j", "0", "--top-module", "board2_tb", "--Mdir", (work / "obj").as_posix(),
+    command = [str(verilator), "--cc", "--exe", "--build", "-Wno-fatal", "-O3", "--x-assign", "fast", "--x-initial", "fast", "-j", "3", "--top-module", "board2_tb", "--Mdir", (work / "obj").as_posix(),
                "-MAKEFLAGS", "OPT_FAST=-O2 OPT_SLOW=-O1 OPT_GLOBAL=-O2", "-CFLAGS", " ".join(flags),
                "-LDFLAGS", " ".join(lib.as_posix() for lib in libraries) + (" -static" if os.name == "nt" else " -pthread"),
                *[f"-G{k}={v}" for k, v in parameters.items()], *[f"-D{d}" for d in defines],
@@ -202,7 +202,7 @@ def main() -> int:
     everything = not (args.only or args.mutants is not None or args.area or args.combine)
 
     result: dict = {"status": "pass", "simulated": "RTL in Verilator with a stand-in decoder. No board, no Vivado.", "sources": {
-        p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in (*RTL, *OLD_RTL, SIM / "board2_tb.sv", SIM / "rtl_board.hpp", SIM / "board2_test.cpp")}}
+        p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in (*RTL, *OLD_RTL, SIM / "board2_tb.sv", SIM / "rtl_board.hpp", SIM / "serial_line.hpp", SIM / "board2_test.cpp")}}
     try:        # results for exactly these sources are kept, so that builds can be run one by one
         saved = json.loads(args.output.read_text(encoding="utf-8"))
         if saved["sources"] == result["sources"]:

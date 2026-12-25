@@ -52,13 +52,13 @@ def test_serial_examples():
     page = (ROOT / 'docs/SERIAL_BATCH_PROTOCOL.md').read_text(encoding='utf-8')
     rows = re.findall(r'^\| (\w[\w ]*?)(?::[^|]*)? \| `((?:[0-9a-f]{2} )*[0-9a-f]{2})` \|$', page, re.M)
     frames = {name: bytes.fromhex(f) for name, f in rows}
-    assert len(frames) == 10 and _crc16(b'123456789') == 0x29B1
+    assert len(frames) == 12 and _crc16(b'123456789') == 0x29B1
     for name, frame in frames.items():
         if frame[0] not in b'Mmi':
             continue
         assert (_crc16(frame) == 0) == (name != 'Damaged frame')          # high byte first, so a whole frame gives zero
         if frame[0] == ord('M'):
             count, given = frame[1] & 15, frame[1] >> 4
-            assert 1 <= given <= count and len(frame) == 6 + 2 * count
+            assert 1 <= given <= count and len(frame) == 7 + 2 * count
     assert frames['Guesses'][3] == frames['Guesses reply'][1]             # the tag
     assert link_cycles(4) == pytest.approx((len(frames['Guesses']) + len(frames['Guesses reply'])) * UART_CYCLES_PER_BYTE)
