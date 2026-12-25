@@ -1,4 +1,4 @@
-// RMSNorm with the ports, parameters and results of rtl/decode/rmsnorm.sv, three cycles per element instead of about 57.
+// RMSNorm with the ports, parameters and results of rmsnorm.sv, three cycles per element instead of about 57.
 //
 // One pipelined 64x33 multiplier does every product:
 //   capture    x*x, one per beat
@@ -22,6 +22,7 @@ module rmsnorm_fast
     input  logic               in_last,
     input  logic signed [31:0] x_in,
     input  logic [15:0]        gamma_in,
+    input  logic               gamma_keep,      // 1: use the previous vector's weights and ignore gamma_in
     output logic               in_ready,
     output logic               out_valid,
     output logic signed [31:0] out,
@@ -109,7 +110,11 @@ module rmsnorm_fast
             case (state)
                 CAP: if (in_valid) begin
                     xmem[count[AW-1:0]] <= x_in;
+`ifdef RMSF_MUT_KEEP
                     gmem[count[AW-1:0]] <= gamma_in;
+`else
+                    if (!gamma_keep) gmem[count[AW-1:0]] <= gamma_in;
+`endif
                     count <= count + 1'b1;
                     ma <= 64'(x_in); mb <= 33'(x_in); mv <= 1'b1;
                     if (in_last) state <= FLUSH;
@@ -132,7 +137,7 @@ module rmsnorm_fast
                 end
                 HALF_TOP: begin                              // bit 32 of the reciprocal: only set for D = 1
                     if (half_b[32]) acc <= acc + {1'b0, half_a, 32'd0};
-                    state <= second ? MEAN_R0 : MEAN_Q0;
+                    state <= state_t'(second ? MEAN_R0 : MEAN_Q0);
                 end
                 MEAN_Q0: begin q0 <= div_const_q0_from_prod(ss_mag, acc); second <= 1'b1; state <= HALF_LO; end
                 MEAN_R0: begin r0 <= $signed({16'd0, ss_mag}) - $signed(acc[79:0]); state <= MEAN_FIX; end

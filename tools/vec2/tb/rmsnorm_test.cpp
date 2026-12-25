@@ -11,6 +11,7 @@ struct Vector {
     uint32_t mult;
     int64_t eps;
     int stall;                 // chance in percent that an input cycle stays empty
+    bool keep;                 // reuse the previous vector's weights and offer other ones
     bool noise;                // offer inputs while the unit is not ready. They must be ignored
     int reset_after;           // cycles after the last input until a reset, 0 for none
     bool reset_in_capture;
@@ -31,7 +32,7 @@ struct Side {
     uint64_t run(const Vector& v, Rng noise) {      // starts in the cycle that shows `done` of the previous vector
         finished = false;
         got.clear();
-        top.recip_d[i] = v.recip; top.gfb[i] = v.gfb; top.shift[i] = v.shift; top.mult[i] = v.mult; top.eps[i] = v.eps;
+        top.recip_d[i] = v.recip; top.gfb[i] = v.gfb; top.gamma_keep[i] = v.keep; top.shift[i] = v.shift; top.mult[i] = v.mult; top.eps[i] = v.eps;
         if (!top.in_ready[i]) got.push_back(-2);
         for (std::size_t k = 0; k < v.x.size(); ++k) {
             while (v.stall && chance(noise, v.stall)) { top.in_valid[i] = 0; top.x_in[i] = nasty(noise); top.in_last[i] = 1; tick(); }
@@ -97,8 +98,10 @@ int main(int argc, char** argv) {
     Rng rng(argc > 1 ? std::strtoull(argv[1], nullptr, 10) : 1);
     const int vectors = argc > 2 ? std::atoi(argv[2]) : 200;
     std::vector<std::vector<int64_t>> results[2];
+    std::size_t held = 0;          // weights the units hold for certain
     for (int n = 0; n < vectors; ++n) {
         Vector v = make(rng, max_d);
+        v.keep = v.x.size() <= held && chance(rng, 50);
         const bool cut = chance(rng, 8);
         const int when = 1 + static_cast<int>(below(rng, 160 + 3 * static_cast<uint64_t>(max_d)));
         v.reset_in_capture = cut && chance(rng, 40);
@@ -109,6 +112,7 @@ int main(int argc, char** argv) {
             results[s.i].push_back(cut ? std::vector<int64_t>{} : s.got);
         }
         if (cut) for (auto& s : side) s.reset(1);
+        if (!v.keep) held = v.reset_in_capture ? 0 : v.x.size();
     }
     const long bad = compare("rmsnorm", results[0], results[1]);
     top->final();

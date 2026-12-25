@@ -1,10 +1,13 @@
 """Check rtl/decode2 against the C++ engine with 1 to 4 tokens per pass, plant faults in it, and compute the speedup.
 
-    python tools/engine/check_decode2.py             # writes bench/results/decode2_check.json, about 2 hours from nothing
+    python tools/engine/check_decode2.py             # writes bench/results/decode2_check.json, some hours from nothing
     python tools/engine/check_decode2.py --icarus    # the independent bench of passes_icarus.py, writes decode2_icarus.json
     python tools/engine/check_decode2.py --small --output build/ci/decode2_check.json     # without the 15M model, for CI
 
 Needs what tools/engine/cosim.py needs. Results in build/cosim are kept until the RTL or the test bench changes.
+
+The design uses the fast vector units (FAST_UNITS=1). The runs called old_* select the first design's units instead, and must take exactly the cycles
+that were saved before the fast units existed.
 
 One program per design, not per run: every pass can choose how many tokens it uses, so the design with room for four tokens does most runs.
 The faults share one program too. This script writes a copy of the RTL in which every fault is there, switched on by +fault=N, and
@@ -31,6 +34,7 @@ PRUNED = ("--model", "15m", "--vocab-keep", "tools/vocabprune/idmaps/idmap_8192.
 ROOM4 = ("--parameter", "TOKENS=4", "--name")
 A, B = (*SMALL, *ROOM4, "p4_ddr"), (*PRUNED, *ROOM4, "p4_15m")
 MIXED = ("--plan", "mixed")
+OLD = ("--parameter", "FAST_UNITS=0")
 FILL = (*MIXED, "--texts", "3", "--fill")          # memories start with random values, which the flash model does not allow for its pins
 
 # The 260K model runs its whole 64-token context, the 15M model its whole 128-token context.
@@ -48,15 +52,20 @@ RUNS = {
     **{f"tokens{n}": (*A, "--tokens", str(n)) for n in (1, 2, 3, 4)},
     **{f"tokens{n}_all_rejected": (*A, "--tokens", str(n), "--plan", "reject") for n in (2, 3, 4)},
     **{f"mixed{seed}": (*A, "--tokens", "4", *MIXED, "--texts", "4", "--seed", str(seed)) for seed in (1, 2, 3)},
+    # the first design's vector units, to compare with
+    "old_tokens1": (*A[:-1], "p4_old", *OLD, "--tokens", "1"),
+    "old_tokens4": (*A[:-1], "p4_old", *OLD, "--tokens", "4"),
+    "old_mixed1": (*A[:-1], "p4_old", *OLD, "--tokens", "4", *MIXED, "--texts", "4", "--seed", "1"),
+    "old_15m_tokens4": (*B[:-1], "p4_15m_old", *OLD, "--tokens", "4", "--steps", "16"),
     # the real model
     "15m_tokens1": (*B, "--tokens", "1", "--steps", "4"),
     "15m_tokens4": (*B, "--tokens", "4"),
     "15m_mixed": (*PRUNED, *ROOM4, "p4_15m_mixed", "--tokens", "4", *MIXED),      # its own program, so that it can run next to the one above
 }
-# Without several tokens nothing may have changed: per-position cycles of step 4a, commit ef5ca32.
-SAME_AS_4A = {"room1_ideal": "260k_ideal", "room1": "260k_ddr", "tokens1": "260k_ddr", "15m_tokens1": "15m_ddr"}
+# With the old units nothing may have changed since step 4b (commit fdb9ec9): total cycles of the 260K runs, and the 15M passes one by one.
+SAME_AS_4B = {"old_tokens1": "tokens1", "old_tokens4": "tokens4", "old_mixed1": "mixed1"}
 
-TOP, RAM, ATT, RMS = "top_decode.sv", "scratch_ram.sv", "attention.sv", "rmsnorm.sv"
+TOP, RAM, ATT, RMS = "top_decode.sv", "scratch_ram.sv", "attention_fast.sv", "rmsnorm_fast.sv"
 FULL, REJECT, MIX = ("--tokens", "4", "--steps", "12"), ("--tokens", "4", "--steps", "6", "--plan", "reject"), \
                     ("--tokens", "4", "--steps", "24", "--plan", "mixed", "--texts", "2", "--seed", "5")
 SEEN = """
@@ -97,7 +106,7 @@ FAULTS = {
     "all_tokens_share_the_input_codes": (FULL, [(TOP, "expr", "qc[32'(slot) * MAXLEN + 32'(qc_ra)];", "qc[32'(qc_ra)];")]),
     "all_tokens_share_the_input_scales": (FULL, [(TOP, "expr", "qs[32'(slot) * GMAX + 32'(kk >> 6)];", "qs[32'(kk >> 6)];")]),
     "best_logit_compared_with_the_first_token": (FULL, [(TOP, "expr", "v > best_val[slot]", "v > best_val[0]")]),
-    "later_tokens_overwrite_the_norm_weights": (FULL, [(TOP, "expr", "(slot != '0), .in_ready", "1'b0, .in_ready")]),
+    "later_tokens_overwrite_the_norm_weights": (FULL, [(TOP, "expr", "wire rm_keep = @(slot != '0);", "1'b0;")]),
     "tile_used_only_for_the_last_token": (FULL, [(TOP, "stmt", "slot <= '0; g_tile <= g_tile + 1'b1;", "g_tile <= g_tile + 1'b1;")]),
     "token_stays_selected_after_a_pass": (FULL, [(TOP, "stmt", "slot <= '0; refused <= !fits;", "refused <= !fits;")]),
     # requests
@@ -117,6 +126,7 @@ I_RUNS = {
     **{f"tiny_room{room}_fuzz{seed}": tiny(seed, "--room", str(room), "--tokens", str(room), "--plan", "fuzz", "--seed", str(seed), "--context", str(context),
                                            "--stall", str(stall), "--kv-bits", str(bits), "--passes", "30")
        for room, seed, context, stall, bits in ((1, 1, 9, 0, 4), (2, 2, 18, 35, 4), (3, 3, 13, 0, 8), (4, 4, 20, 35, 4), (4, 5, 17, 70, 8), (4, 6, 9, 0, 4))},
+    "tiny_old_units": tiny(4, "--plan", "fuzz", "--seed", "9", "--context", "20", "--stall", "35", "--passes", "20", "--old-units"),
     "tiny_text_mixed": tiny(1, "--plan", "mixed", "--seed", "6"),
     "tiny_text_all_rejected": tiny(1, "--plan", "reject"),
     "260k_mixed": ("--plan", "mixed", "--steps", "8", "--seed", "8"),
@@ -175,10 +185,8 @@ def faulty_copy() -> None:
         texts[file] = texts[file].replace(old, new)
     # small rewrites that change nothing but give a fault a place to go
     change(TOP, "at_kv_we <= 1'b1;", "at_kv_we <= /*kv_we*/ 1'b1;", "marker")
-    change(TOP, ".kv_pos(pos_s)", ".kv_pos(/*kv store*/ pos_s)", "marker")
-    change(TOP, " .pos(pos_s)", " .pos(/*attention*/ pos_s)", "marker")
-    change(TOP, ".gamma_keep(slot != '0)", ".gamma_keep((slot != '0))", "marker")
-    change(TOP, ".gamma_keep((slot != '0)), .in_ready", ".gamma_keep((slot != '0), .in_ready", "marker")
+    change(TOP, "at_kv_pos = pos_s,", "at_kv_pos = /*kv store*/ pos_s,", "marker")
+    change(TOP, "at_pos = pos_s;", "at_pos = /*attention*/ pos_s;", "marker")
     change(TOP, "(32'(pos) + 32'(count) <= MAX_SEQ);", "((32'(pos) + 32'(count) <= MAX_SEQ));", "marker")
     change(TOP, "state == IDLE && start && fits)", "(state == IDLE && start && fits))", "marker")
     change(RAM, "(32'(waddr) >> 10) == b)", "((32'(waddr) >> 10) == b))", "marker")
@@ -193,9 +201,8 @@ def faulty_copy() -> None:
             elif kind == "stmt":
                 change(file, before + old, f"{before}if ({on}) begin {new} end else begin {old} end", name)
             else:
-                tail = ";" if old.endswith(";") else ", .in_ready" if old.endswith(", .in_ready") else ""
-                close = ")" if tail == ", .in_ready" else ""
-                change(file, before + old, f"{before}(({on}) ? ({new.removesuffix(tail)}) : ({old.removesuffix(tail)})){close}{tail}", name)
+                tail = ";" if old.endswith(";") else ""
+                change(file, before + old, f"{before}(({on}) ? ({new.removesuffix(tail)}) : ({old.removesuffix(tail)})){tail}", name)
     for file, text in texts.items():
         (FAULTY / file).write_text(text, encoding="utf-8")
 
@@ -278,9 +285,11 @@ def main() -> int:
             continue
         runs[name] = cosim(name, NEW, arguments, key)
         print(name, *(runs[name].get(k, "") for k in ("status", "passes", "logits_compared", "mismatches", "cycles_mean")), flush=True)
-    before = json.loads((RESULTS / "decode2_step4a_cycles.json").read_text(encoding="utf-8"))["cycles_by_position"]
-    same = {f"{run} = 4a {saved}": runs[run]["cycles_by_position"] == before[saved] for run, saved in SAME_AS_4A.items()
-            if run in runs and runs[run]["status"] == "pass"}
+    before = json.loads((RESULTS / "decode2_step4b_cycles.json").read_text(encoding="utf-8"))
+    same = {f"{run} = 4b {saved}": runs[run].get("cycles_total") == before["cycles_260k"][saved] for run, saved in SAME_AS_4B.items()}
+    if "old_15m_tokens4" in runs:
+        same["old_15m_tokens4 = 4b, pass by pass"] = runs["old_15m_tokens4"].get("pass_list") == before["passes_15m"]["15m_tokens4"][:4]
+    same["the fast units are faster"] = runs["tokens4"].get("cycles_total", 0) < 0.6 * runs["old_tokens4"].get("cycles_total", 0)       # so the parameter does select them
     print(same, flush=True)
     honest, caught = faults(key)
     missing = [n for n, r in runs.items() if r["status"] != "pass"] + [n for n, f in caught.items() if not f["caught"]]
@@ -289,7 +298,7 @@ def main() -> int:
             "cycles_waiting_for_flash", "cycles_fifo_full", "fifo_peak")
     result = {"status": "pass" if not missing and all(same.values()) else "incomplete", "label": "RTL simulation, no Vivado run and no board",
               "not_confirmed": missing, "runs": {n: {k: r[k] for k in keep if k in r} for n, r in runs.items()},
-              "one_token_takes_the_same_cycles_as_step_4a": same, "copy_with_no_fault_switched_on": honest, "faults": caught,
+              "old_units_take_the_same_cycles_as_step_4b": same, "copy_with_no_fault_switched_on": honest, "faults": caught,
               "passes_15m": {n: runs[n]["pass_list"] for n in ("15m_tokens1", "15m_tokens4", "15m_mixed") if "pass_list" in runs.get(n, {})},
               "sha256": {p.relative_to(ROOT).as_posix(): digest([p]) for p in (*sources(), *bench_files("verilator"))}}
     args.output.parent.mkdir(parents=True, exist_ok=True)

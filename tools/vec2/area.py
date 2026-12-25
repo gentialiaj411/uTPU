@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-HELPERS = ("rtl/decode/decode_pkg.sv", "rtl/decode/seq_mul.sv", "rtl/decode/mul_pipe.sv", "rtl/decode/div_const_pipe.sv", "rtl/vec2/rne_pipe.sv")
+HELPERS = ("rtl/decode2/decode_pkg.sv", "rtl/decode2/seq_mul.sv", "rtl/decode2/mul_pipe.sv", "rtl/decode2/div_const_pipe.sv", "rtl/decode2/rne_pipe.sv")
 LUTS = {**{f"LUT{n}": 1 for n in range(1, 7)}, "RAM32M": 4, "RAM64M": 4, "RAM32X1D": 2, "RAM64X1D": 2, "RAM128X1D": 4,
         "RAM32X1S": 1, "RAM64X1S": 1, "RAM128X1S": 2, "RAM256X1S": 4, "SRL16E": 1, "SRLC32E": 1}
 ATTENTION_15M = dict(LAYERS=6, MAX_SEQ=128, KV_HEADS=6, HS=48, CB=4)
@@ -58,8 +58,8 @@ def main() -> None:
     result = {}
     for unit in args.unit or SHAPES:
         for index, (name, parameters) in enumerate(SHAPES[unit].items()):
-            row = {"original": synthesize(args.yosys, unit, f"rtl/decode/{unit}.sv", name, parameters),
-                   "fast": synthesize(args.yosys, f"{unit}_fast", f"rtl/vec2/{unit}_fast.sv", name, parameters)}
+            row = {"original": synthesize(args.yosys, unit, f"rtl/decode2/{unit}.sv", name, parameters),
+                   "fast": synthesize(args.yosys, f"{unit}_fast", f"rtl/decode2/{unit}_fast.sv", name, parameters)}
             row["difference"] = {k: row["fast"][k] - row["original"][k] for k in ("lut", "ff", "dsp", "bram36")}
             if index == 0:
                 saved = vivado[unit]

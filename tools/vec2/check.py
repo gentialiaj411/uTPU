@@ -1,4 +1,4 @@
-"""Compare the fast vector units in rtl/vec2 with the originals in rtl/decode: same results, fewer cycles.
+"""Compare the fast vector units of rtl/decode2 (*_fast.sv) with the originals next to them: same results, fewer cycles.
 
     python tools/vec2/check.py                    random and extreme inputs, then the cycle counts
     python tools/vec2/check.py --faults           also build each planted fault and require that the comparison catches it
@@ -22,15 +22,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "ci"))
 from native_sim import find_tool  # noqa: E402
 
-HELPERS = ("rtl/decode/decode_pkg.sv", "rtl/decode/seq_mul.sv", "rtl/decode/mul_pipe.sv", "rtl/decode/div_const_pipe.sv", "rtl/vec2/rne_pipe.sv")
+HELPERS = ("rtl/decode2/decode_pkg.sv", "rtl/decode2/seq_mul.sv", "rtl/decode2/mul_pipe.sv", "rtl/decode2/div_const_pipe.sv", "rtl/decode2/rne_pipe.sv")
 # unit: {configuration: (parameters, operations per seed)}
 CONFIGS = {
     "attention": {
-        "260k_kv8": (dict(LAYERS=5, MAX_SEQ=64, KV_HEADS=4, HS=8, CB=8), 400),
+        "260k_kv8": (dict(LAYERS=5, MAX_SEQ=64, KV_HEADS=4, HS=8, CB=8, SB=32), 400),
         "260k_kv4": (dict(LAYERS=5, MAX_SEQ=64, KV_HEADS=4, HS=8, CB=4), 400),
         "15m_kv4": (dict(LAYERS=6, MAX_SEQ=128, KV_HEADS=6, HS=48, CB=4), 250),
-        "15m_kv8": (dict(LAYERS=6, MAX_SEQ=128, KV_HEADS=6, HS=48, CB=8), 100),
-        "hs32_kv4": (dict(LAYERS=3, MAX_SEQ=20, KV_HEADS=2, HS=32, CB=4), 200),
+        "15m_kv8": (dict(LAYERS=6, MAX_SEQ=128, KV_HEADS=6, HS=48, CB=8, SB=32), 100),
+        "hs32_kv4": (dict(LAYERS=3, MAX_SEQ=20, KV_HEADS=2, HS=32, CB=4, SB=32), 200),
     },
     "rmsnorm": {"d64": (dict(MAX_D=64), 400), "d288": (dict(MAX_D=288), 200)},
     "vec_alu": {
@@ -51,6 +51,8 @@ FAULTS = {
     "ATF_MUT_DRAIN": ("attention", "260k_kv8", "the peak is read before the last element arrived"),
     "ATF_MUT_RESET": ("attention", "260k_kv8", "a reset leaves work in the pipelines"),
     "ATF_MUT_OUT": ("attention", "260k_kv8", "the lowest output bit is flipped"),
+    "ATF_MUT_FLAG_RESET": ("attention", "260k_kv4", "a reset clears the flag of a KV scale that did not fit"),
+    "RMSF_MUT_KEEP": ("rmsnorm", "d64", "the weights are overwritten although they should be kept"),
     "RNE_MUT_TIES_UP": ("rmsnorm", "d64", "exact ties round up instead of to even"),
     "RMSF_MUT_SHIFT_SLOT": ("rmsnorm", "d64", "two rounding shifts are exchanged"),
     "RMSF_MUT_GAMMA_LAG": ("rmsnorm", "d64", "an element is multiplied with the next element's weight"),
@@ -75,8 +77,8 @@ def build(unit: str, config: str, defines: tuple[str, ...] = ()) -> Path:
     verilator = find_tool("UTPU_VERILATOR", *names)
     if os.name == "nt":
         os.environ.setdefault("VERILATOR_ROOT", (verilator.parent.parent / "share" / "verilator").as_posix())
-    sources = [*HELPERS, f"rtl/decode/{unit}.sv", f"rtl/vec2/{unit}_fast.sv", f"tools/vec2/tb/pair_{unit}.sv", f"tools/vec2/tb/{unit}_test.cpp"]
-    command = [str(verilator), "--cc", "--exe", "--build", "-Wno-fatal", "-Wno-lint", "-O3", "-j", "4", "--top-module", "pair",
+    sources = [*HELPERS, f"rtl/decode2/{unit}.sv", f"rtl/decode2/{unit}_fast.sv", f"tools/vec2/tb/pair_{unit}.sv", f"tools/vec2/tb/{unit}_test.cpp"]
+    command = [str(verilator), "--cc", "--exe", "--build", "-Wno-fatal", "-Wno-lint", "-O3", "-j", "3", "--top-module", "pair",
                "--Mdir", (work / "obj").as_posix(), "-MAKEFLAGS", "OPT_FAST=-O1 OPT_SLOW=-O0 OPT_GLOBAL=-O1",
                "-CFLAGS", "-std=gnu++20 -DVL_TIME_CONTEXT", "-LDFLAGS", "-static" if os.name == "nt" else "-pthread",
                *[f"-G{k}={v}" for k, v in CONFIGS[unit][config][0].items()], *[f"-D{d}" for d in defines],

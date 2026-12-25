@@ -14,7 +14,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from cosim import BOARD_CONTEXT, ROOT, SOURCES, rtl_parameters
+from cosim import BOARD_CONTEXT, EXTRA, ROOT, SOURCES, rtl_parameters
 from bundle import load_export
 
 LUTS = {**{f"LUT{n}": 1 for n in range(1, 7)}, "RAM32M": 4, "RAM64M": 4, "RAM32X1D": 2, "RAM64X1D": 2, "RAM128X1D": 4,
@@ -33,7 +33,7 @@ def main() -> None:
     values = rtl_parameters(load_export(args.model), args.model, 4)[1] | dict(item.split("=", 1) for item in args.parameter)
     names = set(re.findall(r"\b([A-Z][A-Z0-9_]*)\s*=", (args.rtl / "top_decode.sv").read_text(encoding="utf-8").split(") (")[0]))
     rtl = args.rtl.resolve().relative_to(ROOT).as_posix()      # Yosys runs in the repository: the WebAssembly build sees only that
-    sources = [f"{rtl}/{name}" for name in (*SOURCES, "scratch_ram.sv") if (args.rtl / name).exists()]
+    sources = [f"{rtl}/{name}" for name in (SOURCES[0], *EXTRA, *SOURCES[1:]) if (args.rtl / name).exists()]
     work = ROOT / "build/yosys" / "_".join([args.rtl.name, args.model, *(item.replace("=", "") for item in args.parameter), *args.define])
     work.mkdir(parents=True, exist_ok=True)
     here = work.relative_to(ROOT).as_posix()

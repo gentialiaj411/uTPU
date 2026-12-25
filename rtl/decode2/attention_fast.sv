@@ -1,4 +1,4 @@
-// Attention for one head with the ports, parameters and results of rtl/decode/attention.sv, pipelined.
+// Attention for one head with the ports, parameters and results of attention.sv, pipelined.
 //
 //   SCORE   one position every SII cycles (6 for HS = 48): dot product, three products, two divisions, all overlapped
 //   SOFT    one position per cycle, then one 40-cycle division
@@ -26,6 +26,7 @@ module attention_fast
     parameter int    HS       = 8,
     parameter int    CB       = 8,
     parameter int    LANES    = 8,
+    parameter int    SB       = 24,            // stored bits of a KV scale, see attention.sv
     parameter EXP_LUT  = "rtl/decode/luts/exp_q15.mem"
 ) (
     input  logic                clk,
@@ -49,13 +50,15 @@ module attention_fast
     output logic                busy,
     output logic                out_valid,
     output logic signed [31:0]  out,
-    output logic                done
+    output logic                done,
+    input  logic                err_clear,
+    output logic                kv_scale_err   // a scale did not fit. Ignores rst, like the cache entry it is about
 );
     localparam int DEPTH = LAYERS * MAX_SEQ * KV_HEADS;
     localparam int AW    = $clog2(DEPTH);
     localparam int PW    = $clog2(MAX_SEQ);
     localparam int TW    = PW + 1;
-    localparam int W     = 32 + HS * CB;
+    localparam int W     = SB + HS * CB;
     localparam int EW    = $clog2(HS);
 
     localparam int NCH  = HS / LANES;                       // cycles to read one word LANES codes at a time
@@ -87,9 +90,18 @@ module attention_fast
     logic [W-1:0] wword;
     always_comb begin
         wword = '0;
-        wword[W-1 -: 32] = kv_scale;
+        wword[W-1 -: SB] = kv_scale[SB-1:0];
         for (int j = 0; j < HS; j++) wword[j*CB +: CB] = kv_codes[j*8 +: CB];
     end
+    logic scale_err = 1'b0;                                 // an FPGA register starts with this value
+    always_ff @(posedge clk)
+        if (kv_we && (64'(kv_scale) >> SB) != 0) scale_err <= 1'b1;
+`ifdef ATF_MUT_FLAG_RESET
+        else if (err_clear || rst) scale_err <= 1'b0;
+`else
+        else if (err_clear) scale_err <= 1'b0;
+`endif
+    assign kv_scale_err = scale_err;
     wire [FA-1:0] wfa = FA'((32'(kv_layer) * MAX_SEQ + 32'(kv_pos)) * KV_HEADS + 32'(kv_head) + (kv_is_v ? DEPTH : 0));
     logic [FA-1:0] raddr, raddr_d;
     logic [W-1:0]  kvq_r;                                   // two cycles after raddr
@@ -116,7 +128,7 @@ module attention_fast
     function automatic logic signed [7:0] code_of(input logic [W-1:0] w, input int j);
         return 8'($signed(w[j*CB +: CB]));
     endfunction
-    wire [31:0] word_scale = kvq_r[W-1 -: 32];
+    wire [31:0] word_scale = 32'(kvq_r[W-1 -: SB]);
 
     // ---------------- shared pipelines ----------------
     // A product is visible 5 cycles after its operands are selected, a quotient 8 cycles after its numerator is selected.

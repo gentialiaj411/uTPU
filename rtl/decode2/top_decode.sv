@@ -36,6 +36,7 @@ module top_decode
     parameter int D = 64, H = 172, NL = 5, NH = 8, NKV = 4, HS = 8, VOCAB = 512, MAX_SEQ = 64,
     parameter int KV4 = 0,
     parameter int TOKENS = 1,                        // most tokens per pass, 1 to 4. Sizes the scratch, input codes and input scales
+    parameter int FAST_UNITS = 1,                    // 1: pipelined attention, RMSNorm and vector unit (docs/VEC2.md). 0: the first design's units
     parameter int KV_SCALE_BITS = 24,                // stored bits of a KV scale; kv_scale_err reports one that does not fit
     parameter int CLS4 = 1, WQ4 = 0, WK4 = 0, WV4 = 0, WO4 = 0, W14 = 1, W34 = 1, W24 = 0,
     parameter longint CLS_BASE = 0, EMB_SCALE_BASE = 19456, LAYERS_BASE = 24576, IMAGE_BYTES = 220864,
@@ -177,34 +178,53 @@ module top_decode
     logic rm_in_valid, rm_in_last, rm_in_ready, rm_out_valid, rm_done;
     logic signed [31:0] rm_x, rm_out;
     logic [15:0] rm_gamma;
-    rmsnorm #(.MAX_D(D)) rms (.clk, .rst, .recip_d(33'(RECIP_D)), .gfb(5'(GFB)), .mult(32'(NORM_MULT)),
-        .shift(7'(NORM_SHIFT)), .eps(64'(EPS)), .in_valid(rm_in_valid), .in_last(rm_in_last), .x_in(rm_x),
-        .gamma_in(rm_gamma), .gamma_keep(slot != '0), .in_ready(rm_in_ready), .out_valid(rm_out_valid), .out(rm_out), .done(rm_done));
+    wire rm_keep = (slot != '0);
+`define RMS_PORTS .clk, .rst, .recip_d(33'(RECIP_D)), .gfb(5'(GFB)), .mult(32'(NORM_MULT)), \
+        .shift(7'(NORM_SHIFT)), .eps(64'(EPS)), .in_valid(rm_in_valid), .in_last(rm_in_last), .x_in(rm_x), \
+        .gamma_in(rm_gamma), .gamma_keep(rm_keep), .in_ready(rm_in_ready), .out_valid(rm_out_valid), .out(rm_out), .done(rm_done)
+    if (FAST_UNITS != 0) begin : g_rms_fast
+        rmsnorm_fast #(.MAX_D(D)) rms (`RMS_PORTS);
+    end else begin : g_rms
+        rmsnorm #(.MAX_D(D)) rms (`RMS_PORTS);
+    end
 
     logic [1:0] va_op;
     logic va_op_start, va_in_valid, va_in_ready, va_out_valid;
     logic signed [31:0] va_a, va_b, va_out0, va_out1;
     logic [31:0] va_m;
     logic [6:0]  va_sh;
-    vec_alu #(.ROPE_DEPTH(ROPE_DEPTH), .ROPE_CS(ROPE_CS)) va (.clk, .rst, .op(va_op),
-        .op_start(va_op_start), .rope_base(16'(32'(pos_s) * (HS / 2))), .rope_half(6'(HS / 2)),
-        .silu_mult(32'(SILU_MULT)), .silu_shift(7'(SILU_SHIFT)), .swiglu_mult(32'(SWIGLU_MULT)),
-        .swiglu_shift(7'(SWIGLU_SHIFT)), .in_valid(va_in_valid), .a(va_a), .b(va_b), .m(va_m), .sh(va_sh),
-        .in_ready(va_in_ready), .out_valid(va_out_valid), .out0(va_out0), .out1(va_out1));
+    wire [15:0] va_base = 16'(32'(pos_s) * (HS / 2));
+`define VA_PORTS .clk, .rst, .op(va_op), .op_start(va_op_start), .rope_base(va_base), .rope_half(6'(HS / 2)), \
+        .silu_mult(32'(SILU_MULT)), .silu_shift(7'(SILU_SHIFT)), .swiglu_mult(32'(SWIGLU_MULT)), \
+        .swiglu_shift(7'(SWIGLU_SHIFT)), .in_valid(va_in_valid), .a(va_a), .b(va_b), .m(va_m), .sh(va_sh), \
+        .in_ready(va_in_ready), .out_valid(va_out_valid), .out0(va_out0), .out1(va_out1)
+    if (FAST_UNITS != 0) begin : g_va_fast
+        vec_alu_fast #(.ROPE_DEPTH(ROPE_DEPTH), .ROPE_CS(ROPE_CS)) va (`VA_PORTS);
+    end else begin : g_va
+        vec_alu #(.ROPE_DEPTH(ROPE_DEPTH), .ROPE_CS(ROPE_CS)) va (`VA_PORTS);
+    end
 
     logic at_kv_we, at_kv_is_v, at_start, at_busy, at_out_valid, at_done;
     logic [HS*8-1:0] hcodes;
     logic [31:0]     hscale;
     logic signed [31:0] at_out;
     logic [$clog2(NKV)-1:0] at_head;
-    attention #(.LAYERS(NL), .MAX_SEQ(MAX_SEQ), .KV_HEADS(NKV), .HS(HS), .CB(KV4 ? 4 : 8),
-                .LANES(HS < 8 ? HS : 8), .SB(KV_SCALE_BITS)) attn (
-        .clk, .rst, .score_mult(32'(SCORE_MULT)), .score_shift(7'(SCORE_SHIFT)), .kv4(KV4 != 0),
-        .kv_we(at_kv_we), .kv_is_v(at_kv_is_v), .kv_layer($clog2(NL)'(layer)), .kv_pos(pos_s),
-        .kv_head(at_head), .kv_codes(hcodes), .kv_scale(hscale), .start(at_start), .layer($clog2(NL)'(layer)),
-        .head(at_head), .pos(pos_s), .q_codes(hcodes), .q_scale(hscale), .busy(at_busy),
-        .out_valid(at_out_valid), .out(at_out), .done(at_done),
-        .err_clear(new_text), .kv_scale_err);
+    wire [PW-1:0] at_kv_pos = pos_s, at_pos = pos_s;        // the entry to store, and the last one attention may read
+`define AT_PARAMETERS .LAYERS(NL), .MAX_SEQ(MAX_SEQ), .KV_HEADS(NKV), .HS(HS), .CB(KV4 ? 4 : 8), .LANES(HS < 8 ? HS : 8), .SB(KV_SCALE_BITS)
+`define AT_PORTS .clk, .rst, .score_mult(32'(SCORE_MULT)), .score_shift(7'(SCORE_SHIFT)), .kv4(KV4 != 0), \
+        .kv_we(at_kv_we), .kv_is_v(at_kv_is_v), .kv_layer($clog2(NL)'(layer)), .kv_pos(at_kv_pos), \
+        .kv_head(at_head), .kv_codes(hcodes), .kv_scale(hscale), .start(at_start), .layer($clog2(NL)'(layer)), \
+        .head(at_head), .pos(at_pos), .q_codes(hcodes), .q_scale(hscale), .busy(at_busy), \
+        .out_valid(at_out_valid), .out(at_out), .done(at_done), .err_clear(new_text), .kv_scale_err
+    if (FAST_UNITS != 0) begin : g_attn_fast
+        attention_fast #(`AT_PARAMETERS) attn (`AT_PORTS);
+    end else begin : g_attn
+        attention #(`AT_PARAMETERS) attn (`AT_PORTS);
+    end
+`undef RMS_PORTS
+`undef VA_PORTS
+`undef AT_PARAMETERS
+`undef AT_PORTS
 
     // ---------------- sequencer ----------------
     typedef enum logic [4:0] {

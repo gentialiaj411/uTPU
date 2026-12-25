@@ -1,4 +1,4 @@
-"""The fast vector units (rtl/vec2) must return exactly what the originals return, and the checks must notice planted faults."""
+"""The fast vector units (rtl/decode2/*_fast.sv) must return exactly what the originals return, and the checks must notice planted faults."""
 import json
 import os
 import shutil
@@ -55,6 +55,6 @@ def test_saved_results_are_complete():
 
 
 def test_every_fault_in_the_rtl_is_listed():
-    text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "rtl/vec2").glob("*.sv"))
+    text = "".join(p.read_text(encoding="utf-8") for p in [*(ROOT / "rtl/decode2").glob("*_fast.sv"), ROOT / "rtl/decode2/rne_pipe.sv"])
     planted = {word for line in text.splitlines() if line.startswith(("`ifdef", "`ifndef")) for word in line.split()[1:2]}
     assert planted == set(check.FAULTS)

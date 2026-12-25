@@ -11,6 +11,7 @@ struct Head {
     std::vector<int8_t> q;
     uint32_t q_scale, mult;
     int shift;
+    bool clear = false;                // a new text starts with this head: err_clear in the cycle of the start
     bool kv4, disturb;                 // disturb: change the inputs and pulse start while busy
     int reset_after;                   // cycles until a reset cuts this head short, 0 for none
 };
@@ -20,10 +21,11 @@ struct Side {
     int i;
     uint64_t cycles = 0;
     std::vector<int64_t> got;
-    bool finished = false;
+    bool finished = false, flag = false;
     void tick() {
         top.clk[i] = 0; top.eval(); top.clk[i] = 1; top.eval(); ++cycles;
         if (top.out_valid[i]) got.push_back(top.out[i]);
+        flag = top.kv_scale_err[i];
         if (top.done[i]) { finished = true; got.push_back((1ll << 40) + (top.busy[i] ? 1 : 0) + (top.out_valid[i] ? 2 : 0)); }
     }
     template <class T> static void put(T& port, const std::vector<int8_t>& codes) {
@@ -45,13 +47,20 @@ struct Side {
         top.kv_we[i] = 0;
         for (int k = 0; k < h.gap; ++k) tick();
         got.clear();
+        got.push_back((1ll << 41) + flag);
+        top.err_clear[i] = h.clear;
         top.start[i] = 1; top.layer[i] = h.layer; top.pos[i] = h.pos; top.head[i] = h.head; top.q_scale[i] = h.q_scale; put(top.q_codes[i], h.q);
         const uint64_t began = cycles;
         tick();
-        top.start[i] = 0;
+        top.start[i] = 0; top.err_clear[i] = 0;
+        got.push_back((1ll << 41) + flag);
         std::size_t w = 0;
         while (!finished) {
-            if (h.reset_after && cycles - began == static_cast<uint64_t>(h.reset_after)) { reset(); got.clear(); break; }
+            if (h.reset_after && cycles - began == static_cast<uint64_t>(h.reset_after)) {
+                while (w < h.during.size()) { present(h.during[w++]); tick(); }     // both sides must have stored the same entries
+                top.kv_we[i] = 0;
+                reset(); got.clear(); break;
+            }
             if (h.disturb) {
                 top.start[i] = chance(noise, 20) && cycles - began < 40; // far from done, where a start would be accepted
                 top.layer[i] = 0; top.pos[i] = static_cast<uint8_t>(noise() % top.p_seq); top.q_scale[i] = static_cast<uint32_t>(noise());
@@ -128,6 +137,7 @@ struct Maker {
         if (h.shift == 50 && hs == 8) h.shift = 46;
         h.kv4 = cb == 4 ? chance(rng, 90) : chance(rng, 40);
         h.disturb = chance(rng, 50);
+        h.clear = chance(rng, 30);
         return h;
     }
 };

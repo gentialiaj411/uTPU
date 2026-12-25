@@ -33,7 +33,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools" / "engine")]
 from bundle import bundle_bytes, load_export  # noqa: E402
-from cosim import BOARD_CONTEXT, DDR, PROMPT, READER, SOURCES, rtl_parameters  # noqa: E402
+from cosim import BOARD_CONTEXT, DDR, EXTRA, PROMPT, READER, SOURCES, rtl_parameters  # noqa: E402
 from native import Engine  # noqa: E402
 
 BENCH = """`timescale 1ns/1ps
@@ -221,6 +221,7 @@ def main() -> int:
     parser.add_argument("--kv-bits", type=int, choices=(4, 8), default=4)
     parser.add_argument("--passes", type=int, default=40, help="for --plan fuzz")
     parser.add_argument("--stall", type=int, default=0, help="percentage of cycles in which the ideal stream has no byte")
+    parser.add_argument("--old-units", action="store_true", help="FAST_UNITS=0")
     parser.add_argument("--fault", type=int, default=0)
     parser.add_argument("--check", action="store_true", help="with the checks built into the RTL (DECODE_CHECK)")
     parser.add_argument("--name", default="icarus")
@@ -230,7 +231,7 @@ def main() -> int:
     steps = args.steps or context
     export = tiny_export(args.tiny) if args.tiny else load_export(args.model, args.vocab_keep)
     image, parameters = rtl_parameters(export, args.model, args.kv_bits)
-    parameters |= {"TOKENS": args.room, "MAX_SEQ": context}
+    parameters |= {"TOKENS": args.room, "MAX_SEQ": context, "FAST_UNITS": int(not args.old_units)}
     prompt = [1, 5, 9] if args.tiny else PROMPT[args.model]
     longest = 40_000 * args.tokens if args.tiny else 300_000             # about where a random abort or second start should fall
     if args.vocab_keep:
@@ -258,7 +259,7 @@ def main() -> int:
         "pos": max(context - 1, 1).bit_length() - 1, "tokens": 16 * args.room - 1, "parameters": ", ".join(f".{k}({v})" for k, v in parameters.items()),
         "plan": (work / "plan.txt").relative_to(ROOT).as_posix(), "stream": (DDR if args.flash == "ddr" else IDEAL) % values}, encoding="utf-8")
     rtl = args.rtl.resolve()
-    sources = [rtl / name for name in (*SOURCES[:1], "scratch_ram.sv", *SOURCES[1:])]
+    sources = [rtl / name for name in (SOURCES[0], *EXTRA, *SOURCES[1:])]
     if args.flash == "ddr":
         sources += [rtl / READER[0], *READER[1:]]
     subprocess.run(["iverilog", "-g2012", "-s", "bench", "-o", str(work / "bench.vvp"), *(["-DDECODE_CHECK"] if args.check else []),

@@ -32,6 +32,7 @@ from pack_decode_image import pack  # noqa: E402
 
 SOURCES = ("decode_pkg.sv", "seq_mul.sv", "mul_pipe.sv", "div_const_pipe.sv", "gemv_unit.sv", "act_quant.sv",
            "rmsnorm.sv", "vec_alu.sv", "attention.sv", "top_decode.sv")
+EXTRA = ("scratch_ram.sv", "rne_pipe.sv", "rmsnorm_fast.sv", "vec_alu_fast.sv", "attention_fast.sv")     # only in rtl/decode2
 READER = ("qspi_reader.sv", ROOT / "rtl/board/qspi_pad_regs.sv", ROOT / "tools/decode/tb/qspi_flash_model.sv")
 BOARD_CONTEXT = {"260k": 64, "15m": 128}
 PROMPT = {"260k": [1, 403, 260], "15m": [1, 9038, 2501, 263]}
@@ -147,8 +148,7 @@ def main() -> int:
     work = ROOT / "build" / "cosim" / (args.name or "_".join(tag))
     bundle = work / "model.utpu"
     stream, sources = IDEAL, [rtl / s for s in SOURCES]
-    if (rtl / "scratch_ram.sv").exists():
-        sources.insert(1, rtl / "scratch_ram.sv")
+    sources[1:1] = [rtl / s for s in EXTRA if (rtl / s).exists()]
     if args.flash == "ddr":
         stream = DDR % {"image": (work / "flash.mem").as_posix(), "size": len(image)}
         sources += [rtl / READER[0], *READER[1:]]
@@ -162,7 +162,7 @@ def main() -> int:
     if os.name == "nt":
         os.environ.setdefault("VERILATOR_ROOT", (verilator.parent.parent / "share" / "verilator").as_posix())
     static = "-static" if os.name == "nt" else "-pthread"
-    command = [str(verilator), "--cc", "--exe", "--build", "-Wno-fatal", "-O3", "-j", "0", "--top-module", "cosim_top", "--timescale", "1ns/1ps",
+    command = [str(verilator), "--cc", "--exe", "--build", "-Wno-fatal", "-O3", "-j", "3", "--top-module", "cosim_top", "--timescale", "1ns/1ps",
                "--timing" if args.flash == "ddr" else "--no-timing",
                "--Mdir", (work / "obj").as_posix(), "-MAKEFLAGS", "OPT_FAST=-O2 OPT_SLOW=-O1 OPT_GLOBAL=-O2",
                "-CFLAGS", f"-std=gnu++20 -DVL_TIME_CONTEXT{' -DCOSIM_DDR' if args.flash == 'ddr' else ''}{' -DCOSIM_PASSES' if several else ''} -I{(ROOT / 'engine/src').as_posix()} -I{(ROOT / 'engine/include').as_posix()}",

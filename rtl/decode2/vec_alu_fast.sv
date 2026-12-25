@@ -1,4 +1,4 @@
-// Element-wise decode ops with the ports, parameters and results of rtl/decode/vec_alu.sv.
+// Element-wise decode ops with the ports, parameters and results of vec_alu.sv.
 //
 //                cycles until the result      a new input every
 //                original   here              original   here
