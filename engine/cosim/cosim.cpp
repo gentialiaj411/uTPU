@@ -30,7 +30,7 @@ std::vector<uint8_t> read_image(const char* path, std::size_t bytes) {   // the 
 
 class Hardware {
 public:
-    explicit Hardware(std::vector<uint8_t> image) : image_(std::move(image)) {
+    explicit Hardware(std::vector<uint8_t> image) : image_(std::move(image)), limit_(20 * image_.size()) {   // a good token needs 1 to 3 cycles per byte
         top_->rst = 1;
         top_->start = 0;
         for (int i = 0; i < 4; ++i) tick();
@@ -46,7 +46,7 @@ public:
         top_->start = 1;
         tick();
         top_->start = 0;
-        for (uint64_t cycles = 1; cycles <= 200'000'000; ++cycles) {
+        for (uint64_t cycles = 1; cycles <= limit_; ++cycles) {
             top_->eval();
             const bool valid = top_->logit_valid;
             const int index = top_->logit_idx;
@@ -97,6 +97,7 @@ private:
     VerilatedContext context_;
     std::unique_ptr<Vcosim_top> top_ = std::make_unique<Vcosim_top>(&context_);
     std::vector<uint8_t> image_;
+    uint64_t limit_;
     std::size_t at_ = 0;
 };
 
@@ -126,7 +127,10 @@ int main(int argc, char** argv) try {
         });
         if (emitted != vocab) report("logit count", emitted, vocab);
         if (hardware.token_out() != engine.argmax()) report("next token", hardware.token_out(), engine.argmax());
-        if (hardware.scale_error()) report("KV scale too large for its field", 1, 0);
+        if (hardware.scale_error()) {
+            ++mismatches;
+            std::printf("FLAG position=%d: the hardware reports a KV scale that did not fit\n", position);
+        }
         total += cycles;
         longest = std::max(longest, cycles);
         std::printf("STEP position=%d token=%d next=%d cycles=%llu\n", position, token, engine.argmax(), static_cast<unsigned long long>(cycles));

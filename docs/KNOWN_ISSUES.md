@@ -5,11 +5,11 @@ RTL fixes are held for the next change that needs a full Vivado run.
 
 | issue | effect | plan |
 |---|---|---|
-| `rtl/decode/top_decode.sv` uses `pos_r` and `layer` (lines 140-155) before declaring them (lines 180-181) | Icarus 13 refuses to compile it. Icarus 12, Verilator 5 and Vivado 2025.2 accept it | Move the declarations up with the next RTL change |
-| `vec_alu.sv` and `attention.sv` assign to enums or narrower types without an explicit cast (`vec_alu.sv:106,111`, `attention.sv:205,215`) | Icarus 13 refuses to compile them | Same change |
+| `rtl/decode/top_decode.sv` uses `pos_r` and `layer` (lines 140-155) before declaring them (lines 180-181) | Icarus 13 refuses to compile it. Icarus 12, Verilator 5 and Vivado 2025.2 accept it | **Fixed in `rtl/decode2`.** `rtl/decode` keeps it, so its saved results stay valid |
+| `vec_alu.sv` and `attention.sv` assign to enums or narrower types without an explicit cast (`vec_alu.sv:106,111`, `attention.sv:205,215`, `top_decode.sv:407,418`) | Icarus 13 refuses to compile them | **Fixed in `rtl/decode2`** |
 | `tools/decode/sim.py` hard-codes `C:\iverilog` and Verilator inside WSL, and every saved result hashes that file | Runners only work on one machine layout | Use `tools/ci/native_sim.py`. Merge it into `sim.py` when results are next regenerated |
 | `tools/decode/run_decode_rtl.py` assumes `build/decode/` exists | Crashes on a fresh clone | `native_sim.py` creates it. Fix with the same regeneration |
-| `boolean_core.sv` and `board_ctrl.sv` comments say the DDR build needs flash latency code 11 | Comments only: the build uses the boot-safe code 00 | Fix with the next RTL change |
+| `boolean_core.sv` and `board_ctrl.sv` comments say the DDR build needs flash latency code 11 | Comments only: the build uses the boot-safe code 00 | Fix when `rtl/board` is next changed (step 4b needs new serial frames there) |
 | Exporting the 15M model gives an `.npz` whose hash differs from the one saved results record | `tools/decode_gate.py` calls those results stale. The packed flash images are byte-identical (SHA-256 `d0ac5863...` full, `c2dc9c29...` pruned), so the weights are the same and only the file wrapper differs | Record the image hash instead of the `.npz` hash at the next regeneration |
 | Windows Smart App Control can block freshly built programs ("An Application Control policy has blocked this file") | Some local builds of the engine tests or simulations will not start. PyTorch is affected too | Use the Linux CI results for those runs |
 | Personal paths are saved inside some results and hashed tools | Cosmetic | They disappear when those results are regenerated |

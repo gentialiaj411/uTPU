@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at_utc": "2026-12-24T23:35:06.060334+00:00",
-    "artifact_count": 123,
+    "generated_at_utc": "2026-12-25T00:40:12.328378+00:00",
+    "artifact_count": 124,
     "claim_count": 86,
     "artifacts": [
       "bench/results/_buffer_resident_fashion_rtl20.json",
@@ -30,6 +30,7 @@
       "bench/results/cublas_baseline.json",
       "bench/results/cycle_attribution.json",
       "bench/results/cycle_attribution_mnist.json",
+      "bench/results/decode2_check.json",
       "bench/results/decode_act_quant_rtl.json",
       "bench/results/decode_attention15_rtl.json",
       "bench/results/decode_attention_rtl.json",

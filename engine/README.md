@@ -15,6 +15,7 @@ cmake --build build/engine
 ctest --test-dir build/engine              # kernels, serial client and faulty line; no model needed
 python -m pytest tests/test_engine.py      # every logit against NumPy
 python tools/engine/cosim.py --model 260k  # every logit against the simulated hardware, for the full context
+python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --flash ddr  # the second decoder, behind the timed flash model
 python tools/engine/bench.py               # speed
 ```
 

@@ -301,7 +301,7 @@
                     "array_size": 16,
                     "out_blocks": 1,
                     "in_blocks": 1,
-                    "executable_on_current_cuda_path": true,
+                    "executable_on_current_cuda_path": false,
                     "executable_on_current_fpga_path": false
                   }
                 },
@@ -316,7 +316,7 @@
                     "array_size": 16,
                     "out_blocks": 1,
                     "in_blocks": 1,
-                    "executable_on_current_cuda_path": true,
+                    "executable_on_current_cuda_path": false,
                     "executable_on_current_fpga_path": false
                   }
                 }
@@ -877,7 +877,7 @@
                   "array_size": 16,
                   "out_blocks": 1,
                   "in_blocks": 1,
-                  "executable_on_current_cuda_path": true,
+                  "executable_on_current_cuda_path": false,
                   "executable_on_current_fpga_path": false
                 },
                 {
@@ -889,7 +889,7 @@
                   "array_size": 16,
                   "out_blocks": 1,
                   "in_blocks": 1,
-                  "executable_on_current_cuda_path": true,
+                  "executable_on_current_cuda_path": false,
                   "executable_on_current_fpga_path": false
                 }
               ]

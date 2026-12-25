@@ -1,8 +1,9 @@
 """Check rtl/decode2 against rtl/decode and the C++ engine, plant faults in its new logic, and compare its speed with the prediction.
 
-    python tools/engine/check_decode2.py            # writes bench/results/decode2_check.json, about 12 minutes from nothing
+    python tools/engine/check_decode2.py            # writes bench/results/decode2_check.json, about 15 minutes from nothing
+    python tools/engine/check_decode2.py --fresh    # ignores the results kept in build/cosim
 
-Needs what tools/engine/cosim.py needs. A good run is kept in build/cosim and reused until the RTL or the test bench changes.
+Needs what tools/engine/cosim.py needs. Results are kept and reused until the RTL changes. After changing the test bench, use --fresh.
 """
 from __future__ import annotations
 
@@ -43,7 +44,9 @@ FAULTS = {
     "fifo_write_pointer_wraps_at_4k": (TOP, "fmem[fw_ptr] <= st_data;", "fmem[FW'(fw_ptr[11:0])] <= st_data;", TWO),
     "fifo_ignores_full": (TOP, "(f_count < (FW+1)'(FIFO_DEPTH - 2))", "1'b1", TWO),
     "fifo_stops_at_4k": (TOP, "(FW+1)'(FIFO_DEPTH - 2)", "(FW+1)'(4094)", (*SMALL, *DDR, "--steps", "10")),    # right answers, too slow
-    "xb_placed_over_q": (TOP, "BQ, BT, BH1: off = SSZ;\n            BK, BXB: off", "BQ, BT, BH1, BXB: off = SSZ;\n            BK: off", TWO),
+    # XB over Q would be harmless: attention reads head h of Q completely before it writes head h of XB to the same words.
+    "xb_placed_over_x": (TOP, "BX:      off = 0;\n            BQ, BT, BH1: off = SSZ;\n            BK, BXB: off",
+                         "BX, BXB: off = 0;\n            BQ, BT, BH1: off = SSZ;\n            BK: off", TWO),
     "v_overlaps_k_by_one_word": (TOP, "BV:      off = 3 * SSZ;", "BV:      off = 2 * SSZ + KVD - 1;", TWO),
     "h3_overlaps_h1_by_one_word": (TOP, "off = SSZ + H;", "off = SSZ + H - 1;", TWO),
     "token_slots_overlap_by_one_word": (TOP, "32'(slot) * WPT + off", "32'(slot) * (WPT - 1) + off", (*TWO, *SLOTS)),
@@ -55,7 +58,13 @@ FAULTS = {
 
 
 def sources() -> list[Path]:
-    return [*sorted(NEW.glob("*.sv")), ROOT / "engine/cosim/cosim.cpp"]
+    return sorted(NEW.glob("*.sv"))
+
+
+def kept(output: Path, rtl: Path) -> dict | None:
+    if "--fresh" in sys.argv or not output.exists() or output.stat().st_mtime < max(p.stat().st_mtime for p in rtl.glob("*.sv")):
+        return None
+    return json.loads(output.read_text(encoding="utf-8"))
 
 
 def cosim(name: str, rtl: Path, arguments: tuple[str, ...]) -> dict:
@@ -68,25 +77,34 @@ def cosim(name: str, rtl: Path, arguments: tuple[str, ...]) -> dict:
         return {"status": "blocked by Windows" if "Application Control" in text else "error", "message": text[-300:]}
     result = json.loads(output.read_text(encoding="utf-8"))
     log = (COSIM / name / "run.log").read_text(encoding="utf-8")
-    result["first_problem"] = next((line for line in log.splitlines() if line.startswith(("MISMATCH", "CHECK"))), None)
-    result["flagged"] = "KV scale too large" in log
+    result["first_problem"] = next((line for line in log.splitlines() if line.startswith(("MISMATCH", "CHECK", "FLAG"))), None)
+    result["flagged"], result["hung"] = "\nFLAG " in log, "never finished" in log
     output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
 
 def good_run(name: str) -> dict:
     rtl, arguments = RUNS[name]
-    output = COSIM / f"{name}.json"
-    newest = max(p.stat().st_mtime for p in ([ROOT / "engine/cosim/cosim.cpp"] if rtl == OLD else sources()))
-    if output.exists() and output.stat().st_mtime > newest:
-        saved = json.loads(output.read_text(encoding="utf-8"))
-        if saved["status"] == "pass":
-            return saved
-    return cosim(name, rtl, arguments)
+    saved = kept(COSIM / f"{name}.json", rtl)
+    return saved if saved and saved["status"] == "pass" else cosim(name, rtl, arguments)
 
 
 def fault_run(name: str, good_cycles: list[int]) -> dict:
     file, old, new, arguments = FAULTS[name]
+    output = COSIM / f"fault_{name}.json"
+    result = kept(output, NEW)
+    if not result or result.get("fault") != [file, old, new, *arguments]:
+        result = plant(name, file, old, new, arguments)
+        if "steps" not in result:
+            return {"caught": False, "status": result["status"]}
+        output.write_text(json.dumps(result | {"fault": [file, old, new, *arguments]}, indent=2) + "\n", encoding="utf-8")
+    slower = name == "fifo_stops_at_4k" and result["cycles_by_position"] != good_cycles[:result["steps"]]
+    by = [label for label, hit in (("logits", (result["mismatches"] or 0) > int(result["flagged"])), ("built-in check", result.get("checks_failed")),
+                                   ("scale error flag", result["flagged"]), ("cycle count", slower), ("never finishes", result.get("hung"))) if hit]
+    return {"caught": bool(by), "by": by, "first_problem": result["first_problem"]}
+
+
+def plant(name: str, file: str | None, old: str, new: str, arguments: tuple[str, ...]) -> dict:
     rtl = ROOT / "build/faults" / name / "decode2"
     shutil.rmtree(rtl.parent, ignore_errors=True)
     shutil.copytree(NEW, rtl)
@@ -95,13 +113,7 @@ def fault_run(name: str, good_cycles: list[int]) -> dict:
         if text.count(old) != 1:
             raise SystemExit(f"{name}: the text to change occurs {text.count(old)} times in {file}")
         (rtl / file).write_text(text.replace(old, new), encoding="utf-8")
-    result = cosim("fault_" + name, rtl, arguments)
-    if "steps" not in result:
-        return {"caught": False, "status": result["status"]}
-    slower = name == "fifo_stops_at_4k" and result["cycles_by_position"] != good_cycles[:result["steps"]]
-    by = [label for label, hit in (("logits", (result["mismatches"] or 0) > int(result["flagged"])), ("built-in check", result.get("checks_failed")),
-                                   ("scale error flag", result["flagged"]), ("cycle count", slower)) if hit]
-    return {"caught": bool(by), "by": by, "first_problem": result["first_problem"]}
+    return cosim("fault_" + name, rtl, arguments)
 
 
 def prediction(positions: int) -> dict:

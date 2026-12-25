@@ -66,6 +66,12 @@ jobs:
           python tools/engine/cosim.py --model 260k --kv-bits 8 --output build/ci/cosim_kv8.json
           python tools/engine/cosim.py --model 260k --kv-bits 4 --output build/ci/cosim_kv4.json
 
+      - name: The second decoder agrees too, with an ideal stream and behind the flash model
+        run: |
+          python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --output build/ci/decode2_ideal.json
+          python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --flash ddr --output build/ci/decode2_ddr.json
+          python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --flash ddr --parameter TOKENS=4 --define SLOT_ROTATE --output build/ci/decode2_slots.json
+
       - name: The lockstep check catches a broken multiplier lane
         run: |
           python tools/engine/cosim.py --model 260k --steps 2 --define GEMV_MUTATE --output build/ci/cosim_mutant.json || true

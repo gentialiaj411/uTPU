@@ -1,0 +1,281 @@
+{
+ "status": "incomplete",
+ "label": "RTL simulation, no Vivado run and no board",
+ "runs": {
+  "old_ideal": {
+   "status": "pass",
+   "model": "260k",
+   "vocab": 512,
+   "kv_bits": 4,
+   "flash": "ideal",
+   "parameters": [],
+   "defines": [],
+   "steps": 64,
+   "logits_compared": 32768,
+   "mismatches": 0,
+   "cycles_mean": 467514.0
+  },
+  "old_ddr": {
+   "status": "pass",
+   "model": "260k",
+   "vocab": 512,
+   "kv_bits": 4,
+   "flash": "ddr",
+   "parameters": [],
+   "defines": [],
+   "steps": 64,
+   "logits_compared": 32768,
+   "mismatches": 0,
+   "cycles_mean": 542480.3
+  },
+  "new_ideal": {
+   "status": "pass",
+   "model": "260k",
+   "vocab": 512,
+   "kv_bits": 4,
+   "flash": "ideal",
+   "parameters": [],
+   "defines": [],
+   "steps": 64,
+   "logits_compared": 32768,
+   "mismatches": 0,
+   "cycles_mean": 467514.0,
+   "cycles_waiting_for_flash": 189,
+   "cycles_fifo_full": 14524503,
+   "fifo_peak": 16382
+  },
+  "new_ddr": {
+   "status": "pass",
+   "model": "260k",
+   "vocab": 512,
+   "kv_bits": 4,
+   "flash": "ddr",
+   "parameters": [],
+   "defines": [],
+   "steps": 64,
+   "logits_compared": 32768,
+   "mismatches": 0,
+   "cycles_mean": 486357.8,
+   "cycles_waiting_for_flash": 1202560,
+   "cycles_fifo_full": 3163354,
+   "fifo_peak": 16382
+  },
+  "new_old_sizes_ideal": {
+   "status": "pass",
+   "model": "260k",
+   "vocab": 512,
+   "kv_bits": 4,
+   "flash": "ideal",
+   "parameters": [
+    "FIFO_DEPTH=4096",
+    "KV_SCALE_BITS=32"
+   ],
+   "defines": [],
+   "steps": 64,
+   "logits_compared": 32768,
+   "mismatches": 0,
+   "cycles_mean": 467514.0,
+   "cycles_waiting_for_flash": 189,
+   "cycles_fifo_full": 15430947,
+   "fifo_peak": 4094
+  },
+  "new_four_slots_ddr": {
+   "status": "pass",
+   "model": "260k",
+   "vocab": 512,
+   "kv_bits": 4,
+   "flash": "ddr",
+   "parameters": [
+    "TOKENS=4"
+   ],
+   "defines": [
+    "SLOT_ROTATE"
+   ],
+   "steps": 64,
+   "logits_compared": 32768,
+   "mismatches": 0,
+   "cycles_mean": 486357.8,
+   "cycles_waiting_for_flash": 1202560,
+   "cycles_fifo_full": 3163354,
+   "fifo_peak": 16382
+  },
+  "old_15m_ddr": {
+   "status": "pass",
+   "model": "15m",
+   "vocab": 8192,
+   "kv_bits": 4,
+   "flash": "ddr",
+   "parameters": [],
+   "defines": [],
+   "steps": 4,
+   "logits_compared": 32768,
+   "mismatches": 0,
+   "cycles_mean": 13564849.5
+  },
+  "new_15m_ddr": {
+   "status": "pass",
+   "model": "15m",
+   "vocab": 8192,
+   "kv_bits": 4,
+   "flash": "ddr",
+   "parameters": [],
+   "defines": [],
+   "steps": 4,
+   "logits_compared": 32768,
+   "mismatches": 0,
+   "cycles_mean": 13227032.5,
+   "cycles_waiting_for_flash": 16477011,
+   "cycles_fifo_full": 0,
+   "fifo_peak": 11519
+  },
+  "new_15m_full_vocab_ideal": {
+   "status": "pass",
+   "model": "15m",
+   "vocab": 32000,
+   "kv_bits": 4,
+   "flash": "ideal",
+   "parameters": [],
+   "defines": [],
+   "steps": 3,
+   "logits_compared": 96000,
+   "mismatches": 0,
+   "cycles_mean": 12295419.0,
+   "cycles_waiting_for_flash": 6,
+   "cycles_fifo_full": 3174480,
+   "fifo_peak": 16382
+  }
+ },
+ "same_cycles": {
+  "old_ideal = new_ideal": true,
+  "old_ideal = new_old_sizes_ideal": true,
+  "new_ddr = new_four_slots_ddr": true,
+  "decode_position_cycles.json = new_15m_full_vocab_ideal": true
+ },
+ "faults": {
+  "fifo_write_pointer_wraps_at_4k": {
+   "caught": true,
+   "by": [
+    "logits"
+   ],
+   "first_problem": "MISMATCH position=0 logit 0: hardware 0, engine -10173"
+  },
+  "fifo_ignores_full": {
+   "caught": true,
+   "by": [
+    "built-in check",
+    "never finishes"
+   ],
+   "first_problem": "CHECK the FIFO overflowed (16384, 16384) in step 16 of layer 0"
+  },
+  "fifo_stops_at_4k": {
+   "caught": true,
+   "by": [
+    "cycle count"
+   ],
+   "first_problem": null
+  },
+  "xb_placed_over_x": {
+   "caught": false,
+   "status": "blocked by Windows"
+  },
+  "v_overlaps_k_by_one_word": {
+   "caught": true,
+   "by": [
+    "logits",
+    "built-in check"
+   ],
+   "first_problem": "CHECK a scratch word was read after another buffer took it (159, 3) in step 8 of layer 0"
+  },
+  "h3_overlaps_h1_by_one_word": {
+   "caught": true,
+   "by": [
+    "logits",
+    "built-in check"
+   ],
+   "first_problem": "CHECK a scratch word was read after another buffer took it (235, 5) in step 18 of layer 0"
+  },
+  "token_slots_overlap_by_one_word": {
+   "caught": true,
+   "by": [
+    "built-in check"
+   ],
+   "first_problem": "CHECK a write left its token's scratch space (407, 1) in step 0 of layer 0"
+  },
+  "bank_write_select_ignored": {
+   "caught": true,
+   "by": [
+    "logits"
+   ],
+   "first_problem": "MISMATCH position=0 logit 0: hardware 6069, engine -7456"
+  },
+  "last_bank_half_size": {
+   "caught": true,
+   "by": [
+    "logits"
+   ],
+   "first_problem": "MISMATCH position=0 logit 0: hardware -5095, engine -7456"
+  },
+  "scale_field_off_by_one_bit": {
+   "caught": true,
+   "by": [
+    "logits"
+   ],
+   "first_problem": "MISMATCH position=0 logit 0: hardware -9653, engine -10173"
+  },
+  "scale_too_large_for_field": {
+   "caught": true,
+   "by": [
+    "logits",
+    "scale error flag"
+   ],
+   "first_problem": "MISMATCH position=0 logit 0: hardware -12005, engine -10173"
+  }
+ },
+ "cycles_per_token": {
+  "260k": {
+   "old": 542480.3,
+   "new": 486357.8,
+   "speedup": 1.1154
+  },
+  "15m": {
+   "old": 13564849.5,
+   "new": 13227032.5,
+   "speedup": 1.0255
+  },
+  "15m_predicted": {
+   "flash_bytes_per_token": 6613245,
+   "simulated_positions": {
+    "old": 13564531,
+    "new": 13226441,
+    "speedup": 1.0256,
+    "speedup_if_loading_never_stopped": 1.0256
+   },
+   "whole_context": {
+    "old": 14324977,
+    "new": 13920631,
+    "speedup": 1.029,
+    "speedup_if_loading_never_stopped": 1.0831
+   },
+   "last_position": {
+    "old": 15101623,
+    "new": 14694300,
+    "speedup": 1.0277,
+    "speedup_if_loading_never_stopped": 1.1418
+   }
+  }
+ },
+ "sha256": {
+  "rtl/decode2/act_quant.sv": "ba7a58c2d414fea72e239718a8ae438ff54a489260af31978b416625c9e37c44",
+  "rtl/decode2/attention.sv": "ca5631e03458246b29a0ff1085477cf7fecc169a39c0360e3c3e87c8b52df216",
+  "rtl/decode2/decode_pkg.sv": "feb1c78dda92aed8916291d0560d96b0c64507922f811b2c11ed0590506bc01d",
+  "rtl/decode2/div_const_pipe.sv": "a879eeb669a1e37c5ddc9c67b4b73b38a04b416f805884cc981fe5d56ef4eb7c",
+  "rtl/decode2/gemv_unit.sv": "428ba02cbd61fbe1742cc7f4e28efcdc4dd1aad2cecb63167ac200e7764491bc",
+  "rtl/decode2/mul_pipe.sv": "635d879b52692ca6c35f579e00a9bc45af2d20ee00c2f486ec52fd528789086d",
+  "rtl/decode2/qspi_reader.sv": "c46d66cb17c9d0423a740bb41732e3059623b604bb23d79b58e7352cc2e3f6c5",
+  "rtl/decode2/rmsnorm.sv": "58655ec0ece79b10c864b3f87db3e8355d008a1b7bf39c5fb318a2ab4f1c640c",
+  "rtl/decode2/scratch_ram.sv": "23db591ddf1d4405b4ededbc41337ecd29d9530a2c246d08d2d95f6c8cabec4d",
+  "rtl/decode2/seq_mul.sv": "f9aadb368b2fbb784a01e4f771165320bcb75dd04c2a50f8c168be7ff9c38b2d",
+  "rtl/decode2/top_decode.sv": "a1de5673dd5c915ffd8e24d3b757246b6dbb9f8fcd4e67c9bb0dccce2865e8f9",
+  "rtl/decode2/vec_alu.sv": "3b27afbcee0445c76de94bac5d1ab6707a0df06b611b0a8936be1f154bed967b"
+ }
+}
