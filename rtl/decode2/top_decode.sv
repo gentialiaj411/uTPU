@@ -20,7 +20,7 @@ module top_decode
     parameter int KV4 = 0,
     parameter int CLS4 = 1, WQ4 = 0, WK4 = 0, WV4 = 0, WO4 = 0, W14 = 1, W34 = 1, W24 = 0,
     parameter longint CLS_BASE = 0, EMB_SCALE_BASE = 19456, LAYERS_BASE = 24576, IMAGE_BYTES = 220864,
-    parameter int FIFO_DEPTH = 4096,
+    parameter int FIFO_DEPTH = 16384,                // bytes, a power of two (4096 is the first design's size)
     parameter int CLS_TILE_BYTES = 608, CLS_KB = 32, CLS_G = 2,
     parameter longint RECIP_D = 67108864, NORM_MULT = 1072658993, EPS = 297,
     parameter int GFB = 12, NORM_SHIFT = 33,
@@ -200,6 +200,12 @@ module top_decode
     logic          bv;               // a GEMV beat is presented
 
     // ---------------- prefetch FIFO (first-word-fall-through) ----------------
+    // The reader keeps filling this while the arithmetic runs. At half a byte per cycle 16 KiB covers 32,768 cycles of
+    // vector work before the flash has to stop; 4 KiB covered 8,192, less than one attention or RMSNorm step.
+    if (FIFO_DEPTH < 8 || (FIFO_DEPTH & (FIFO_DEPTH - 1)) != 0) begin : g_bad_fifo_depth
+        $error("top_decode: FIFO_DEPTH=%0d is not a power of two", FIFO_DEPTH);
+        top_decode_fifo_depth_not_a_power_of_two u_bad ();    // some tools ignore $error
+    end
     localparam int FW = $clog2(FIFO_DEPTH);
     logic [7:0]  fmem [FIFO_DEPTH];
     logic [FW-1:0] fw_ptr, fr_ptr;
@@ -514,4 +520,22 @@ module top_decode
             default: state <= IDLE;
         endcase
     end
+
+`ifdef DECODE_CHECK
+    // ---------------- simulation only: rules that wrong logits alone would not explain ----------------
+    int unsigned chk_shown = 0, stat_starved = 0, stat_full = 0, stat_peak = 0;
+    task automatic complain(input string what, input int unsigned a, input int unsigned b);
+        chk_shown <= chk_shown + 1;
+        if (chk_shown < 4) $display("CHECK %s (%0d, %0d) in step %0d of layer %0d", what, a, b, step, layer);
+    endtask
+    always_ff @(posedge clk) if (!rst) begin
+        if (f_push && 32'(f_count) >= FIFO_DEPTH) complain("the FIFO overflowed", 32'(f_count), FIFO_DEPTH);
+        if (done && (f_ov || f_count != 0 || pf_active)) complain("weights were left over at the end", 32'(f_count), pf_left);
+        // where the time goes: waiting for the flash, or the flash waiting for room
+        if (byte_want && !f_ov) stat_starved <= stat_starved + 1;
+        if (pf_active && !pf_seek && pf_left != 0 && !st_ready) stat_full <= stat_full + 1;
+        if (32'(f_count) > stat_peak) stat_peak <= 32'(f_count);
+        if (done) $display("STAT starved=%0d full=%0d peak=%0d", stat_starved, stat_full, stat_peak);
+    end
+`endif
 endmodule

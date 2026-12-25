@@ -125,7 +125,7 @@ def main() -> int:
                "--Mdir", (work / "obj").as_posix(), "-MAKEFLAGS", "OPT_FAST=-O2 OPT_SLOW=-O1 OPT_GLOBAL=-O2",
                "-CFLAGS", f"-std=gnu++20 -DVL_TIME_CONTEXT{' -DCOSIM_DDR' if args.flash == 'ddr' else ''} -I{(ROOT / 'engine/src').as_posix()} -I{(ROOT / 'engine/include').as_posix()}",
                "-LDFLAGS", f"{library.resolve().as_posix()} {static}",
-               *[f"-D{d}" for d in args.define], *[Path(s).as_posix() for s in sources], wrapper.as_posix(), (ROOT / "engine/cosim/cosim.cpp").as_posix()]
+               "-DDECODE_CHECK", *[f"-D{d}" for d in args.define], *[Path(s).as_posix() for s in sources], wrapper.as_posix(), (ROOT / "engine/cosim/cosim.cpp").as_posix()]
     built = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     (work / "build.log").write_text(built.stdout + built.stderr, encoding="utf-8")
     if built.returncode:
@@ -143,14 +143,18 @@ def main() -> int:
     (work / "run.log").write_text(run.stdout + run.stderr, encoding="utf-8")
     cycles = [int(c) for c in re.findall(r"^STEP .*cycles=(\d+)$", run.stdout, re.M)]
     summary = re.search(r"^SUMMARY steps=(\d+) mismatches=(\d+)", run.stdout, re.M)
-    passed = run.returncode == 0 and summary is not None and int(summary[2]) == 0 and len(cycles) == steps
+    checks = re.findall(r"^CHECK .*$", run.stdout, re.M)          # rules built into rtl/decode2
+    stats = re.findall(r"^STAT starved=(\d+) full=(\d+) peak=(\d+)$", run.stdout, re.M)
+    passed = run.returncode == 0 and not checks and summary is not None and int(summary[2]) == 0 and len(cycles) == steps
     result = {"status": "pass" if passed else "fail", "model": args.model, "kv_bits": args.kv_bits, "vocab": parameters["VOCAB"], "rtl": args.rtl.name,
               "flash": args.flash, "parameters": args.parameter, "steps": len(cycles),
               "logits_compared": len(cycles) * parameters["VOCAB"], "mismatches": int(summary[2]) if summary else None,
               "cycles_first": cycles[0] if cycles else None, "cycles_last": cycles[-1] if cycles else None,
               "cycles_mean": round(sum(cycles) / len(cycles), 1) if cycles else None, "defines": args.define,
+              **({"checks_failed": len(checks)} if checks else {}),
+              **({"cycles_waiting_for_flash": int(stats[-1][0]), "cycles_fifo_full": int(stats[-1][1]), "fifo_peak": int(stats[-1][2])} if stats else {}),
               "seconds": round(time.time() - began, 1)}
-    print("\n".join(line for line in (run.stdout + run.stderr).splitlines() if not line.startswith(("STEP", "SUMMARY"))))
+    print("\n".join(line for line in (run.stdout + run.stderr).splitlines() if not line.startswith(("STEP", "SUMMARY", "STAT"))))
     print(json.dumps(result))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
