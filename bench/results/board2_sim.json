@@ -2,110 +2,17 @@
   "status": "pass",
   "simulated": "RTL in Verilator with a stand-in decoder. No board, no Vivado.",
   "sources": {
-    "rtl/board2/batch_ctrl.sv": "a2381ec68a037258f154da41528d017a959acb3771329147e1b8aa78aa06b6ac",
-    "rtl/board2/batch_board_core.sv": "3e1c23deba8ef44fe3ec3359b66dc6af813d736d48f364edbe314c4e917d7470",
+    "rtl/board2/batch_ctrl.sv": "f33240515837ccb00adb36d969d845059b9ee4097ad6a14dd434a8ffb4e74382",
+    "rtl/board2/batch_board_core.sv": "a3294ee6d6bbc5aebcefe00aaf546688bcc0751d216791257244a736fbb4b5b4",
     "rtl/board/uart_rx.sv": "5c49019524ef282374eeb148d296b16eb19be003b823870abf8a5d11303aba17",
     "rtl/board/uart_tx.sv": "1947759999bcfee390fd02ae820f1ed708b1ecfa67bf38f5879dc7ef81d13360",
     "rtl/board/board_ctrl.sv": "653ea5890efd3036275b01b6b5c956b47a46d3d2ef477ad525b0f099083b3580",
-    "tools/board2/sim/board2_tb.sv": "3fa2fae9b88a15e314a9b5f28c9c9971f1746393303fc6e5d83fa5c16ca51af3",
-    "tools/board2/sim/rtl_board.hpp": "a8df0ad0bb954061019e48f5a2f3e9b651dbdb4a1089adae8b65928773ea0478",
-    "tools/board2/sim/board2_test.cpp": "200581f642966a6d668badce20fa0ac2bd4bdaf0d9bee8814945a7c762813724"
+    "tools/board2/sim/board2_tb.sv": "32341d121bfbe2a935fe8c68506aa8aabe0327a286201431ec8055afae954e44",
+    "tools/board2/sim/rtl_board.hpp": "a8da24b6409c187afee1fd4c0697e33559a64971daa88191a86c35e42d4f7ca6",
+    "tools/board2/sim/serial_line.hpp": "fda586e515508f2bd3f32c5fcf3bc2cf12d886e6a41ba86d35c387f0e9698a95",
+    "tools/board2/sim/board2_test.cpp": "bc5e6ef23cad19dd4bc2c55cfda09c378f0a91af773cd9b4dd79d22da5a9c871"
   },
   "builds": {
-    "real50mhz": {
-      "parameters": {
-        "CLK_HZ": 50000000,
-        "MAX_COUNT": 4,
-        "VOCAB": 8192
-      },
-      "status": "pass",
-      "groups": {
-        "examples": {
-          "checks": 9,
-          "failures": 0
-        },
-        "real_time": {
-          "checks": 7,
-          "failures": 0
-        }
-      },
-      "campaigns": [
-        {
-          "name": "50 MHz, no faults",
-          "texts": 1,
-          "frames": 13,
-          "faults": 0,
-          "retries": 0,
-          "board_errors": 0,
-          "stale": 0,
-          "rereads": 0,
-          "stopped": 0,
-          "wrong": 0
-        },
-        {
-          "name": "50 MHz, bad line",
-          "texts": 4,
-          "frames": 66,
-          "faults": 15,
-          "retries": 14,
-          "board_errors": 4,
-          "stale": 0,
-          "rereads": 0,
-          "stopped": 0,
-          "wrong": 0
-        }
-      ],
-      "notes": [],
-      "failures": [],
-      "seconds": 592.2
-    },
-    "engine260k": {
-      "parameters": {
-        "CLK_HZ": 921600,
-        "MAX_COUNT": 4,
-        "VOCAB": 512
-      },
-      "status": "pass",
-      "groups": {
-        "old_frames": {
-          "checks": 14,
-          "failures": 0
-        },
-        "engine": {
-          "checks": 2,
-          "failures": 0
-        }
-      },
-      "campaigns": [
-        {
-          "name": "engine, no faults",
-          "texts": 12,
-          "frames": 907,
-          "faults": 0,
-          "retries": 0,
-          "board_errors": 0,
-          "stale": 0,
-          "rereads": 0,
-          "stopped": 0,
-          "wrong": 0
-        },
-        {
-          "name": "engine, everything 2% each",
-          "texts": 12,
-          "frames": 2764,
-          "faults": 1248,
-          "retries": 863,
-          "board_errors": 191,
-          "stale": 52,
-          "rereads": 12,
-          "stopped": 2,
-          "wrong": 0
-        }
-      ],
-      "notes": [],
-      "failures": [],
-      "seconds": 588.4
-    },
     "scaled4": {
       "parameters": {
         "CLK_HZ": 921600,
@@ -115,7 +22,7 @@
       "status": "pass",
       "groups": {
         "examples": {
-          "checks": 9,
+          "checks": 10,
           "failures": 0
         },
         "commands": {
@@ -127,7 +34,7 @@
           "failures": 0
         },
         "errors": {
-          "checks": 57,
+          "checks": 60,
           "failures": 0
         },
         "quiet": {
@@ -143,7 +50,7 @@
           "failures": 0
         },
         "old_frames": {
-          "checks": 14,
+          "checks": 18,
           "failures": 0
         },
         "busy": {
@@ -151,11 +58,19 @@
           "failures": 0
         },
         "known_gaps": {
-          "checks": 9,
+          "checks": 15,
+          "failures": 0
+        },
+        "texts": {
+          "checks": 23,
+          "failures": 0
+        },
+        "scale_error": {
+          "checks": 8,
           "failures": 0
         },
         "differential": {
-          "checks": 5950,
+          "checks": 6017,
           "failures": 0
         },
         "original": {
@@ -168,6 +83,10 @@
         },
         "faults": {
           "checks": 40,
+          "failures": 0
+        },
+        "in_a_row": {
+          "checks": 2,
           "failures": 0
         }
       },
@@ -223,10 +142,10 @@
         {
           "name": "flipped bits",
           "texts": 15,
-          "frames": 539,
-          "faults": 90,
-          "retries": 82,
-          "board_errors": 36,
+          "frames": 540,
+          "faults": 91,
+          "retries": 83,
+          "board_errors": 37,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -235,12 +154,12 @@
         {
           "name": "damaged bursts",
           "texts": 15,
-          "frames": 602,
+          "frames": 608,
           "faults": 105,
-          "retries": 98,
+          "retries": 97,
           "board_errors": 47,
           "stale": 0,
-          "rereads": 0,
+          "rereads": 1,
           "stopped": 0,
           "wrong": 0
         },
@@ -271,10 +190,10 @@
         {
           "name": "one byte too many",
           "texts": 15,
-          "frames": 566,
-          "faults": 102,
-          "retries": 88,
-          "board_errors": 43,
+          "frames": 568,
+          "faults": 103,
+          "retries": 90,
+          "board_errors": 45,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -295,12 +214,12 @@
         {
           "name": "repeated",
           "texts": 15,
-          "frames": 478,
-          "faults": 97,
-          "retries": 8,
-          "board_errors": 4,
-          "stale": 32,
-          "rereads": 1,
+          "frames": 485,
+          "faults": 99,
+          "retries": 9,
+          "board_errors": 6,
+          "stale": 33,
+          "rereads": 2,
           "stopped": 0,
           "wrong": 0
         },
@@ -319,10 +238,10 @@
         {
           "name": "noise on the wire",
           "texts": 15,
-          "frames": 685,
-          "faults": 132,
-          "retries": 105,
-          "board_errors": 48,
+          "frames": 686,
+          "faults": 133,
+          "retries": 106,
+          "board_errors": 44,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -331,10 +250,10 @@
         {
           "name": "line held low",
           "texts": 15,
-          "frames": 618,
-          "faults": 105,
-          "retries": 81,
-          "board_errors": 10,
+          "frames": 612,
+          "faults": 104,
+          "retries": 75,
+          "board_errors": 9,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -379,11 +298,11 @@
         {
           "name": "everything, 1% each",
           "texts": 60,
-          "frames": 2450,
-          "faults": 555,
-          "retries": 419,
-          "board_errors": 106,
-          "stale": 15,
+          "frames": 2453,
+          "faults": 551,
+          "retries": 412,
+          "board_errors": 102,
+          "stale": 14,
           "rereads": 14,
           "stopped": 0,
           "wrong": 0
@@ -391,22 +310,34 @@
         {
           "name": "everything, 4% each",
           "texts": 15,
-          "frames": 865,
-          "faults": 765,
-          "retries": 462,
-          "board_errors": 126,
-          "stale": 23,
-          "rereads": 3,
-          "stopped": 12,
+          "frames": 674,
+          "faults": 599,
+          "retries": 357,
+          "board_errors": 96,
+          "stale": 14,
+          "rereads": 1,
+          "stopped": 14,
+          "wrong": 0
+        },
+        {
+          "name": "short texts in a row, late frames",
+          "texts": 90,
+          "frames": 375,
+          "faults": 180,
+          "retries": 21,
+          "board_errors": 6,
+          "stale": 30,
+          "rereads": 1,
+          "stopped": 0,
           "wrong": 0
         }
       ],
       "notes": [
-        "differential streams=150 messages=2822 passes=1569 worst_offset_bits=1.00 errors: 01=77 02=28 03=27 06=21 07=282 08=311",
+        "differential streams=150 messages=2855 passes=1533 worst_offset_bits=1.00 errors: 01=61 02=18 03=32 06=27 07=266 08=328 09=81",
         "original frames=220"
       ],
       "failures": [],
-      "seconds": 1105.4
+      "seconds": 1725.2
     },
     "scaled1": {
       "parameters": {
@@ -441,11 +372,19 @@
           "failures": 0
         },
         "old_frames": {
-          "checks": 14,
+          "checks": 18,
+          "failures": 0
+        },
+        "texts": {
+          "checks": 23,
+          "failures": 0
+        },
+        "scale_error": {
+          "checks": 8,
           "failures": 0
         },
         "differential": {
-          "checks": 840,
+          "checks": 764,
           "failures": 0
         },
         "clean": {
@@ -485,10 +424,10 @@
         {
           "name": "damaged bursts",
           "texts": 4,
-          "frames": 434,
-          "faults": 71,
-          "retries": 70,
-          "board_errors": 25,
+          "frames": 433,
+          "faults": 70,
+          "retries": 69,
+          "board_errors": 27,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -521,10 +460,10 @@
         {
           "name": "one byte too many",
           "texts": 4,
-          "frames": 423,
+          "frames": 424,
           "faults": 58,
-          "retries": 50,
-          "board_errors": 24,
+          "retries": 51,
+          "board_errors": 25,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -545,11 +484,11 @@
         {
           "name": "repeated",
           "texts": 4,
-          "frames": 326,
+          "frames": 327,
           "faults": 56,
-          "retries": 5,
+          "retries": 6,
           "board_errors": 1,
-          "stale": 23,
+          "stale": 24,
           "rereads": 0,
           "stopped": 0,
           "wrong": 0
@@ -569,10 +508,10 @@
         {
           "name": "noise on the wire",
           "texts": 4,
-          "frames": 442,
+          "frames": 441,
           "faults": 82,
-          "retries": 64,
-          "board_errors": 24,
+          "retries": 63,
+          "board_errors": 22,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -582,9 +521,9 @@
           "name": "line held low",
           "texts": 4,
           "frames": 413,
-          "faults": 64,
+          "faults": 65,
           "retries": 42,
-          "board_errors": 3,
+          "board_errors": 6,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -629,11 +568,11 @@
         {
           "name": "everything, 1% each",
           "texts": 16,
-          "frames": 2386,
-          "faults": 520,
+          "frames": 2382,
+          "faults": 518,
           "retries": 400,
-          "board_errors": 91,
-          "stale": 17,
+          "board_errors": 92,
+          "stale": 15,
           "rereads": 12,
           "stopped": 0,
           "wrong": 0
@@ -641,21 +580,21 @@
         {
           "name": "everything, 4% each",
           "texts": 4,
-          "frames": 309,
-          "faults": 277,
-          "retries": 174,
-          "board_errors": 40,
-          "stale": 12,
+          "frames": 102,
+          "faults": 109,
+          "retries": 64,
+          "board_errors": 18,
+          "stale": 4,
           "rereads": 0,
           "stopped": 4,
           "wrong": 0
         }
       ],
       "notes": [
-        "differential streams=20 messages=400 passes=222 worst_offset_bits=1.00 errors: 01=3 02=5 03=4 06=2 07=30 08=52"
+        "differential streams=20 messages=362 passes=199 worst_offset_bits=1.00 errors: 01=3 02=3 03=3 06=1 07=38 08=48 09=9"
       ],
       "failures": [],
-      "seconds": 1484.5
+      "seconds": 580.0
     },
     "scaled2": {
       "parameters": {
@@ -690,11 +629,19 @@
           "failures": 0
         },
         "old_frames": {
-          "checks": 14,
+          "checks": 18,
+          "failures": 0
+        },
+        "texts": {
+          "checks": 23,
+          "failures": 0
+        },
+        "scale_error": {
+          "checks": 8,
           "failures": 0
         },
         "differential": {
-          "checks": 818,
+          "checks": 794,
           "failures": 0
         },
         "clean": {
@@ -746,10 +693,10 @@
         {
           "name": "damaged bursts",
           "texts": 4,
-          "frames": 256,
+          "frames": 254,
           "faults": 38,
-          "retries": 37,
-          "board_errors": 16,
+          "retries": 35,
+          "board_errors": 20,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -773,7 +720,7 @@
           "frames": 170,
           "faults": 32,
           "retries": 32,
-          "board_errors": 1,
+          "board_errors": 2,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -806,11 +753,11 @@
         {
           "name": "repeated",
           "texts": 4,
-          "frames": 199,
-          "faults": 36,
-          "retries": 5,
+          "frames": 198,
+          "faults": 35,
+          "retries": 4,
           "board_errors": 2,
-          "stale": 17,
+          "stale": 18,
           "rereads": 0,
           "stopped": 0,
           "wrong": 0
@@ -830,10 +777,10 @@
         {
           "name": "noise on the wire",
           "texts": 4,
-          "frames": 268,
-          "faults": 52,
-          "retries": 42,
-          "board_errors": 15,
+          "frames": 267,
+          "faults": 51,
+          "retries": 41,
+          "board_errors": 17,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -845,7 +792,7 @@
           "frames": 246,
           "faults": 37,
           "retries": 28,
-          "board_errors": 3,
+          "board_errors": 4,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -857,7 +804,7 @@
           "frames": 297,
           "faults": 49,
           "retries": 44,
-          "board_errors": 1,
+          "board_errors": 2,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -890,10 +837,10 @@
         {
           "name": "everything, 1% each",
           "texts": 16,
-          "frames": 1158,
-          "faults": 274,
+          "frames": 1159,
+          "faults": 272,
           "retries": 206,
-          "board_errors": 54,
+          "board_errors": 56,
           "stale": 8,
           "rereads": 3,
           "stopped": 0,
@@ -902,21 +849,21 @@
         {
           "name": "everything, 4% each",
           "texts": 4,
-          "frames": 117,
-          "faults": 124,
-          "retries": 74,
-          "board_errors": 19,
-          "stale": 3,
+          "frames": 105,
+          "faults": 110,
+          "retries": 67,
+          "board_errors": 15,
+          "stale": 5,
           "rereads": 0,
           "stopped": 4,
           "wrong": 0
         }
       ],
       "notes": [
-        "differential streams=20 messages=389 passes=224 worst_offset_bits=1.00 errors: 01=5 02=4 03=2 06=4 07=40 08=41"
+        "differential streams=20 messages=377 passes=193 worst_offset_bits=1.00 errors: 01=4 02=3 03=7 07=38 08=52 09=14"
       ],
       "failures": [],
-      "seconds": 470.6
+      "seconds": 393.2
     },
     "scaled3": {
       "parameters": {
@@ -935,7 +882,7 @@
           "failures": 0
         },
         "errors": {
-          "checks": 55,
+          "checks": 58,
           "failures": 0
         },
         "quiet": {
@@ -951,11 +898,19 @@
           "failures": 0
         },
         "old_frames": {
-          "checks": 14,
+          "checks": 18,
+          "failures": 0
+        },
+        "texts": {
+          "checks": 23,
+          "failures": 0
+        },
+        "scale_error": {
+          "checks": 8,
           "failures": 0
         },
         "differential": {
-          "checks": 790,
+          "checks": 724,
           "failures": 0
         },
         "clean": {
@@ -1103,10 +1058,10 @@
         {
           "name": "noise on the wire",
           "texts": 4,
-          "frames": 211,
+          "frames": 210,
           "faults": 48,
-          "retries": 37,
-          "board_errors": 16,
+          "retries": 36,
+          "board_errors": 15,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -1118,7 +1073,7 @@
           "frames": 192,
           "faults": 33,
           "retries": 25,
-          "board_errors": 3,
+          "board_errors": 4,
           "stale": 0,
           "rereads": 0,
           "stopped": 0,
@@ -1163,11 +1118,11 @@
         {
           "name": "everything, 1% each",
           "texts": 16,
-          "frames": 873,
-          "faults": 203,
+          "frames": 871,
+          "faults": 205,
           "retries": 153,
-          "board_errors": 40,
-          "stale": 8,
+          "board_errors": 41,
+          "stale": 7,
           "rereads": 3,
           "stopped": 0,
           "wrong": 0
@@ -1175,21 +1130,115 @@
         {
           "name": "everything, 4% each",
           "texts": 4,
-          "frames": 103,
-          "faults": 108,
-          "retries": 67,
-          "board_errors": 18,
-          "stale": 3,
+          "frames": 111,
+          "faults": 114,
+          "retries": 73,
+          "board_errors": 16,
+          "stale": 2,
           "rereads": 0,
           "stopped": 4,
           "wrong": 0
         }
       ],
       "notes": [
-        "differential streams=20 messages=375 passes=195 worst_offset_bits=1.00 errors: 01=8 02=3 03=2 06=1 07=37 08=60"
+        "differential streams=20 messages=342 passes=174 worst_offset_bits=1.00 errors: 01=4 02=3 03=3 06=1 07=36 08=46 09=12"
       ],
       "failures": [],
-      "seconds": 347.7
+      "seconds": 365.1
+    },
+    "engine260k": {
+      "parameters": {
+        "CLK_HZ": 921600,
+        "MAX_COUNT": 4,
+        "VOCAB": 512
+      },
+      "status": "pass",
+      "groups": {
+        "old_frames": {
+          "checks": 18,
+          "failures": 0
+        },
+        "engine": {
+          "checks": 2,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "engine, no faults",
+          "texts": 12,
+          "frames": 907,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "engine, everything 2% each",
+          "texts": 12,
+          "frames": 2108,
+          "faults": 926,
+          "retries": 641,
+          "board_errors": 142,
+          "stale": 38,
+          "rereads": 13,
+          "stopped": 3,
+          "wrong": 0
+        }
+      ],
+      "notes": [],
+      "failures": [],
+      "seconds": 9766.1
+    },
+    "real50mhz": {
+      "parameters": {
+        "CLK_HZ": 50000000,
+        "MAX_COUNT": 4,
+        "VOCAB": 8192
+      },
+      "status": "pass",
+      "groups": {
+        "examples": {
+          "checks": 10,
+          "failures": 0
+        },
+        "real_time": {
+          "checks": 7,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "50 MHz, no faults",
+          "texts": 1,
+          "frames": 13,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "50 MHz, bad line",
+          "texts": 4,
+          "frames": 66,
+          "faults": 15,
+          "retries": 14,
+          "board_errors": 6,
+          "stale": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "notes": [],
+      "failures": [],
+      "seconds": 421.7
     }
   },
   "planted_faults": {
@@ -1198,7 +1247,7 @@
       "status": "pass",
       "groups": {
         "examples": {
-          "checks": 9,
+          "checks": 10,
           "failures": 0
         },
         "commands": {
@@ -1210,7 +1259,7 @@
           "failures": 0
         },
         "errors": {
-          "checks": 57,
+          "checks": 60,
           "failures": 0
         },
         "quiet": {
@@ -1226,7 +1275,7 @@
           "failures": 0
         },
         "old_frames": {
-          "checks": 14,
+          "checks": 18,
           "failures": 0
         },
         "busy": {
@@ -1234,11 +1283,19 @@
           "failures": 0
         },
         "known_gaps": {
-          "checks": 9,
+          "checks": 15,
+          "failures": 0
+        },
+        "texts": {
+          "checks": 23,
+          "failures": 0
+        },
+        "scale_error": {
+          "checks": 8,
           "failures": 0
         },
         "differential": {
-          "checks": 612,
+          "checks": 574,
           "failures": 0
         },
         "original": {
@@ -1301,11 +1358,11 @@
         }
       ],
       "notes": [
-        "differential streams=15 messages=291 passes=167 worst_offset_bits=1.00 errors: 01=7 02=2 03=1 06=3 07=26 08=35",
+        "differential streams=15 messages=272 passes=140 worst_offset_bits=1.00 errors: 01=4 02=3 03=2 07=27 08=37 09=7",
         "original frames=220"
       ],
       "failures": [],
-      "seconds": 32.5
+      "seconds": 27.9
     },
     "faults": {
       "1": {
@@ -1321,10 +1378,12 @@
           "old_frames",
           "busy",
           "known_gaps",
+          "texts",
+          "scale_error",
           "differential",
           "clean"
         ],
-        "first_message": "example: info: got 69 01 04 80 00 00 20 ad 2a want 69 01 04 80 00 00 20 5c e4 "
+        "first_message": "example: info: got 69 02 04 80 00 00 20 63 ca want 69 02 04 80 00 00 20 92 04 "
       },
       "2": {
         "fault": "CRC polynomial 8005",
@@ -1339,16 +1398,19 @@
           "old_frames",
           "busy",
           "known_gaps",
+          "texts",
+          "scale_error",
           "differential",
           "clean"
         ],
-        "first_message": "example: info: got 69 01 04 80 00 00 20 ce 8c want 69 01 04 80 00 00 20 5c e4 "
+        "first_message": "example: info: got 69 02 04 80 00 00 20 46 8c want 69 02 04 80 00 00 20 92 04 "
       },
       "3": {
         "fault": "CRC result ignored",
         "caught_by": [
           "examples",
           "errors",
+          "texts",
           "differential"
         ],
         "first_message": "example: damaged frame: got 6d 01 00 2c 01 8c 13 00 00 64 00 00 00 b2 e9 want 45 07 04 "
@@ -1366,6 +1428,8 @@
           "old_frames",
           "busy",
           "known_gaps",
+          "texts",
+          "scale_error",
           "differential",
           "clean"
         ],
@@ -1378,6 +1442,7 @@
           "guesses",
           "timeouts",
           "positions",
+          "texts",
           "differential",
           "clean"
         ],
@@ -1406,6 +1471,7 @@
           "guesses",
           "timeouts",
           "positions",
+          "texts",
           "differential"
         ],
         "first_message": "count 2 given 1 right 0: next expected position"
@@ -1446,6 +1512,7 @@
         "fault": "no pass limit",
         "caught_by": [
           "timeouts",
+          "scale_error",
           "original"
         ],
         "first_message": "04, and the text now ends where the pass began: got (nothing)want 45 04 02 "
@@ -1462,6 +1529,8 @@
           "positions",
           "old_frames",
           "known_gaps",
+          "texts",
+          "scale_error",
           "differential",
           "clean"
         ],
@@ -1470,18 +1539,20 @@
       "15": {
         "fault": "03 checked before 01 and 02",
         "caught_by": [
+          "examples",
           "errors",
           "old_frames",
+          "known_gaps",
+          "texts",
           "differential",
           "original"
         ],
-        "first_message": "02 at position 255: got 45 03 06 want 45 02 06 "
+        "first_message": "example: a frame of another text: got 45 01 07 want 45 09 07 "
       },
       "16": {
         "fault": "given above count allowed",
         "caught_by": [
-          "errors",
-          "differential"
+          "errors"
         ],
         "first_message": "06 for counts 21 : got (nothing)want 45 06 80 "
       },
@@ -1496,6 +1567,7 @@
         "fault": "decoder not reset after the pass limit",
         "caught_by": [
           "timeouts",
+          "scale_error",
           "original"
         ],
         "first_message": "dec_abort lasts 16 clocks, not 0"
@@ -1503,17 +1575,19 @@
       "19": {
         "fault": "next position counts rejected guesses",
         "caught_by": [
+          "examples",
           "guesses",
           "positions",
           "differential"
         ],
-        "first_message": "count 2 given 1 right 0: next expected position"
+        "first_message": "example: a frame of another text: got 45 09 08 want 45 09 07 "
       },
       "20": {
         "fault": "X does not allow T again",
         "caught_by": [
           "old_frames",
           "known_gaps",
+          "scale_error",
           "differential"
         ],
         "first_message": "T is allowed again after X: got 45 08 00 want 52 5c 1d 08 20 00 00 64 00 00 00 "
@@ -1521,8 +1595,7 @@
       "21": {
         "fault": "listens before the reply's last byte is out",
         "caught_by": [
-          "busy",
-          "differential"
+          "busy"
         ],
         "first_message": "a byte during the last byte of the reply is ignored"
       },
@@ -1530,7 +1603,6 @@
         "fault": "half a frame is kept forever",
         "caught_by": [
           "timeouts",
-          "differential",
           "original"
         ],
         "first_message": "after 340 ms half a frame is dropped"
@@ -1545,7 +1617,8 @@
       "24": {
         "fault": "a missing result goes unnoticed",
         "caught_by": [
-          "timeouts"
+          "timeouts",
+          "scale_error"
         ],
         "first_message": "a missing result is an error, not a wrong text: got 6d 4e 00 e1 15 0a 04 00 00 00 00 00 00 6d 18 want 45 04 03 "
       },
@@ -1557,10 +1630,11 @@
           "guesses",
           "timeouts",
           "positions",
+          "texts",
           "differential",
           "clean"
         ],
-        "first_message": "example: info: got 69 01 04 80 00 00 20 e4 5c want 69 01 04 80 00 00 20 5c e4 "
+        "first_message": "example: info: got 69 02 04 80 00 00 20 04 92 want 69 02 04 80 00 00 20 92 04 "
       },
       "26": {
         "fault": "cycle count one too high",
@@ -1570,6 +1644,7 @@
           "timeouts",
           "positions",
           "old_frames",
+          "texts",
           "differential",
           "original"
         ],
@@ -1588,7 +1663,7 @@
         "caught_by": [
           "differential"
         ],
-        "first_message": "stream 0, message 7 is 1251.304934 bit times off"
+        "first_message": "stream 0, message count: 26 from the RTL, 24 from the simulated board"
       },
       "29": {
         "fault": "T sets the next position even when it repeats an older one",
@@ -1618,9 +1693,34 @@
           "quiet"
         ],
         "first_message": "a break is not quiet: the reply came after 10006 us"
+      },
+      "33": {
+        "fault": "a frame of another text accepted",
+        "caught_by": [
+          "examples",
+          "known_gaps",
+          "texts",
+          "differential"
+        ],
+        "first_message": "example: a frame of another text: got 6d 02 00 2c 01 8f 13 00 00 09 00 00 00 1f 57 want 45 09 07 "
+      },
+      "34": {
+        "fault": "a text goes on after X or T",
+        "caught_by": [
+          "known_gaps"
+        ],
+        "first_message": "both boards answer alike"
+      },
+      "35": {
+        "fault": "a KV scale that does not fit goes unreported",
+        "caught_by": [
+          "scale_error"
+        ],
+        "first_message": "0A, and the text ends where the pass began: got 6d 09 00 c1 18 11 04 00 00 e8 a8 23 00 72 97 want 45 0a 04 "
       }
     }
   },
+  "verilator": "Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261112",
   "area_estimate": {
     "tool": "Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
     "note": "estimate: Yosys synth_xilinx, not Vivado. Without the UART. Read with slang (part of YoWASP Yosys: set UTPU_YOSYS). State machines keep their encoding, because this Yosys crashes when it recodes them.",
@@ -1639,75 +1739,74 @@
       }
     },
     "batch_ctrl, 1 per pass": {
-      "luts": 608,
-      "flip_flops": 346,
+      "luts": 643,
+      "flip_flops": 354,
       "cells": {
-        "CARRY4": 50,
-        "FDRE": 329,
+        "CARRY4": 49,
+        "FDRE": 337,
         "FDSE": 17,
-        "LUT2": 112,
-        "LUT3": 142,
-        "LUT4": 103,
-        "LUT5": 131,
-        "LUT6": 120,
-        "MUXF7": 2,
-        "MUXF8": 1,
+        "LUT1": 1,
+        "LUT2": 118,
+        "LUT3": 139,
+        "LUT4": 101,
+        "LUT5": 143,
+        "LUT6": 141,
+        "MUXF7": 7,
+        "MUXF8": 3,
         "RAM32M": 2
       }
     },
     "batch_ctrl, 2 per pass": {
-      "luts": 636,
-      "flip_flops": 346,
+      "luts": 699,
+      "flip_flops": 354,
       "cells": {
-        "CARRY4": 50,
-        "FDRE": 329,
+        "CARRY4": 49,
+        "FDRE": 337,
         "FDSE": 17,
-        "LUT2": 124,
-        "LUT3": 137,
-        "LUT4": 103,
-        "LUT5": 149,
-        "LUT6": 123,
-        "MUXF7": 7,
-        "MUXF8": 3,
+        "LUT2": 139,
+        "LUT3": 139,
+        "LUT4": 108,
+        "LUT5": 165,
+        "LUT6": 148,
+        "MUXF7": 16,
+        "MUXF8": 6,
         "RAM32M": 2
       }
     },
     "batch_ctrl, 3 per pass": {
-      "luts": 625,
-      "flip_flops": 346,
+      "luts": 676,
+      "flip_flops": 354,
       "cells": {
-        "CARRY4": 50,
-        "FDRE": 329,
+        "CARRY4": 49,
+        "FDRE": 337,
         "FDSE": 17,
-        "LUT1": 2,
-        "LUT2": 117,
+        "LUT2": 133,
         "LUT3": 125,
-        "LUT4": 101,
-        "LUT5": 112,
-        "LUT6": 168,
-        "MUXF7": 7,
-        "MUXF8": 3,
+        "LUT4": 112,
+        "LUT5": 130,
+        "LUT6": 176,
+        "MUXF7": 10,
+        "MUXF8": 5,
         "RAM32M": 2
       }
     },
     "batch_ctrl, 4 per pass": {
-      "luts": 650,
-      "flip_flops": 346,
+      "luts": 687,
+      "flip_flops": 354,
       "cells": {
-        "CARRY4": 50,
-        "FDRE": 329,
+        "CARRY4": 49,
+        "FDRE": 337,
         "FDSE": 17,
-        "LUT2": 129,
-        "LUT3": 118,
-        "LUT4": 114,
-        "LUT5": 144,
+        "LUT2": 135,
+        "LUT3": 120,
+        "LUT4": 121,
+        "LUT5": 166,
         "LUT6": 145,
-        "MUXF7": 2,
-        "MUXF8": 1,
+        "MUXF7": 7,
+        "MUXF8": 3,
         "RAM32M": 2
       }
     }
   },
-  "verilator": "Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261112",
   "unconfirmed": []
 }
