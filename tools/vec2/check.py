@@ -92,6 +92,8 @@ def run(exe: Path, *arguments: object) -> str:
     try:
         done = subprocess.run([str(exe), *map(str, arguments)], cwd=ROOT, capture_output=True, text=True, timeout=1800)
     except OSError as error:
+        if getattr(error, "winerror", None) != 4551:      # anything else is a real failure
+            raise
         raise Blocked(f"could not start {exe}: {error}") from error
     if done.returncode not in (0, 1):
         raise RuntimeError(f"{exe} {arguments} stopped with {done.returncode}:\n{(done.stdout + done.stderr)[-2000:]}")

@@ -11,9 +11,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -31,6 +31,8 @@ jobs:
 
       - name: Fast units return what the originals return, and planted faults are caught
         run: python -m pytest tests/test_vec2.py -q -rs
+        env:
+          UTPU_REQUIRE_SIMULATION: "1"
 
       - name: The decoder with the fast units matches the C++ engine on every logit
         run: |

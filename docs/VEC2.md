@@ -52,6 +52,7 @@ Estimated with Yosys, both versions with identical settings. No placement and no
 
 - **Do not read these as Vivado numbers.** For the original 15M attention Yosys counts 12,748 LUTs and 38 DSPs, while Vivado reported
   6,719 and 25. The real savings are probably smaller. For RMSNorm alone the two agree within 3% on LUTs and exactly on DSPs.
+  For the 260K vector ALU they do not: 3,565 LUTs and 2 block RAMs in Yosys, 4,375 and none in Vivado.
 - Attention needs fewer multipliers because one now does the work of three. One block RAM goes away because the value
   block holds 128 words instead of 768 and fits in LUT RAM. That would take the four-token budget from 71 to about 70 of 75.
 - **Timing is unknown** until Vivado runs. Multiplier inputs and outputs are registered, and the long rounding shift is split over two cycles in

@@ -14,13 +14,15 @@ import check  # noqa: E402
 LUTS = ROOT / "rtl/decode/luts/exp_q15.mem"
 RESULT = ROOT / "bench/results/vec2.json"
 HAVE_VERILATOR = bool(os.environ.get("UTPU_VERILATOR") or shutil.which("verilator_bin") or shutil.which("verilator"))
-simulated = pytest.mark.skipif(not HAVE_VERILATOR or not LUTS.exists(), reason="needs Verilator and tools/decode/gen_luts.py")
+REQUIRED = os.environ.get("UTPU_REQUIRE_SIMULATION") == "1"     # set in CI: a simulation that cannot run is then a failure, not a skip
+simulated = pytest.mark.skipif(not REQUIRED and (not HAVE_VERILATOR or not LUTS.exists()), reason="needs Verilator and tools/decode/gen_luts.py")
 
 
 def compared(exe, seeds, operations):
     try:
         return check.compare(exe, seeds, operations)
     except check.Blocked as error:
+        assert not REQUIRED, error
         pytest.skip(f"not confirmed: {error}")
 
 

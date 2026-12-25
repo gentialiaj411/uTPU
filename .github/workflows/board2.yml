@@ -9,7 +9,7 @@ on:
 jobs:
   simulation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
 
@@ -36,6 +36,7 @@ jobs:
         run: python -m pytest tests/test_board2.py -v -rs
         env:
           UTPU_BOARD2_FULL: "1"
+          UTPU_REQUIRE_SIMULATION: "1"
 
       - uses: actions/upload-artifact@v7
         if: always()

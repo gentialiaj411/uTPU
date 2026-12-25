@@ -72,6 +72,8 @@ def simulate(model: str, kv_bits: int, units: tuple[str, ...], steps: int, defin
     try:
         done = subprocess.run([str(exe), str(bundle), str(steps), *map(str, PROMPT[model][:steps])], cwd=ROOT, capture_output=True, text=True)
     except OSError as error:                # Windows Smart App Control refuses some freshly built programs
+        if getattr(error, "winerror", None) != 4551:
+            raise
         return {"status": "blocked", "fast_units": list(units), "steps": 0, "logits_compared": 0, "mismatches": None, "cycles_by_position": [], "output": str(error)}
     (work / "run.log").write_text(done.stdout + done.stderr, encoding="utf-8")
     cycles = [int(c) for c in re.findall(r"^STEP .*cycles=(\d+)$", done.stdout, re.M)]

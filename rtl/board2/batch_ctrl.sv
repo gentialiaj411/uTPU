@@ -51,6 +51,9 @@ module batch_ctrl #(
     output logic                     pt_active, pt_sclk, pt_cs_n, pt_mosi,
     input  logic                     pt_miso
 );
+    if (MAX_COUNT < 1 || MAX_COUNT > 4)   $error("batch_ctrl: MAX_COUNT must be 1 to 4");
+    if (VOCAB < 1 || VOCAB > 65535)       $error("batch_ctrl: VOCAB must fit the 16 bits of the I reply");
+    if (MAX_SEQ < 2 || MAX_SEQ > 256)     $error("batch_ctrl: MAX_SEQ must be 2 to 256");
 `ifdef BATCH_MUTANTS
     int mutant;
     initial if (!$value$plusargs("mutant=%d", mutant)) mutant = 0;
@@ -132,7 +135,7 @@ module batch_ctrl #(
         guess = '0;
         for (int i = 0; i < MAX_COUNT; i++) if (nres == 3'(i)) guess = {fb[4 + 2*i], fb[3 + 2*i]};
     end
-    wire [2:0] nres_now  = nres + 3'(res_valid);
+    wire [2:0] nres_now  = (nres == 3'd7) ? 3'd7 : nres + 3'(res_valid);   // stops at 7, so too many results never look right
     wire       is_first  = (nres_now == given);               // the first choice that is news to the PC
     wire       is_right  = (nres_now > given) && (alive || `BUG(6)) && guess == tok_r;
 

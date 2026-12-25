@@ -107,6 +107,8 @@ def run(exe: Path, groups: list[str], extra: list[str], log: Path, timeout: int 
     except subprocess.TimeoutExpired:
         return {"status": "timeout", "groups": {}, "campaigns": [], "failures": [f"no result after {timeout} s"]}
     except OSError as problem:      # Windows Smart App Control refuses some freshly built, unsigned programs
+        if getattr(problem, "winerror", None) != 4551:      # anything else is a real failure
+            raise
         return {"status": "blocked", "groups": {}, "campaigns": [], "failures": [str(problem)]}
     text = log.read_text(encoding="utf-8", errors="replace")
     result: dict = {"status": "pass" if done.returncode == 0 else "fail" if done.returncode == 1 else "error", **parse(text), "seconds": round(time.time() - began, 1)}
@@ -134,17 +136,19 @@ def run_mutants(numbers: list[int], long: bool = False) -> dict:
         return {"status": clean["status"], "problem": "the tests fail without a fault", "failures": clean["failures"]}
     out: dict = {"status": "pass", "without_a_fault": clean, "faults": {}}
     for n in numbers:
-        caught, first = [], None
+        caught, other, first = [], [], None
         for group in (*MUTANT_GROUPS, "faults"):     # one run per group, so a hang or a crash in one does not hide the others
             if group == "faults" and caught:
                 break
             r = run(exe, [group], [*extra, f"+mutant={n}"], log / f"{n}_{group}.log", timeout=600 if group == "faults" else 60)
             if r["status"] == "blocked":
                 return {"status": "blocked", "failures": r["failures"]}
-            if r["status"] != "pass":
+            if r["status"] in ("timeout", "error"):
+                other.append(f"{group}: {r['status']}")
+            elif r["status"] == "fail":     # only a failed check counts: a crash or a slow PC is not a detection
                 caught.append(group)
                 first = first or (r["failures"] or [r["status"]])[0]
-        out["faults"][str(n)] = {"fault": MUTANTS[n], "caught_by": caught, "first_message": first}
+        out["faults"][str(n)] = {"fault": MUTANTS[n], "caught_by": caught, "first_message": first, **({"no_verdict": other} if other else {})}
         if not caught:
             out["status"] = "fail"
         print(f"fault {n:2} {'caught by ' + ', '.join(caught) if caught else 'NOT CAUGHT'}: {MUTANTS[n]}", flush=True)
@@ -227,6 +231,9 @@ def main() -> int:
         for k, v in result["area_estimate"].items():
             if isinstance(v, dict):
                 print(f"{k}: {v['luts']} LUTs, {v['flip_flops']} flip-flops (Yosys estimate)")
+    unconfirmed = [name for name, b in result.get("builds", {}).items() if b["status"] == "blocked"]
+    result["unconfirmed"] = [f"Windows Smart App Control refused to start these builds: {', '.join(unconfirmed)}. planted_faults.without_a_fault is the scaled4 "
+                             "controller with the fault switches built in and none selected."] if unconfirmed else []
     states = [b["status"] for b in result.get("builds", {}).values()] + [result[k]["status"] for k in ("planted_faults",) if k in result]
     result["status"] = "pass" if all(s == "pass" for s in states) else "blocked" if all(s in ("pass", "blocked") for s in states) else "fail"
     args.output.parent.mkdir(parents=True, exist_ok=True)

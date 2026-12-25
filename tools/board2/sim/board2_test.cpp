@@ -177,7 +177,9 @@ void test_guess_checking() {
     for (int round = 0; round < 6; ++round)
         for (int count = 1; count <= kMaxCount; ++count)
             for (int given = 1; given <= count; ++given)
-                for (int right = 0; right <= count - given; ++right) {
+                for (int right = 0; right <= count - given; ++right)
+                for (const bool repeat : {false, true}) {
+                    if (repeat && right + 1 >= count - given) continue;     // needs a guess after the wrong one
                     const int start = static_cast<int>(rng() % 20);
                     std::vector<int32_t> held(b.text.begin(), b.text.begin() + start), tokens;
                     for (int i = 0; i < given; ++i) tokens.push_back(static_cast<int32_t>(rng() % static_cast<uint64_t>(kVocab)));
@@ -187,12 +189,13 @@ void test_guess_checking() {
                     for (int i = 0; i < count - given; ++i) {
                         int32_t t = toy::next_token(seen, kVocab);      // after a wrong guess, the next one is "right" again but must not count
                         if (i == right) t = (t + 1) % kVocab;
+                        if (repeat && i > right) t = next;              // or it repeats the last accepted choice
                         tokens.push_back(t);
                         seen.push_back(t);
                         if (i < right) next = toy::next_token(seen, kVocab);
                     }
                     if (start) b.set_next(start, tag);
-                    const std::string what = "count " + std::to_string(count) + " given " + std::to_string(given) + " right " + std::to_string(right);
+                    const std::string what = "count " + std::to_string(count) + " given " + std::to_string(given) + " right " + std::to_string(right) + (repeat ? " then a repeat" : "");
                     ++tag;
                     same(b.ask(run_frame(start, tokens, given, tag), 5ms), run_reply(tag & 255, right, next, short_pass(start, count), next * 1000 - 4'000'000), what);
                     check(b.next_position() == start + given + right, what + ": next expected position");
@@ -474,6 +477,7 @@ void test_differential(int streams) {
                 std::vector<int32_t> seen(soft.memory.begin(), soft.memory.begin() + std::min(position, kContext)), tokens;
                 for (int i = 0; i < count; ++i) {
                     int32_t t = i < given || pick(0, 9) < 2 ? pick(0, kVocab - 1) : toy::next_token(seen, kVocab);
+                    if (i > given && pick(0, 5) == 0) t = toy::next_token(std::span(seen).first(seen.size() - 1), kVocab);   // the choice before a wrong guess, again
                     if (pick(0, 60) == 0) t = pick(kVocab, 65535);
                     tokens.push_back(t);
                     seen.push_back(t);

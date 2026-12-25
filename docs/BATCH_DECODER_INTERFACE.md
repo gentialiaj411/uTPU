@@ -12,12 +12,14 @@ No decoder with this interface exists yet, and nothing has been through Vivado.
 
 - The decoder runs all tokens before it knows any answer, so knowing which guess is wrong would save it nothing.
 - The decoder needs no idea of `given`, guesses or tags. It is "run these tokens at these positions", as `Engine::forward()` is, so it can be compared with the engine directly.
-- The rule is tested here for every combination, before the decoder exists.
+- The rule is tested here before the decoder exists: every split into given tokens, right guesses and wrong guesses, including a later guess
+  that repeats the last accepted choice.
 - It is cheap. Results come in token order, so the controller keeps only the last choice that still counts, not all four.
 
 ## Signals
 
-`N` is the parameter `MAX_COUNT`, 1 to 4. One clock, everything registered on its rising edge.
+`N` is the parameter `MAX_COUNT`, 1 to 4. The controller refuses to compile with other values, with a vocabulary above 65,535 or with a context
+above 256. One clock, everything registered on its rising edge.
 
 | signal | width | from | meaning |
 |---|---:|---|---|
@@ -72,7 +74,8 @@ same with a copy of the open block per token.
 - Reset the decoder and the flash reader with `rst | dec_abort`, as `boolean_core.sv` does.
 - The controller aborts 5.4 s after `dec_start`. `dec_done` in the last clock still counts.
 - The cycle count in the reply runs from `dec_start` to `dec_done`, both included, as in `board_ctrl.sv`.
-- After an abort the text ends at `dec_pos`. The PC sends the same frame again.
+- After an aborted `M` pass the text ends at `dec_pos`, and the PC sends the same frame again. An aborted `T` pass leaves the next position as
+  it was, as in `board_ctrl.sv`.
 
 ## Size
 
