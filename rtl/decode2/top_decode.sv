@@ -68,7 +68,7 @@ module top_decode
     output logic [1:0]         logit_slot,          // the token it belongs to
     output logic [15:0]        logit_idx,
     output logic signed [31:0] logit_val,
-    output logic               kv_scale_err         // a KV scale was too large to store: results are wrong until reset
+    output logic               kv_scale_err         // a KV scale was too large to store: results are wrong until a pass starts at position 0
 );
     localparam int KVD    = NKV * HS;
     localparam int MAXLEN = (D > H) ? D : H;
@@ -153,6 +153,8 @@ module top_decode
     logic [PW-1:0] pos_r, pos_s;     // position of the pass's first token, and of the token at work
     logic [4:0]    layer;
     always_ff @(posedge clk) pos_s <= pos_r + PW'(slot);      // one cycle after slot; the first use is several cycles later
+    wire fits = (count != 3'd0) && (32'(count) <= TOKENS) && (32'(pos) + 32'(count) <= MAX_SEQ);
+    logic new_text;                  // a pass starts at position 0
     // ---------------- units ----------------
     logic gv_start, gv_in_valid, gv_in_ready, gv_busy, gv_done, gv_int4, gv_nib, gv_chunk_last, gv_tile_last;
     logic [16*8-1:0]  gv_w;
@@ -201,7 +203,8 @@ module top_decode
         .kv_we(at_kv_we), .kv_is_v(at_kv_is_v), .kv_layer($clog2(NL)'(layer)), .kv_pos(pos_s),
         .kv_head(at_head), .kv_codes(hcodes), .kv_scale(hscale), .start(at_start), .layer($clog2(NL)'(layer)),
         .head(at_head), .pos(pos_s), .q_codes(hcodes), .q_scale(hscale), .busy(at_busy),
-        .out_valid(at_out_valid), .out(at_out), .done(at_done), .kv_scale_err);
+        .out_valid(at_out_valid), .out(at_out), .done(at_done),
+        .err_clear(new_text), .kv_scale_err);
 
     // ---------------- sequencer ----------------
     typedef enum logic [4:0] {
@@ -223,6 +226,7 @@ module top_decode
         V_RD0, V_W0, V_RD1, V_W1, V_ISSUE, V_OUT
     } state_t;
     state_t state, q_ret;
+    assign new_text = (state == IDLE) && start && fits && (pos == '0);
 
     logic [LW-1:0] i, n, oi, q_start, q_len, q_group, ci, gi, qg_cnt;
     logic [2:0]    src, dst, src2;
@@ -250,6 +254,10 @@ module top_decode
     if (TOKENS < 1 || TOKENS > 4) begin : g_bad_tokens
         $error("top_decode: TOKENS=%0d is not 1 to 4", TOKENS);
         top_decode_tokens_not_1_to_4 u_bad ();
+    end
+    if (MAX_SEQ < 9) begin : g_bad_context       // attention works in blocks of 16 positions, a number that must fit its counters
+        $error("top_decode: MAX_SEQ=%0d is below 9", MAX_SEQ);
+        top_decode_max_seq_below_9 u_bad ();
     end
     if (FIFO_DEPTH < 8 || (FIFO_DEPTH & (FIFO_DEPTH - 1)) != 0) begin : g_bad_fifo_depth
         $error("top_decode: FIFO_DEPTH=%0d is not a power of two", FIFO_DEPTH);
@@ -300,7 +308,6 @@ module top_decode
     end
 
 
-    wire fits = (count != 3'd0) && (32'(count) <= TOKENS) && (32'(pos) + 32'(count) <= MAX_SEQ);
 
     // segment prefetcher: walks the pass's image segments in consumption order. Segments 0 and 1, a token's embedding codes and
     // scales, repeat for every token.

@@ -28,7 +28,7 @@ def main() -> None:
     parser.add_argument("--rtl", type=Path, default=ROOT / "rtl/decode")
     parser.add_argument("--parameter", action="append", default=[], metavar="NAME=VALUE")
     parser.add_argument("--define", action="append", default=[],
-                        help="with TOKENS=4 use SLOT_ROTATE: otherwise Yosys removes the memory that one token per pass never reaches")
+                        help="Verilog define")
     args = parser.parse_args()
     values = rtl_parameters(load_export(args.model), args.model, 4)[1] | dict(item.split("=", 1) for item in args.parameter)
     names = set(re.findall(r"\b([A-Z][A-Z0-9_]*)\s*=", (args.rtl / "top_decode.sv").read_text(encoding="utf-8").split(") (")[0]))
@@ -37,12 +37,15 @@ def main() -> None:
     work = ROOT / "build/yosys" / "_".join([args.rtl.name, args.model, *(item.replace("=", "") for item in args.parameter), *args.define])
     work.mkdir(parents=True, exist_ok=True)
     here = work.relative_to(ROOT).as_posix()
-    ports = "clk, rst, start, st_valid, input logic [15:0] token, input logic [%d:0] pos, input logic [7:0] st_data" % (BOARD_CONTEXT[args.model].bit_length() - 2)
-    extra = ", .kv_scale_err" if "scratch_ram.sv" in " ".join(sources) else ""
-    (work / "top.sv").write_text(f"""module count_top (input logic {ports}, output logic seek_req, st_ready, busy, done, logit_valid, kv_scale_err,
-    output logic [31:0] seek_addr, output logic [15:0] token_out, logit_idx, output logic signed [31:0] logit_val);
-  top_decode #({", ".join(f".{k}({v})" for k, v in values.items() if k in names)}) dut (.clk, .rst, .start, .token, .pos, .seek_req, .seek_addr,
-    .st_valid, .st_data, .st_ready, .busy, .done, .token_out, .logit_valid, .logit_idx, .logit_val{extra});
+    several = "scratch_ram.sv" in " ".join(sources)      # rtl/decode2: several tokens per pass, one result for each
+    width = 16 * int(values.get("TOKENS", 1))
+    ports = "clk, rst, start, st_valid, input logic [2:0] count, input logic [%d:0] tokens, input logic [%d:0] pos, input logic [7:0] st_data" % (
+        width - 1, BOARD_CONTEXT[args.model].bit_length() - 2)
+    extra = ".count, .tokens, .res_valid, .res_token, .res_logit, .logit_slot, .kv_scale_err" if several else ".token(tokens), .token_out(res_token)"
+    (work / "top.sv").write_text(f"""module count_top (input logic {ports}, output logic seek_req, st_ready, busy, done, res_valid, logit_valid, kv_scale_err,
+    output logic [31:0] seek_addr, output logic [15:0] res_token, logit_idx, output logic [1:0] logit_slot, output logic signed [31:0] res_logit, logit_val);
+  top_decode #({", ".join(f".{k}({v})" for k, v in values.items() if k in names)}) dut (.clk, .rst, .start, .pos, .seek_req, .seek_addr,
+    .st_valid, .st_data, .st_ready, .busy, .done, .logit_valid, .logit_idx, .logit_val, {extra});
 endmodule
 """, encoding="utf-8")
     # rtl/decode declares two signals late and assigns enums without a cast; Yosys has no "distributed" style for ROMs.

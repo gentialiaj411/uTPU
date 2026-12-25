@@ -7,8 +7,8 @@
 //              div127, accumulate.
 // The KV cache lives here; codes are stored in CB bits (8 for KV8, 4 suffices for KV4) next to an
 // SB-bit per-head scale. 24 bits make the 15M word 48 * 4 + 24 = 216 bits, exactly three 72-bit block RAM slices. The weights
-// limit that model's scales to 370,733, 19 bits (kv_scale_bound in tools/specdec/budget.py). A larger one raises kv_scale_err,
-// which stays up until reset because the cache keeps the damaged entry. q arrives already quantized (act_quant over the head, as _score does).
+// limit that model's scales to 370,733, 19 bits (kv_scale_bound in tools/specdec/budget.py). A larger one raises kv_scale_err. The
+// flag ignores rst, which also aborts passes: the cache keeps the damaged entry. err_clear comes with a new text, which overwrites it. q arrives already quantized (act_quant over the head, as _score does).
 module attention
     import decode_pkg::*;
 #(
@@ -46,6 +46,7 @@ module attention
     output logic                out_valid,
     output logic signed [31:0]  out,
     output logic                done,
+    input  logic                err_clear,
     output logic                kv_scale_err
 );
     localparam int DEPTH = LAYERS * MAX_SEQ * KV_HEADS;
@@ -69,9 +70,10 @@ module attention
         wword[W-1 -: SB] = kv_scale[SB-1:0];
         for (int j = 0; j < HS; j++) wword[j*CB +: CB] = kv_codes[j*8 +: CB];
     end
+    initial kv_scale_err = 1'b0;                     // an FPGA register starts with this value
     always_ff @(posedge clk)
-        if (rst) kv_scale_err <= 1'b0;
-        else if (kv_we && (64'(kv_scale) >> SB) != 0) kv_scale_err <= 1'b1;
+        if (kv_we && (64'(kv_scale) >> SB) != 0) kv_scale_err <= 1'b1;
+        else if (err_clear) kv_scale_err <= 1'b0;
     wire [FA-1:0] wfa = FA'((32'(kv_layer) * MAX_SEQ + 32'(kv_pos)) * KV_HEADS + 32'(kv_head) + (kv_is_v ? DEPTH : 0));
     logic [FA-1:0] raddr, raddr_d;
     logic [W-1:0]  kvq_r;

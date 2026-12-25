@@ -72,9 +72,9 @@ public:
         top_->start = 1;
         tick();
         top_->start = 0;
-        top_->tokens = ~packed;            // the request must have been taken by now
-        top_->count = static_cast<uint8_t>(~count & 7);
-        top_->pos = static_cast<std::remove_reference_t<decltype(top_->pos)>>(~position & (position | 63));
+        top_->tokens = 0x0002000200020002;     // the request must have been taken by now. A second start would ask for this one, which fits
+        top_->count = 1;
+        top_->pos = position == 0;
         for (uint64_t cycles = 1; cycles <= limit_ * static_cast<uint64_t>(std::max(count, 1)); ++cycles) {
             if (cycles == abort_at) {
                 top_->dec_abort = 1;

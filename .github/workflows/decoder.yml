@@ -11,9 +11,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -70,24 +70,55 @@ jobs:
         run: |
           python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --output build/ci/decode2_ideal.json
           python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --flash ddr --output build/ci/decode2_ddr.json
-          python tools/engine/cosim.py --model 260k --rtl rtl/decode2 --flash ddr --parameter TOKENS=4 --define SLOT_ROTATE --output build/ci/decode2_slots.json
 
       - name: The lockstep check catches a broken multiplier lane
         run: |
           python tools/engine/cosim.py --model 260k --steps 2 --define GEMV_MUTATE --output build/ci/cosim_mutant.json || true
           python -c "import json; r = json.load(open('build/ci/cosim_mutant.json')); assert r['status'] == 'fail' and r['mismatches'] > 0, r"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: decoder-results
+          path: build/ci/*.json
+
+  several-tokens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install tools and build the C++ engine
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator iverilog g++ make cmake ninja-build
+          python -m pip install -r requirements-decoder.txt
+          cmake -S engine -B build/engine -G Ninja
+          cmake --build build/engine
+
+      - name: Fetch the 260K model and generate lookup tables
+        run: |
+          python tools/llama2c/download.py --only stories260K/
+          python tools/decode/gen_luts.py
+
+      - name: 1 to 4 tokens per pass over the full context, rejected guesses, aborted passes, and every planted fault
+        run: python tools/engine/check_decode2.py --small --output build/ci/decode2_check.json
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: several-tokens-results
           path: build/ci/*.json
 
   sanitizers:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: C++ tests under address and undefined behaviour sanitizers
         run: |
           sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
