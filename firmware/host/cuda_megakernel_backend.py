@@ -478,8 +478,36 @@ def _cuda_check(result: Any, what: str) -> Tuple[Any, ...]:
     return vals
 
 
+def _is_missing_library_error(exc: BaseException) -> bool:
+    """True if cuda-python raised `exc` because a CUDA shared library is not installed.
+
+    cuda-python opens libcuda and libnvrtc on the first call into them, not on
+    import, so importing it succeeds on a host without an NVIDIA driver.
+    """
+    try:
+        from cuda.pathfinder import DynamicLibNotFoundError  # type: ignore[import-not-found]
+    except ImportError:
+        pass
+    else:
+        if isinstance(exc, DynamicLibNotFoundError):
+            return True
+    # cuda-python 13.0 opens the driver itself and raises a plain RuntimeError.
+    return type(exc) is RuntimeError and str(exc).startswith(("Failed to dlopen", "Failed to LoadLibraryEx"))
+
+
+def _first_library_call(what: str, call, *args) -> Any:
+    """Make the call that loads a CUDA library. Only a missing library becomes
+    `BackendUnavailable`; every other exception is a real failure and passes through."""
+    try:
+        return call(*args)
+    except Exception as e:  # noqa: BLE001 - re-raised unless the library is missing
+        if _is_missing_library_error(e):
+            raise BackendUnavailable(f"{what}: CUDA library not installed: {e}") from e
+        raise
+
+
 def _ensure_cuda_context(cuda_mod) -> None:
-    _cuda_check(cuda_mod.cuInit(0), "cuInit")
+    _cuda_check(_first_library_call("cuInit", cuda_mod.cuInit, 0), "cuInit")
     (device_count,) = _cuda_check(cuda_mod.cuDeviceGetCount(), "cuDeviceGetCount")
     if device_count <= 0:
         raise BackendUnavailable(f"no CUDA devices visible: count={device_count}")
@@ -542,7 +570,9 @@ def _compile_and_launch(
     """Compile `gen.source` with NVRTC, allocate buffers, launch, copy back."""
     # NVRTC compile.
     (prog,) = _cuda_check(
-        nvrtc_mod.nvrtcCreateProgram(
+        _first_library_call(
+            "nvrtcCreateProgram",
+            nvrtc_mod.nvrtcCreateProgram,
             gen.source.encode("utf-8"),
             f"{gen.kernel_name}.cu".encode("utf-8"),
             0,
