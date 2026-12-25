@@ -12,12 +12,19 @@
 //   embed -> seek layers -> per layer: rms_att, quant, wq, wk, wv, rope q, rope k, kv store,
 //   attention, quant, wo, add, rms_ffn, quant, w1, w3, swiglu, quant, w2, add
 //   -> rms_final, quant, seek classifier, classifier GEMV + argmax (lowest index wins ties).
-// Scratch buffers: X residual, XB norm/attention out, Q, K, V, H1, H3, T (GEMV temp).
+// Scratch buffers: X residual, XB norm/attention out, Q, K, V, H1, H3, T (GEMV temp). Buffers that are never needed at the same
+// time share space (function sa).
+//
+// This is the second design (rtl/decode is the implemented one). Same results; a 16 KiB flash FIFO, shared scratch space, 24-bit KV
+// scales. TOKENS sizes the per-token memories (scratch, input codes, input scales) for several tokens per pass, and `slot` picks
+// the token. The sequencer still runs one token per pass, so slot stays 0.
 module top_decode
     import decode_pkg::*;
 #(
     parameter int D = 64, H = 172, NL = 5, NH = 8, NKV = 4, HS = 8, VOCAB = 512, MAX_SEQ = 64,
     parameter int KV4 = 0,
+    parameter int TOKENS = 1,                        // tokens per pass the memories have room for
+    parameter int KV_SCALE_BITS = 24,                // stored bits of a KV scale; kv_scale_err reports one that does not fit
     parameter int CLS4 = 1, WQ4 = 0, WK4 = 0, WV4 = 0, WO4 = 0, W14 = 1, W34 = 1, W24 = 0,
     parameter longint CLS_BASE = 0, EMB_SCALE_BASE = 19456, LAYERS_BASE = 24576, IMAGE_BYTES = 220864,
     parameter int FIFO_DEPTH = 16384,                // bytes, a power of two (4096 is the first design's size)
@@ -44,13 +51,17 @@ module top_decode
     output logic [15:0]        token_out,
     output logic               logit_valid,
     output logic [15:0]        logit_idx,
-    output logic signed [31:0] logit_val
+    output logic signed [31:0] logit_val,
+    output logic               kv_scale_err         // a KV scale was too large to store: results are wrong until reset
 );
     localparam int KVD    = NKV * HS;
     localparam int MAXLEN = (D > H) ? D : H;
-    // scratch buffers are sized per role: X, XB, Q, K, V, T hold at most max(D, KVD) words, only H1/H3 need H
+    // scratch: X, XB, Q, K, V, T hold at most max(D, KVD) words, H1 and H3 hold H. One token needs WPT words: X, and one region
+    // that the other buffers share.
     localparam int SSZ    = (D > KVD) ? D : KVD;
-    localparam int SCR_N  = 6 * SSZ + 2 * H;
+    localparam int WPT    = SSZ + ((3 * SSZ > 2 * H) ? 3 * SSZ : 2 * H);
+    localparam int SCR_N  = TOKENS * WPT;
+    localparam int TKW    = (TOKENS > 1) ? $clog2(TOKENS) : 1;
     localparam int SAW    = $clog2(SCR_N);
     localparam int LW     = $clog2(MAXLEN) + 1;
     localparam int GMAX   = (MAXLEN + 31) / 32;
@@ -60,34 +71,51 @@ module top_decode
     localparam logic [2:0] BX = 3'd0, BXB = 3'd1, BQ = 3'd2, BK = 3'd3, BV = 3'd4, BH1 = 3'd5, BH3 = 3'd6, BT = 3'd7;
 
     // ---------------- scratch memory ----------------
-    logic signed [31:0] scr [SCR_N];
+`ifdef DECODE_CHECK
+    logic               chk_rd = 1'b0;    // a scratch read was started, and for which buffer
+    logic [2:0]         chk_rbuf, chk_wbuf;
+    logic [TKW+2:0]     chk_owner [SCR_N];
+`endif
+    logic [TKW-1:0]     slot;             // which token's buffers are in use
     logic [SAW-1:0]     rd_addr, wr_addr;
     logic signed [31:0] scr_q, wr_data;
     logic               wr_en;
-    always_ff @(posedge clk) begin
-        scr_q <= scr[rd_addr];
-        if (wr_en) scr[wr_addr] <= wr_data;
-    end
+    scratch_ram #(.DEPTH(SCR_N)) scr (.clk, .we(wr_en), .waddr(wr_addr), .wdata(wr_data), .raddr(rd_addr), .rdata(scr_q));
+    // Address of word i of a buffer. The region after X is used three times per layer:
+    //   attention     Q | K, then XB once K is in the KV cache | V
+    //   projection    T (over Q) | XB, already turned into input codes
+    //   feed-forward  XB is turned into codes first, then H1 | H3, then T (over H1, already turned into codes)
+    // tools/specdec/budget.py proves this order never reads a word that was overwritten; DECODE_CHECK checks it in simulation.
     function automatic logic [SAW-1:0] sa(input logic [2:0] b, input logic [LW-1:0] i);
         logic [31:0] off;
         case (b)
             BX:      off = 0;
-            BXB:     off = SSZ;
-            BQ:      off = 2 * SSZ;
-            BK:      off = 3 * SSZ;
-            BV:      off = 4 * SSZ;
-            BT:      off = 5 * SSZ;
-            BH1:     off = 6 * SSZ;
-            default: off = 6 * SSZ + H;
+            BQ, BT, BH1: off = SSZ;
+            BK, BXB: off = 2 * SSZ;
+            BV:      off = 3 * SSZ;
+            default: off = SSZ + H;       // BH3
         endcase
-        return SAW'(off + 32'(i));
+        return SAW'(32'(slot) * WPT + off + 32'(i));
     endfunction
+    task automatic scr_read(input logic [2:0] b, input logic [LW-1:0] i);
+        rd_addr <= sa(b, i);
+`ifdef DECODE_CHECK
+        chk_rd <= 1'b1; chk_rbuf <= b;
+`endif
+    endtask
+    task automatic scr_write(input logic [2:0] b, input logic [LW-1:0] i, input logic signed [31:0] value);
+        wr_en <= 1'b1; wr_addr <= sa(b, i); wr_data <= value;
+`ifdef DECODE_CHECK
+        chk_wbuf <= b;
+`endif
+    endtask
 
-    (* ram_style = "distributed" *) logic signed [7:0]  qc [MAXLEN];
+    // input codes and their scales, also per token
+    (* ram_style = "distributed" *) logic signed [7:0]  qc [TOKENS * MAXLEN];
     logic signed [7:0]  qc_q;
     logic [LW-1:0]      qc_raddr, qc_ra;
-    logic [31:0]        qs [GMAX];
-    always_ff @(posedge clk) qc_q <= qc[qc_ra];
+    logic [31:0]        qs [TOKENS * GMAX];
+    always_ff @(posedge clk) qc_q <= qc[32'(slot) * MAXLEN + 32'(qc_ra)];
 
     // ---------------- GEMV tile buffers ----------------
     // One 16-byte row per k index (row r = byte lane r), written one byte at a time as rows arrive,
@@ -150,12 +178,12 @@ module top_decode
     logic signed [31:0] at_out;
     logic [$clog2(NKV)-1:0] at_head;
     attention #(.LAYERS(NL), .MAX_SEQ(MAX_SEQ), .KV_HEADS(NKV), .HS(HS), .CB(KV4 ? 4 : 8),
-                .LANES(HS < 8 ? HS : 8)) attn (
+                .LANES(HS < 8 ? HS : 8), .SB(KV_SCALE_BITS)) attn (
         .clk, .rst, .score_mult(32'(SCORE_MULT)), .score_shift(7'(SCORE_SHIFT)), .kv4(KV4 != 0),
         .kv_we(at_kv_we), .kv_is_v(at_kv_is_v), .kv_layer($clog2(NL)'(layer)), .kv_pos(pos_r),
         .kv_head(at_head), .kv_codes(hcodes), .kv_scale(hscale), .start(at_start), .layer($clog2(NL)'(layer)),
         .head(at_head), .pos(pos_r), .q_codes(hcodes), .q_scale(hscale), .busy(at_busy),
-        .out_valid(at_out_valid), .out(at_out), .done(at_done));
+        .out_valid(at_out_valid), .out(at_out), .done(at_done), .kv_scale_err);
 
     // ---------------- sequencer ----------------
     typedef enum logic [4:0] {
@@ -297,7 +325,7 @@ module top_decode
     assign gv_nib        = kk[0];
     assign gv_chunk_last = ((kk[4:0] == 5'd31) || (kk + 1'b1 == g_k));
     assign gv_tile_last  = (kk + 1'b1 == g_k);
-    assign gv_act_scale  = qs[kk >> 6];
+    assign gv_act_scale  = qs[32'(slot) * GMAX + 32'(kk >> 6)];
     assign sc_ra         = (state == E_ISSUE) ? LW'(i >> 5) : LW'(kk >> 5);   // scale files: embedding row 0 or GEMV group
     always_comb for (int r = 0; r < 16; r++) begin
         gv_w[r*8 +: 8]       = tb_q[r];
@@ -324,12 +352,15 @@ module top_decode
     endtask
 
     always_ff @(posedge clk) begin
+`ifdef DECODE_CHECK
+        chk_rd <= 1'b0;
+`endif
         // single-cycle strobes
         wr_en <= 1'b0; gv_start <= 1'b0; aq_in_valid <= 1'b0; rm_in_valid <= 1'b0;
         va_in_valid <= 1'b0; va_op_start <= 1'b0; at_kv_we <= 1'b0; at_start <= 1'b0; done <= 1'b0;
         logit_valid <= 1'b0;
         if (rst) begin
-            state <= IDLE;
+            state <= IDLE; slot <= '0;
         end else case (state)
             IDLE: if (start) begin
                 tok_r <= token; pos_r <= pos; step <= ST_EMBED; layer <= '0; state <= DISPATCH;
@@ -357,7 +388,12 @@ module top_decode
                 L_ADD_O, L_ADD_F: begin src <= BX; src2 <= BT; dst <= BX; va_op <= 2'd2; n <= LW'(D); i <= '0; state <= V_RD0; end
                 L_SWIGLU:  begin src <= BH1; src2 <= BH3; dst <= BH1; va_op <= 2'd1; n <= LW'(H); i <= '0; state <= V_RD0; end
                 ST_SEEK_C: state <= NEXT;
-                default: begin token_out <= best_idx; done <= 1'b1; state <= IDLE; end   // ST_DONE
+                default: begin                 // ST_DONE
+                    token_out <= best_idx; done <= 1'b1; state <= IDLE;
+`ifdef SLOT_ROTATE                             // simulation only: use the next token's memories for the next pass
+                    slot <= (32'(slot) == TOKENS - 1) ? '0 : slot + 1'b1;
+`endif
+                end
             endcase
             NEXT: begin
                 if (step == L_ADD_F && 32'(layer) != NL - 1) begin layer <= layer + 1'b1; step <= L_RMS_ATT; end
@@ -385,12 +421,12 @@ module top_decode
                 va_m <= mrf_q[0]; va_sh <= 7'(srf_q[0]); va_in_valid <= 1'b1; state <= E_OUT;
             end
             E_OUT: if (va_out_valid) begin
-                wr_en <= 1'b1; wr_addr <= sa(BX, i); wr_data <= va_out0;
+                scr_write(BX, i, va_out0);
                 if (i == LW'(D - 1)) state <= NEXT; else begin i <= i + 1'b1; state <= E_RD; end
             end
 
             // ---------------- RMSNorm (gamma streamed, two bytes per element) ----------------
-            R_RD: begin rd_addr <= sa(src, i); state <= R_WAIT; end
+            R_RD: begin scr_read(src, i); state <= R_WAIT; end
             R_WAIT: state <= R_G0;
             R_G0: begin hold <= scr_q; if (byte_ok) begin gamma_lo <= st_byte; state <= R_G1; end end
             R_G1: if (byte_ok) begin
@@ -398,12 +434,12 @@ module top_decode
                 if (i == LW'(D - 1)) state <= R_OUT; else begin i <= i + 1'b1; state <= R_RD; end
             end
             R_OUT: begin
-                if (rm_out_valid) begin wr_en <= 1'b1; wr_addr <= sa(dst, oi); wr_data <= rm_out; oi <= oi + 1'b1; end
+                if (rm_out_valid) begin scr_write(dst, oi, rm_out); oi <= oi + 1'b1; end
                 if (rm_done) state <= NEXT;
             end
 
             // ---------------- act_quant over groups (QC/QS, or one head into hcodes/hscale) ----------------
-            Q_RD: begin rd_addr <= sa(src, q_start + i); state <= Q_WAIT; end
+            Q_RD: begin scr_read(src, q_start + i); state <= Q_WAIT; end
             Q_WAIT: state <= Q_FEED;
             Q_FEED: begin
                 aq_raw <= scr_q; aq_in_valid <= 1'b1;
@@ -415,11 +451,11 @@ module top_decode
             Q_COLLECT: begin
                 if (aq_code_valid) begin
                     if (q_head_mode) hcodes[ci[$clog2(HS)-1:0]*8 +: 8] <= aq_code;
-                    else qc[ci] <= aq_code;
+                    else qc[32'(slot) * MAXLEN + 32'(ci)] <= aq_code;
                     ci <= ci + 1'b1;
                 end
                 if (aq_done) begin
-                    if (q_head_mode) hscale <= aq_scale; else qs[gi] <= aq_scale;
+                    if (q_head_mode) hscale <= aq_scale; else qs[32'(slot) * GMAX + 32'(gi)] <= aq_scale;
                     gi <= gi + 1'b1;
                     state <= state_t'((i == q_len) ? q_ret : Q_RD);
                 end
@@ -461,7 +497,7 @@ module top_decode
                         logit_valid <= 1'b1; logit_idx <= row; logit_val <= v;
                         if (!best_any || v > best_val) begin best_val <= v; best_idx <= row; best_any <= 1'b1; end
                     end else begin
-                        wr_en <= 1'b1; wr_addr <= sa(dst, LW'(row)); wr_data <= v;
+                        scr_write(dst, LW'(row), v);
                     end
                 end
                 rr <= rr + 1'b1;
@@ -473,14 +509,14 @@ module top_decode
             end
 
             // ---------------- RoPE in place over (x0, x1) pairs ----------------
-            P_RD0: begin rd_addr <= sa(src, i << 1); state <= P_W0; end
+            P_RD0: begin scr_read(src, i << 1); state <= P_W0; end
             P_W0: state <= P_RD1;
-            P_RD1: begin hold <= scr_q; rd_addr <= sa(src, (i << 1) + 1'b1); state <= P_W1; end
+            P_RD1: begin hold <= scr_q; scr_read(src, (i << 1) + 1'b1); state <= P_W1; end
             P_W1: state <= P_ISSUE;
             P_ISSUE: begin va_a <= hold; va_b <= scr_q; va_in_valid <= 1'b1; state <= P_OUT; end
-            P_OUT: if (va_out_valid) begin wr_en <= 1'b1; wr_addr <= sa(src, i << 1); wr_data <= va_out0; state <= P_WR1; end
+            P_OUT: if (va_out_valid) begin scr_write(src, i << 1, va_out0); state <= P_WR1; end
             P_WR1: begin
-                wr_en <= 1'b1; wr_addr <= sa(src, (i << 1) + 1'b1); wr_data <= va_out1;
+                scr_write(src, (i << 1) + 1'b1, va_out1);
                 if (i + 1'b1 == n) state <= NEXT; else begin i <= i + 1'b1; state <= P_RD0; end
             end
 
@@ -501,20 +537,20 @@ module top_decode
             A_START: quant_cfg(BQ, LW'(32'(h) * HS), LW'(HS), LW'(HS), 1'b0, 1'b1, A_LAUNCH);
             A_LAUNCH: begin at_head <= $clog2(NKV)'(32'(h) / KV_MUL); at_start <= 1'b1; oi <= '0; state <= A_COLLECT; end
             A_COLLECT: begin
-                if (at_out_valid) begin wr_en <= 1'b1; wr_addr <= sa(BXB, LW'(32'(h) * HS) + oi); wr_data <= at_out; oi <= oi + 1'b1; end
+                if (at_out_valid) begin scr_write(BXB, LW'(32'(h) * HS) + oi, at_out); oi <= oi + 1'b1; end
                 if (at_done) begin
                     if (32'(h) == NH - 1) state <= NEXT; else begin h <= h + 1'b1; state <= A_START; end
                 end
             end
 
             // ---------------- two-operand element ops (residual add, SwiGLU) ----------------
-            V_RD0: begin rd_addr <= sa(src, i); state <= V_W0; end
+            V_RD0: begin scr_read(src, i); state <= V_W0; end
             V_W0: state <= V_RD1;
-            V_RD1: begin hold <= scr_q; rd_addr <= sa(src2, i); state <= V_W1; end
+            V_RD1: begin hold <= scr_q; scr_read(src2, i); state <= V_W1; end
             V_W1: state <= V_ISSUE;
             V_ISSUE: begin va_a <= hold; va_b <= scr_q; va_in_valid <= 1'b1; state <= V_OUT; end
             V_OUT: if (va_out_valid) begin
-                wr_en <= 1'b1; wr_addr <= sa(dst, i); wr_data <= va_out0;
+                scr_write(dst, i, va_out0);
                 if (i + 1'b1 == n) state <= NEXT; else begin i <= i + 1'b1; state <= V_RD0; end
             end
             default: state <= IDLE;
@@ -531,6 +567,12 @@ module top_decode
     always_ff @(posedge clk) if (!rst) begin
         if (f_push && 32'(f_count) >= FIFO_DEPTH) complain("the FIFO overflowed", 32'(f_count), FIFO_DEPTH);
         if (done && (f_ov || f_count != 0 || pf_active)) complain("weights were left over at the end", 32'(f_count), pf_left);
+        // every scratch word remembers which buffer of which token wrote it last
+        if (wr_en) begin
+            chk_owner[wr_addr] <= {slot, chk_wbuf};
+            if (32'(wr_addr) / WPT != 32'(slot)) complain("a write left its token's scratch space", 32'(wr_addr), 32'(slot));
+        end
+        if (chk_rd && chk_owner[rd_addr] !== {slot, chk_rbuf}) complain("a scratch word was read after another buffer took it", 32'(rd_addr), 32'(chk_rbuf));
         // where the time goes: waiting for the flash, or the flash waiting for room
         if (byte_want && !f_ov) stat_starved <= stat_starved + 1;
         if (pf_active && !pf_seek && pf_left != 0 && !st_ready) stat_full <= stat_full + 1;

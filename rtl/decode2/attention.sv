@@ -5,8 +5,10 @@
 //   out      = _attention_value(prob, _to_base(V))   16-position blocks: to_base (div by qmax),
 //              block peak, div_rne(127<<24, peak), INT8 codes, prob . codes, rshift_rne(.*peak, 15),
 //              div127, accumulate.
-// The KV cache lives here; codes are stored in CB bits (8 for KV8, 4 suffices for KV4) next to a
-// 32-bit per-head scale. q arrives already quantized (act_quant over the head, as _score does).
+// The KV cache lives here; codes are stored in CB bits (8 for KV8, 4 suffices for KV4) next to an
+// SB-bit per-head scale. 24 bits make the 15M word 48 * 4 + 24 = 216 bits, exactly three 72-bit block RAM slices. The weights
+// limit that model's scales to 370,733, 19 bits (kv_scale_bound in tools/specdec/budget.py). A larger one raises kv_scale_err,
+// which stays up until reset because the cache keeps the damaged entry. q arrives already quantized (act_quant over the head, as _score does).
 module attention
     import decode_pkg::*;
 #(
@@ -16,6 +18,7 @@ module attention
     parameter int    HS       = 8,
     parameter int    CB       = 8,
     parameter int    LANES    = 8,
+    parameter int    SB       = 24,
     parameter EXP_LUT  = "rtl/decode/luts/exp_q15.mem"
 ) (
     input  logic                clk,
@@ -42,12 +45,13 @@ module attention
     output logic                busy,
     output logic                out_valid,
     output logic signed [31:0]  out,
-    output logic                done
+    output logic                done,
+    output logic                kv_scale_err
 );
     localparam int DEPTH = LAYERS * MAX_SEQ * KV_HEADS;
     localparam int AW    = $clog2(DEPTH);
     localparam int TW    = $clog2(MAX_SEQ) + 1;
-    localparam int W     = 32 + HS * CB;
+    localparam int W     = SB + HS * CB;
     localparam int JW    = $clog2(HS) + 1;
     localparam int BW    = $clog2(16 * HS);
 
@@ -62,9 +66,12 @@ module attention
     logic [W-1:0] wword;
     always_comb begin
         wword = '0;
-        wword[W-1 -: 32] = kv_scale;
+        wword[W-1 -: SB] = kv_scale[SB-1:0];
         for (int j = 0; j < HS; j++) wword[j*CB +: CB] = kv_codes[j*8 +: CB];
     end
+    always_ff @(posedge clk)
+        if (rst) kv_scale_err <= 1'b0;
+        else if (kv_we && (64'(kv_scale) >> SB) != 0) kv_scale_err <= 1'b1;
     wire [FA-1:0] wfa = FA'((32'(kv_layer) * MAX_SEQ + 32'(kv_pos)) * KV_HEADS + 32'(kv_head) + (kv_is_v ? DEPTH : 0));
     logic [FA-1:0] raddr, raddr_d;
     logic [W-1:0]  kvq_r;
@@ -187,7 +194,7 @@ module attention
                 for (int l = 0; l < LANES; l++) s = s + 32'(prods[l]);
                 acc <= acc + s;
                 j <= j + JW'(LANES);
-                if (j + JW'(LANES) == JW'(HS)) begin kscale <= kvq_r[W-1 -: 32]; step <= 2'd0; state <= SC_MUL; end
+                if (j + JW'(LANES) == JW'(HS)) begin kscale <= 32'(kvq_r[W-1 -: SB]); step <= 2'd0; state <= SC_MUL; end
                 else state <= SC_DOT;
             end
             SC_MUL: begin
@@ -261,7 +268,7 @@ module attention
             AV_VISSUE: begin
                 // _to_base: div_const_rne(code * scale, qmax), one element per cycle
                 dp_v <= 1'b1; dp_d127 <= !kv4;
-                dp_n <= 64'(code_of(kvq_r, int'(j))) * 64'($signed(kvq_r[W-1 -: 32]));
+                dp_n <= 64'(code_of(kvq_r, int'(j))) * 64'($signed(32'(kvq_r[W-1 -: SB])));
                 dp_tag_in <= 8'(n_issue);
                 n_issue <= n_issue + 1'b1;
                 j <= j + 1'b1;
