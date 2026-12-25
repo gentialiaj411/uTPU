@@ -1,0 +1,42 @@
+name: Vector units
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  vec2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install simulator and Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator g++ make cmake ninja-build
+          verilator --version
+          python -m pip install -r requirements-decoder.txt
+
+      - name: Generate lookup tables and fetch the 260K model
+        run: |
+          python tools/decode/gen_luts.py
+          python tools/llama2c/download.py --only stories260K/
+
+      - name: Fast units return what the originals return, and planted faults are caught
+        run: python -m pytest tests/test_vec2.py -q -rs
+        env:
+          UTPU_REQUIRE_SIMULATION: "1"
+
+      - name: The decoder with the fast units matches the C++ engine on every logit
+        run: |
+          cmake -S engine -B build/engine -G Ninja
+          cmake --build build/engine
+          python tools/vec2/cosim.py --model 260k --kv-bits 4 --only fast
+          python tools/vec2/cosim.py --model 260k --kv-bits 8 --only fast

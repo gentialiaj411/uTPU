@@ -1,7 +1,7 @@
 # Serial messages for several tokens per pass
 
-Status: the PC side is built (`engine/src/board_client.cpp`) and tested against a simulated board. The decoder that runs such passes works in simulation
-([DECODE2.md](DECODE2.md)). It is not connected to a serial link yet.
+Status: the PC side is built (`engine/src/board_client.cpp`) and tested against a simulated board. The board's controller (`rtl/board2/`)
+and the decoder that runs such passes ([DECODE2.md](DECODE2.md)) each work in simulation. Nothing has run on a board.
 This extends the protocol in `rtl/board/board_ctrl.sv`. The existing `T`, `S`, `V` and `X` frames keep their format. 115,200 baud,
 8N1, numbers little-endian, CRCs high byte first. The PC sends one frame and waits for the reply before sending the next.
 

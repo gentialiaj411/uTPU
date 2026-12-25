@@ -1,13 +1,14 @@
 {
   "meta": {
-    "generated_at_utc": "2026-12-25T07:30:20.777657+00:00",
-    "artifact_count": 127,
+    "generated_at_utc": "2026-12-25T16:32:09.772280+00:00",
+    "artifact_count": 129,
     "claim_count": 86,
     "artifacts": [
       "bench/results/_buffer_resident_fashion_rtl20.json",
       "bench/results/_buffer_resident_mnist_rtl20.json",
       "bench/results/baseline_8x8_current_rtl_synth.json",
       "bench/results/batched_gemm_correctness.json",
+      "bench/results/board2_sim.json",
       "bench/results/board_fit_audit.json",
       "bench/results/boolean_pin_check.json",
       "bench/results/boolean_top_impl.json",
@@ -127,6 +128,7 @@
       "bench/results/utpu_conv2d_validation.json",
       "bench/results/utpu_cycle_model_heldout.json",
       "bench/results/utpu_small_cnn_validation.json",
+      "bench/results/vec2.json",
       "bench/results/vocab_prune_ddr_rtl.json",
       "bench/results/vocab_prune_rtl.json",
       "bench/results/vocab_prune_study.json",
