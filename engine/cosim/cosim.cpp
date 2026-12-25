@@ -1,11 +1,14 @@
 // Runs the RTL decoder and the C++ engine side by side and compares every logit as the hardware emits it.
-//   cosim BUNDLE [steps=N] [context=N] [tokens=T] [plan=full|reject|mixed] [texts=K] [seed=S] TOKEN [TOKEN...]
+//   cosim BUNDLE [steps=N] [context=N] [tokens=T] [room=R] [plan=full|reject|mixed] [texts=K] [seed=S] [fill=0|1] [+fault=F] TOKEN [TOKEN...]
 //
 // First the engine writes the true text, one token per pass: the prompt, then its own greedy choices. Then the hardware is asked for
-// the same text the way the PC would (docs/SERIAL_BATCH_PROTOCOL.md), with up to T tokens per pass:
+// the same text the way the PC would (docs/SERIAL_BATCH_PROTOCOL.md), with up to T tokens per pass (the design has room for R):
 //   full     every pass is as large as possible and every guess is right
 //   reject   every pass is as large as possible and every guess is wrong
-//   mixed    random sizes, random wrong guesses. Some passes are sent twice, some are aborted by a reset and sent again
+//   mixed    random sizes, random wrong guesses. Some passes are sent twice, some are aborted by a reset and sent again, and some
+//            get a second start signal while they run, which the decoder must ignore
+// fill=1 starts with random values in every memory and register instead of zeros. +fault=F picks a planted fault, if the simulator
+// was built with any (tools/engine/check_decode2.py).
 // The next pass is built from the hardware's own results, so its text has to come out equal to the engine's.
 //
 // The reference handles one token per call and drops rejected tokens with truncate(). Whenever it is on the true text its logits must
@@ -43,22 +46,24 @@ std::vector<uint8_t> read_image(const char* path, std::size_t bytes) {   // the 
 
 class Hardware {
 public:
-    explicit Hardware(std::vector<uint8_t> image) : image_(std::move(image)), limit_(20 * image_.size()) {   // a good token needs 1 to 3 cycles per byte
+    Hardware(std::vector<uint8_t> image, int argc, char** argv, bool fill, int seed) : image_(std::move(image)), limit_(20 * image_.size()) {   // a good token needs 1 to 3 cycles per byte
+        context_.commandArgs(argc, argv);
+        context_.randReset(fill ? 2 : 0);
+        context_.randSeed(seed);
+        top_ = std::make_unique<Vcosim_top>(&context_);
         top_->start = 0;
-        reset();
-    }
-    ~Hardware() { top_->final(); }
-
-    void reset() {
+        top_->dec_abort = 0;
         top_->rst = 1;
         for (int i = 0; i < 4; ++i) tick();
         top_->rst = 0;
     }
+    ~Hardware() { top_->final(); }
 
-    // Runs one pass and returns its cycles, or 0 if it was aborted: after `abort_at` cycles the decoder is reset.
-    // on_logit(slot, index, value) and on_result(token, logit) are called in the order the hardware emits them.
+    // Runs one pass and returns its cycles, or 0 if it was aborted: after `abort_at` cycles the decoder is reset. The flash reader is
+    // not: resetting it can raise chip select in the middle of a byte, which the flash model rejects. The next seek restarts it anyway.
+    // A second start arrives after `poke_at` cycles, if that is not 0. on_logit(slot, index, value) and on_result(token, logit) are called in the order the hardware emits them.
     template <class F, class G>
-    uint64_t pass(const std::vector<int32_t>& tokens, int count, int position, uint64_t abort_at, F&& on_logit, G&& on_result) {
+    uint64_t pass(const std::vector<int32_t>& tokens, int count, int position, uint64_t abort_at, uint64_t poke_at, F&& on_logit, G&& on_result) {
         uint64_t packed = 0;
         for (std::size_t i = 0; i < tokens.size() && i < 4; ++i) packed |= static_cast<uint64_t>(static_cast<uint16_t>(tokens[i])) << (16 * i);
         top_->tokens = packed;
@@ -71,7 +76,13 @@ public:
         top_->count = static_cast<uint8_t>(~count & 7);
         top_->pos = static_cast<std::remove_reference_t<decltype(top_->pos)>>(~position & (position | 63));
         for (uint64_t cycles = 1; cycles <= limit_ * static_cast<uint64_t>(std::max(count, 1)); ++cycles) {
-            if (cycles == abort_at) { reset(); return 0; }
+            if (cycles == abort_at) {
+                top_->dec_abort = 1;
+                for (int i = 0; i < 4; ++i) tick();
+                top_->dec_abort = 0;
+                return 0;
+            }
+            top_->start = cycles == poke_at;
             tick();
             if (context_.gotFinish()) throw std::runtime_error("the simulation stopped early");
             if (top_->logit_valid) on_logit(static_cast<int>(top_->logit_slot), static_cast<int>(top_->logit_idx), static_cast<int32_t>(top_->logit_val));
@@ -116,7 +127,7 @@ private:
 
     uint64_t now_ = 0;
     VerilatedContext context_;
-    std::unique_ptr<Vcosim_top> top_ = std::make_unique<Vcosim_top>(&context_);
+    std::unique_ptr<Vcosim_top> top_;
     std::vector<uint8_t> image_;
     uint64_t limit_;
     std::size_t at_ = 0;
@@ -148,27 +159,28 @@ Text write_text(utpu::Engine& engine, const std::vector<int32_t>& prompt, int st
 
 int main(int argc, char** argv) try {
     if (argc < 3) throw std::invalid_argument("usage: cosim BUNDLE [name=value...] TOKEN [TOKEN...]");
-    std::map<std::string, std::string> option{{"steps", "1"}, {"context", "64"}, {"tokens", "1"}, {"plan", "full"}, {"texts", "1"}, {"seed", "1"}};
+    std::map<std::string, std::string> option{{"steps", "1"}, {"context", "64"}, {"tokens", "1"}, {"room", "1"}, {"fill", "0"}, {"plan", "full"}, {"texts", "1"}, {"seed", "1"}};
     std::vector<int32_t> prompt;
     for (int i = 2; i < argc; ++i) {
         const std::string item = argv[i];
+        if (item[0] == '+') continue;         // for the simulator itself
         const auto equal = item.find('=');
         if (equal == std::string::npos) prompt.push_back(std::atoi(argv[i]));
         else if (option.count(item.substr(0, equal))) option[item.substr(0, equal)] = item.substr(equal + 1);
         else throw std::invalid_argument("unknown option " + item);
     }
     const auto number = [&](const char* name) { return std::atoi(option[name].c_str()); };
-    const int steps = number("steps"), context = number("context"), most = number("tokens"), texts = number("texts");
+    const int steps = number("steps"), context = number("context"), most = number("tokens"), room_for = number("room"), texts = number("texts");
     const std::string plan = option["plan"];
     const bool mixed = plan == "mixed", reject = plan == "reject";
-    if (prompt.empty() || steps < 1 || steps > context || most < 1 || most > 4 || (!mixed && !reject && plan != "full")) throw std::invalid_argument("bad option");
+    if (prompt.empty() || steps < 1 || steps > context || most < 1 || most > room_for || room_for > 4 || (!mixed && !reject && plan != "full")) throw std::invalid_argument("bad option");
     std::mt19937 random(static_cast<unsigned>(number("seed")));
     const auto below = [&](int n) { return static_cast<int>(random() % static_cast<unsigned>(n)); };
 
     const auto model = std::make_shared<const utpu::Model>(utpu::load_model(argv[1]));
     const int vocab = static_cast<int>(model->p.vocab);
     utpu::Engine writer(model), engine(model);
-    Hardware hardware(read_image(argv[1], static_cast<std::size_t>(model->p.image_bytes)));
+    Hardware hardware(read_image(argv[1], static_cast<std::size_t>(model->p.image_bytes)), argc, argv, number("fill") != 0, number("seed"));
 
     long mismatches = 0, passes = 0, compared = 0, rejected = 0, aborted = 0, repeated = 0, refused = 0;
     uint64_t total = 0, longest = 0, usual = 100000;
@@ -189,7 +201,7 @@ int main(int argc, char** argv) try {
             if (on_text && expected.back() != text.logits[static_cast<std::size_t>(position + i)]) throw std::runtime_error("the engine disagrees with itself after a rejected token");
         }
         std::vector<int> emitted(static_cast<std::size_t>(count)), results;
-        cycles = hardware.pass(tokens, count, position, abort_at,
+        cycles = hardware.pass(tokens, count, position, abort_at, mixed && below(4) == 0 ? 2 + random() % usual : 0,
             [&](int slot, int index, int32_t value) {
                 if (slot >= count) { report(position, "logit for token", slot, count - 1); return; }
                 const auto s = static_cast<std::size_t>(slot);
@@ -224,7 +236,7 @@ int main(int argc, char** argv) try {
     const auto refuse = [&](int count, int position) {
 #ifdef COSIM_PASSES
         long outputs = 0;
-        const uint64_t cycles = hardware.pass({1, 1, 1, 1}, count, position, 0, [&](int, int, int32_t) { ++outputs; }, [&](int, int32_t) { ++outputs; });
+        const uint64_t cycles = hardware.pass({1, 1, 1, 1}, count, position, 0, 0, [&](int, int, int32_t) { ++outputs; }, [&](int, int32_t) { ++outputs; });
         if (outputs != 0 || cycles > 10) report(position, "outputs of a request for " + std::to_string(count) + " tokens", outputs, 0);
         ++refused;
 #else
@@ -233,8 +245,8 @@ int main(int argc, char** argv) try {
     };
     const auto refuse_all = [&] {
         refuse(0, 0);
-        refuse(most + 1, 0);
-        for (int count = 2; count <= most; ++count) refuse(count, context - count + 1);
+        for (int count = room_for + 1; count < 8; ++count) refuse(count, 0);
+        for (int count = 2; count <= room_for; ++count) refuse(count, context - count + 1);
     };
 
     if (mixed) refuse_all();      // the other plans do this last, so that their first pass starts at the same time after reset as in rtl/decode
