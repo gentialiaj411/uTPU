@@ -51,7 +51,7 @@ def test_saved_results_are_complete():
     assert saved["status"] == "pass" and not measured["unconfirmed"]
     assert set(measured["compared"]) == {f"{u} {c}" for u, configs in check.CONFIGS.items() for c in configs}
     assert set(measured["faults"]) == set(check.FAULTS) and all(f["caught"] for f in measured["faults"].values())
-    assert all(d["status"] == "pass" and d["mismatches"] == 0 for d in measured["decoder"].values())
+    assert all(d["status"] == "pass" and d["mismatches"] == 0 for pair in measured["decoder"].values() for d in pair.values())
 
 
 def test_every_fault_in_the_rtl_is_listed():

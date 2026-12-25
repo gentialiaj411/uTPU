@@ -124,7 +124,7 @@ def oracle(sequences, starts):
     return [[None] * s + [(MOST, [1.0] * MOST) for _ in range(s, len(t))] for t, s in zip(sequences, starts)]
 
 
-def totals(table, starts, costs, context, most, threshold, rate, host_cycles, overlap=True):
+def totals(table, starts, costs, context, most, threshold, rate, host_cycles, overlap=True, link=link_cycles):
     """Per prompt: tokens written, cycles taken, passes. most = 0 is ordinary decoding."""
     rows = []
     for text, start in zip(table, starts):
@@ -135,7 +135,7 @@ def totals(table, starts, costs, context, most, threshold, rate, host_cycles, ov
             count = 0
             while count < min(most, len(chance), end - 1 - position) and chance[count] >= threshold:
                 count += 1
-            cycles += costs.cycles(position - 1, count + 1, rate, overlap) + link_cycles(count + 1) + (host_cycles if most else 0)
+            cycles += costs.cycles(position - 1, count + 1, rate, overlap) + link(count + 1) + (host_cycles if most else 0)
             position += min(right, count) + 1
             passes += 1
         rows.append((end - start, cycles, passes))

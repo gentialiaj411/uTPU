@@ -38,5 +38,5 @@ jobs:
         run: |
           cmake -S engine -B build/engine -G Ninja
           cmake --build build/engine
-          python tools/vec2/cosim.py --model 260k --kv-bits 4 --only fast
-          python tools/vec2/cosim.py --model 260k --kv-bits 8 --only fast
+          python tools/engine/cosim.py --model 260k --kv-bits 4 --rtl rtl/decode2
+          python tools/engine/cosim.py --model 260k --kv-bits 8 --rtl rtl/decode2 --parameter KV_SCALE_BITS=32

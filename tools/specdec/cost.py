@@ -114,6 +114,30 @@ class _Pass:
                 self.now = self._load(self.now, size) + compute
 
 
+def fast_costs(vocab: int, extra: list[int], units: dict, feeder: bool = False) -> Costs:
+    """The same model with the fast vector units. `units` is vec2.json["measured"]["units_15m"]: cycles saved, from RTL simulation. RMSNorm: per
+    call. RoPE, SwiGLU and embedding: per number. Attention: per token and all layers, a fixed part, one per block of 16 positions, one per position.
+    feeder: as if the sequencer kept the SwiGLU unit busy, which it does not."""
+    fixed, block, each = units["attention"]
+    saved = [fixed + block * (p // 16 + 1) + each * (p + 1) for p in range(len(extra))]
+    costs = Costs(vocab, extra)
+    costs.extra = [e - (s - saved[0]) for e, s in zip(extra, saved)]
+    costs.vector["attention"] -= saved[0] / LAYERS
+    for name in ("rms_att", "rms_ffn"):
+        costs.vector[name] -= units["rmsnorm"]
+    for name in ("rope_q", "rope_k"):
+        costs.vector[name] -= DIM // 2 * units["rope"]
+    costs.vector["swiglu"] = HIDDEN * units["swiglu_interval"] + 20 if feeder else costs.vector["swiglu"] - HIDDEN * units["swiglu"]
+    costs.final -= units["rmsnorm"]
+    costs.embed -= DIM * units["embed"]
+    return costs
+
+
+def frame_cycles(count: int) -> float:
+    """The link with the new controller: M and m frames also for a single token, because the client uses nothing else on it."""
+    return UART_CYCLES_PER_BYTE * (7 + 2 * count + 15)
+
+
 def link_cycles(count: int) -> float:
     """Serial link for one pass, both ways. Today: T frame 6 bytes, R reply 11. Several tokens: the M and m frames of
     docs/SERIAL_BATCH_PROTOCOL.md, 7 bytes plus two per token out and 15 back."""
