@@ -18,6 +18,8 @@ applied only when `status="ok"` AND the relevant value is present.
 
 import json
 import os
+import sys
+import types
 from pathlib import Path
 
 import numpy as np
@@ -175,6 +177,81 @@ def test_cuda_megakernel_diff_oracle_runner_skips_cleanly_without_cuda():
             assert res.reason
     finally:
         diff_oracle._BACKEND_RUNNERS["cuda_megakernel"] = backend.diff_oracle._cuda_megakernel_runner_stub  # type: ignore[attr-defined]
+
+
+class _FakeDynamicLibNotFoundError(RuntimeError):
+    """Stands in for cuda.pathfinder.DynamicLibNotFoundError."""
+
+
+def _raises(exc):
+    def call(*_args):
+        raise exc
+    return call
+
+
+def _run_with_fake_cuda(monkeypatch, cu_init, nvrtc_create, pathfinder=True):
+    """Run the megakernel backend against a fake cuda-python that imports fine,
+    like the real one on a host without an NVIDIA driver."""
+    cuda = types.ModuleType("cuda")
+    bindings = types.ModuleType("cuda.bindings")
+    driver = types.ModuleType("cuda.bindings.driver")
+    nvrtc = types.ModuleType("cuda.bindings.nvrtc")
+    driver.cuInit = cu_init
+    driver.cuDeviceGetCount = lambda: (0, 1)
+    driver.cuDeviceGet = lambda _ordinal: (0, 0)
+    driver.cuDevicePrimaryCtxRetain = lambda _device: (0, 0)
+    driver.cuCtxSetCurrent = lambda _ctx: 0
+    driver.cuDevicePrimaryCtxRelease = lambda _device: 0
+    nvrtc.nvrtcCreateProgram = nvrtc_create
+    bindings.driver, bindings.nvrtc = driver, nvrtc
+    cuda.bindings = bindings
+    fakes = {"cuda": cuda, "cuda.bindings": bindings, "cuda.bindings.driver": driver, "cuda.bindings.nvrtc": nvrtc}
+    finder = None   # None in sys.modules makes the import fail, as in cuda-python releases without it
+    if pathfinder:
+        finder = types.ModuleType("cuda.pathfinder")
+        finder.DynamicLibNotFoundError = _FakeDynamicLibNotFoundError
+        cuda.pathfinder = finder
+    fakes["cuda.pathfinder"] = finder
+    for name, module in fakes.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    monkeypatch.setitem(diff_oracle._BACKEND_RUNNERS, "cuda_megakernel", backend._diff_oracle_cuda_megakernel_runner)
+    x = np.array([[1.0, 2.0, -1.0, 0.5]], dtype=np.float32)
+    r = np.array([[0.0, 0.25]], dtype=np.float32)
+    return diff_oracle.run_all_backends(_linear_relu_add_graph(), [x, r], backends=("cuda_megakernel",))["cuda_megakernel"]
+
+
+_NO_DRIVER = _FakeDynamicLibNotFoundError('"cuda" is an NVIDIA driver library and can only be found via system search.')
+
+
+@pytest.mark.parametrize(
+    "cu_init, nvrtc_create, pathfinder, reason",
+    [
+        (_raises(_NO_DRIVER), None, True, "NVIDIA driver library"),
+        (_raises(RuntimeError("Failed to dlopen libcuda.so.1")), None, False, "libcuda.so.1"),
+        (lambda _flags: 0, _raises(_FakeDynamicLibNotFoundError("no libnvrtc")), True, "libnvrtc"),
+    ],
+    ids=["driver", "driver-cuda-python-13.0", "nvrtc"],
+)
+def test_cuda_megakernel_skips_when_a_cuda_library_is_missing(monkeypatch, cu_init, nvrtc_create, pathfinder, reason):
+    res = _run_with_fake_cuda(monkeypatch, cu_init, nvrtc_create, pathfinder)
+    assert res.status == "skipped", res.reason
+    assert reason in res.reason
+    assert res.output is None
+
+
+@pytest.mark.parametrize(
+    "cu_init, nvrtc_create",
+    [
+        (_raises(RuntimeError("driver call went wrong")), None),
+        (lambda _flags: 0, _raises(TypeError("bad arguments"))),
+    ],
+    ids=["driver", "nvrtc"],
+)
+def test_cuda_megakernel_reports_other_failures_as_errors(monkeypatch, cu_init, nvrtc_create):
+    """Only a missing library is a reason to skip. Anything else is a bug and must show."""
+    res = _run_with_fake_cuda(monkeypatch, cu_init, nvrtc_create)
+    assert res.status == "error", res.reason
+    assert "driver call went wrong" in res.reason or "bad arguments" in res.reason
 
 
 # ---------------------------------------------------------------------------
