@@ -22,7 +22,7 @@
    "refused_requests": 3,
    "problems": 0,
    "first_problem": null,
-   "seconds": 390.0
+   "seconds": 289.2
   },
   "tiny_room2_fuzz2": {
    "status": "pass",
@@ -44,7 +44,7 @@
    "refused_requests": 3,
    "problems": 0,
    "first_problem": null,
-   "seconds": 255.8
+   "seconds": 303.1
   },
   "tiny_room3_fuzz3": {
    "status": "pass",
@@ -66,7 +66,7 @@
    "refused_requests": 2,
    "problems": 0,
    "first_problem": null,
-   "seconds": 835.2
+   "seconds": 1006.5
   },
   "tiny_room4_fuzz4": {
    "status": "pass",
@@ -88,7 +88,7 @@
    "refused_requests": 1,
    "problems": 0,
    "first_problem": null,
-   "seconds": 587.4
+   "seconds": 896.1
   },
   "tiny_room4_fuzz5": {
    "status": "pass",
@@ -110,7 +110,7 @@
    "refused_requests": 2,
    "problems": 0,
    "first_problem": null,
-   "seconds": 531.8
+   "seconds": 1075.3
   },
   "tiny_room4_fuzz6": {
    "status": "pass",
@@ -124,15 +124,37 @@
    "plan": "fuzz",
    "seed": 6,
    "steps": 59,
-   "passes": 26,
-   "logits_compared": 2220,
+   "passes": 28,
+   "logits_compared": 2479,
    "overwritten_tokens": 35,
-   "aborted_passes": 4,
+   "aborted_passes": 2,
    "second_starts": 10,
    "refused_requests": 3,
    "problems": 0,
    "first_problem": null,
-   "seconds": 304.7
+   "seconds": 638.4
+  },
+  "tiny_old_units": {
+   "status": "pass",
+   "simulator": "Icarus Verilog",
+   "model": "tiny 4",
+   "kv_bits": 4,
+   "flash": "ideal",
+   "context": 20,
+   "room": 4,
+   "tokens_per_pass": 4,
+   "plan": "fuzz",
+   "seed": 9,
+   "steps": 50,
+   "passes": 16,
+   "logits_compared": 1850,
+   "overwritten_tokens": 20,
+   "aborted_passes": 4,
+   "second_starts": 8,
+   "refused_requests": 2,
+   "problems": 0,
+   "first_problem": null,
+   "seconds": 248.8
   },
   "tiny_text_mixed": {
    "status": "pass",
@@ -154,7 +176,7 @@
    "refused_requests": 14,
    "problems": 0,
    "first_problem": null,
-   "seconds": 172.8
+   "seconds": 316.6
   },
   "tiny_text_all_rejected": {
    "status": "pass",
@@ -176,7 +198,7 @@
    "refused_requests": 14,
    "problems": 0,
    "first_problem": null,
-   "seconds": 333.7
+   "seconds": 1134.4
   },
   "260k_mixed": {
    "status": "pass",
@@ -198,30 +220,48 @@
    "refused_requests": 14,
    "problems": 0,
    "first_problem": null,
-   "seconds": 301.0
+   "seconds": 703.5
   }
  },
  "sha256": {
   "rtl/decode2/act_quant.sv": "916aab545215bfea29bea430548be8bcddc81c05ef457a4d37fcfba8ab45b7ba",
   "rtl/decode2/attention.sv": "95f4cf9a9c7eb1c51e31a8c02c0f8a00238eafd13d539748e48c8830f38ed900",
+  "rtl/decode2/attention_fast.sv": "d55d5e8c18e15f326cb1f8fc4034c961dbe2aa9a20951f214f403c413239421a",
   "rtl/decode2/decode_pkg.sv": "456b753141887fd4e98643ef52d930dc1e8adf6325ae4a18b061a18f45d0422d",
   "rtl/decode2/div_const_pipe.sv": "913090e70d71388917e1a2dec5d4f3c959fcdd43204f4701bb4ab72a0f02d51d",
   "rtl/decode2/gemv_unit.sv": "9b94e953c112cdac330ec072ad6ef56fca9367e3c0ec74d7c55c580e534c5d05",
   "rtl/decode2/mul_pipe.sv": "2f6c36c07cc4428811a16aeb2ec6389656c0d3f6c75d4f444da1cc56e456e4b3",
   "rtl/decode2/qspi_reader.sv": "b652152a76be77013c5a87fb2d5b8672b7201a6ad5556aead7df61f7aa19f710",
   "rtl/decode2/rmsnorm.sv": "6fc94cdf038e528036841f927256c683fbc3f54d6143437a0432ea6e0825cbd2",
+  "rtl/decode2/rmsnorm_fast.sv": "8efc504b034189303759f204f4f1f2fa1436b88324a29fe3307793cc3245c413",
+  "rtl/decode2/rne_pipe.sv": "58f8c21c9beedab83c23d1c22ec6a23a28b1c725b97e7975ce014371422bdf24",
   "rtl/decode2/scratch_ram.sv": "860af1c7e2a3122279df36f953d951c9bf1f8aee6473bb418a1dbbc3a55e8374",
   "rtl/decode2/seq_mul.sv": "50a264c50066f9f3e5cfcfd91b15ae6b3863f56941bdb8a805e0f4136836f3ec",
-  "rtl/decode2/top_decode.sv": "24d816559673ed657c62b8cc45c4fc97ba54681b55787381416e5e8825dc2d0e",
+  "rtl/decode2/top_decode.sv": "8db5de7abafc01afd5676767ba8b948677c2b63052216506ae415975245747ac",
   "rtl/decode2/vec_alu.sv": "d30dc1ef6fdbba3a98d311cccd5ac8fa44adb9e548a8c530ce401c425fc4a46e",
-  "tools/engine/passes_icarus.py": "1f3d1aa4ed375274e9cba85494973242b8466c6bd84c252bb8bb17ed84dd657e",
-  "tools/engine/cosim.py": "875fdc89fb80e298c00f67e78d66bbe1447deb3300902ce8f2b6ec8f0daa04c1",
+  "rtl/decode2/vec_alu_fast.sv": "89ef8ab2fdfcbe81ea449b315f82b49611924b1466ed1824187009772601a484",
+  "tools/engine/passes_icarus.py": "7a5c4eeb7760ddb8527501c48884119d36ea33a1147a596cc80cb931d5dcb132",
+  "tools/engine/cosim.py": "a28d8ffa97103f79424e0970911cc9c0a76254cc62534f40b4c1be609e010f03",
   "tools/engine/bundle.py": "121f2bcc4bc1f6d4e3e638f28391253e094dff899bcbcd48d59886c7caeb50ce",
   "tools/decode/pack_decode_image.py": "6b6317bf0fd57bbfa80b9358a4769aa1bf919b23db9407bd26046ac68f3591be",
   "rtl/board/qspi_pad_regs.sv": "e1674ac8ee2918961ae4cc1f78ba3b52b75740a24c740e1d84f612c23f4a857a",
   "tools/decode/tb/qspi_flash_model.sv": "b9215032195e76e37a68fe931888834dc47ed16d4912c48e8d724b0dfaa01858",
   "engine/src/engine.cpp": "2f8c3c89cdfa7282ca86a84f691651c57b7f31533ca6c5a72bc059d9f08a4fa6",
+  "engine/src/engine.hpp": "82e572299ab850018131c22bb5d8ec2dc74fde175b2d47edfba5fcc6da7b2487",
   "engine/src/kernels.cpp": "4506b7361cbb82c155a0fb4dca2c833a754fc4e22f5759ec393aadb99c528818",
-  "engine/src/model.cpp": "b04ab5a74c1a00b4da4b0857eebe4b913d7772bb96c1f232c8eabaebd02fe7dc"
+  "engine/src/kernels.hpp": "cbac2fdf945532ce602a9c0d652192c541a1786215865c671c018336fbc253b4",
+  "engine/src/kernels_avx2.cpp": "e4ca7e4954a68d08efea2e9758766a5edcfad5ccf6baa4f059193e76d0f200b3",
+  "engine/src/kernels_avxvnni.cpp": "db7020c4e86c3f32f5706c155d227b08df4140448f689d96d47cb511843aab7f",
+  "engine/src/kernels_x86.inl": "7b47732ebad840900c64f3a7d70f8651b55ad0bcdf21932803518de2449b0f83",
+  "engine/src/model.cpp": "b04ab5a74c1a00b4da4b0857eebe4b913d7772bb96c1f232c8eabaebd02fe7dc",
+  "engine/src/model.hpp": "a9875a6692c0dd87577f228733149e2302d6161f82b67ea5de95468885830820",
+  "engine/src/thread_pool.cpp": "2a39bb278193ff785b149c64387548ea42e91a816d95ba1030330807f0a36500",
+  "engine/src/thread_pool.hpp": "08ff3c218cda2dbf780a2698bd4652d8cb787c590779f1dec0ce3d4517284aa2",
+  "engine/src/aligned.hpp": "00ee0ce8f93f4b6ac7884c3bcd323b864fc4e5622cf05237e33d5e54acede841",
+  "engine/include/utpu/fixed.hpp": "35479f364547e025bd3a825468966b0683c59a05d40c08c71c3055cdddbe1264",
+  "rtl/decode/luts/exp_q15.mem": "73b05876cbcd2ffa5378ecc2755a1383680ee5bbf0d66d69a26fb368fe3ccb8a",
+  "rtl/decode/luts/sigmoid_q15.mem": "0cd3af815ec1de51081f3d34590a0760496916bf90a868aa178b76e30751844d",
+  "rtl/decode/luts/rope_cs_q15_h8.mem": "19de3e0d6126e4bce857724064a27dbf11d75746b0e70477b6c82044c2a56d7b",
+  "rtl/decode/luts/rope_cs_q15_h48_p128.mem": "1c824e6d26cf7595f96647134236c965b09a819d1f9aff14e9f2edd51527fffb"
  }
 }

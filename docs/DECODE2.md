@@ -70,7 +70,7 @@ the rejection runs exist. A FIFO that stops at its old size gives right answers 
 
 **A second test bench** (`tools/engine/passes_icarus.py`, `bench/results/decode2_icarus.json`) shares neither simulator nor driver code
 with the first, only the C++ engine as the reference. It fuzzes tiny models cut out of the 260K one, with contexts of 9 to 20 tokens and a stream that stalls at random:
-234 passes, 29 aborts, 87 second starts, 19,451 logits, none wrong.
+252 passes, 31 aborts, 21,560 logits, none wrong. Those runs use the fast units, except one with the old ones.
 
 **An independent reviewer** wrote its own fuzzer and found no wrong logit. It did find that an abort cleared `kv_scale_err` while the
 damaged entry stayed in the cache, that a context below 9 hangs, and that two tests proved less than they claimed. All are fixed.

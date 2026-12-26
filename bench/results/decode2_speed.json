@@ -1523,5 +1523,16 @@
    "4": 0.000148
   },
   "share_of_replayed_passes_simulated": 0.153
+ },
+ "made_from": {
+  "bench/results/decode2_check.json": "3b11be73eb43c16d37ab510eaf9832ab8dcd91691916456f655ec1080ad418c3",
+  "bench/results/decode2_step4b_cycles.json": "6b484f3cbaa7dd4d95055dabf209645d0ebfb2af6ec35a3018df7c70ecc93724",
+  "bench/results/decode_position_cycles.json": "105e872e2ca106a349999a1dd943bcc19ce1164be02fc7e9bcad7da6476f1135",
+  "bench/results/specdec_written_prompts.json": "531edf7aaa0ae7d57ef92d33690982165498f8bfe79eba4db52c26dc9272f2f0",
+  "bench/results/vec2.json": "89ec64d18e94ee0b75114cdbcd112486f7ce6d46739b0e74979f9c9b61d6833c",
+  "tools/specdec/cost.py": "07bfbbe9506c4c7fc4c724bfc5c7fff6739898bfc2760fadd35454a0874f2c7f",
+  "tools/specdec/drafters.py": "dfcf23217830a4a9d30e967bda7fbb7b0587a89eee6d2c7aeafda52fbcd60d67",
+  "tools/specdec/measured.py": "32dea57d388c0111f2136a6135d2ff4cdc6aac9f82ed52ec87c36a430d67cdf2",
+  "tools/specdec/study.py": "e9a24204f55e05f3307d5e4543242f35adf0b0fb828f16a4ce7f260c82efad6e"
  }
 }
