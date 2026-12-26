@@ -1,5 +1,8 @@
 # Memory budget for several tokens per pass
 
+**This page was written before the hardware.** With the faster vector units built since, the speed is 1.91x and 1.80x, and Yosys counts 73 block
+RAMs for the whole joined design: see [DECODE2.md](DECODE2.md) and [JOINED.md](JOINED.md).
+
 **Recommendation: four tokens per pass, the full 128-token context, one tile buffer and a 16 KiB flash FIFO. Estimated 71 of 75
 block RAMs, 4 free.** That is about 1.55x today's speed on story openings and 1.48x on other prompts (calculated).
 

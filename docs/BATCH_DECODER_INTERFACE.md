@@ -109,11 +109,11 @@ The PC's own client (`board_client.cpp`, `speculative.cpp`, unchanged) wrote tex
 - Random bytes give the same replies as `sim_board.cpp`, within 1 bit time. `T`, `S`, `V` and `X` behave as in `board_ctrl.sv`.
 - 35 planted faults, each caught by a failed check. Crashes and timeouts do not count.
 
-The decoder is a stand-in in all of this. The tests with the real one are in [DECODE2.md](DECODE2.md).
+The decoder is a stand-in in all of this. The tests with the real one are in [JOINED.md](JOINED.md).
 
-## Connecting today's decoder
+## Connecting a decoder
 
-`top_decode` with one token per pass fits with `MAX_COUNT` = 1: `res_valid` and `dec_done` are its `done`, and `res_token` is its `token_out`. `res_logit`
+`rtl/board2/joined_core.sv` connects the second decoder ([JOINED.md](JOINED.md)). The first one, `rtl/decode/top_decode`, with one token per pass fits with `MAX_COUNT` = 1: `res_valid` and `dec_done` are its `done`, and `res_token` is its `token_out`. `res_logit`
 needs the highest logit, which `top_decode` keeps but does not bring out.
 
 ## Time limits

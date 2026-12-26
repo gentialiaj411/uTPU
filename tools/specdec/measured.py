@@ -63,6 +63,10 @@ def main() -> None:
     models = {"old_units": Costs(8192, extra), "fast_units": fast_costs(8192, extra, read("vec2.json")["measured"]["units_15m"])}
     simulated = {"old_units": measured_passes(read("decode2_step4b_cycles.json")["passes_15m"]), "fast_units": measured_passes(read("decode2_check.json")["passes_15m"])}
     timing = {units: Measured(models[units], simulated[units]) for units in models}
+    for units, measured in timing.items():
+        worst = max(abs(e) / models[units].cycles(p, c, 0.5, False, NEW_FIFO) for c, rows in measured.errors.items() for p, e in rows)
+        if worst > 0.02:
+            raise SystemExit(f"{units}: a simulated pass differs by {worst:.0%} from the model. Are the saved cycles from this design?")
 
     class Model:                                  # the prediction for the second design, or today's design with its 4 KiB FIFO
         def __init__(self, costs, fifo): self.costs, self.fifo = costs, fifo
@@ -95,12 +99,14 @@ def main() -> None:
                 predicted = study.totals(table, first, costs=Model(models[units], NEW_FIFO), threshold=limit, **settings)
                 link = study.totals(table, first, costs=Nothing(), threshold=limit, **(settings | dict(host_cycles=0.0)))[:, 1].sum()
                 alone = study.totals(blank, first, costs=measured, **one, link=frame_cycles)
+                small_fifo = study.totals(table, first, costs=Model(models[units], FIFO), threshold=limit, **settings)
                 nothing = lambda count: 0.0                                                    # noqa: E731
                 decoder = [study.totals(table, first, costs=measured, threshold=limit, **(settings | dict(host_cycles=0.0, link=nothing))),
                            study.totals(blank, first, costs=Model(first_design, FIFO), **one, link=nothing)]
                 written_tokens, ms = run[:, 0].sum(), 1000 / CLOCK
                 row = study.speedup(run, today) | {
-                    "speedup_predicted_by_the_model": study.speedup(predicted, today)["speedup"], "speedup_of_the_decoder_alone": study.speedup(*decoder)["speedup"],
+                    "speedup_predicted_by_the_model": study.speedup(predicted, today)["speedup"], "speedup_with_a_4_kib_fifo_by_the_model": study.speedup(small_fifo, today)["speedup"],
+                    "speedup_of_the_decoder_alone": study.speedup(*decoder)["speedup"],
                     "against_the_same_design_with_one_token_per_pass": study.speedup(run, alone)["speedup"],
                     "tokens_per_pass": round(float(written_tokens / run[:, 2].sum()), 3), "tokens_per_second": round(float(CLOCK * written_tokens / run[:, 1].sum()), 2),
                     "ms_per_token": {"all": round(float(run[:, 1].sum() / written_tokens * ms), 2), "decoder": round(float(decoder[0][:, 1].sum() / written_tokens * ms), 2),
@@ -112,6 +118,8 @@ def main() -> None:
         alone_rows = {name: study.speedup(study.totals(study.oracle(texts, first), first, costs=measured, **one, link=frame_cycles),
                                           study.totals(study.oracle(texts, first), first, costs=Model(first_design, FIFO), **one)) for name, (_, texts, first) in sets.items()}
         out[units]["1 token"] = alone_rows
+        out[units]["1 token, 4 KiB FIFO, by the model"] = {name: study.speedup(study.totals(study.oracle(texts, first), first, costs=Model(models[units], FIFO), **one, link=frame_cycles),
+                                                           study.totals(study.oracle(texts, first), first, costs=Model(first_design, FIFO), **one))["speedup"] for name, (_, texts, first) in sets.items()}
     result = {"label": "Calculated from RTL simulation cycles. Serial line and PC time included, USB delay not. Compared with the first design (rtl/decode) at one token per pass",
               "context": CONTEXT, "columns": "position, tokens, simulated cycles, cycles the model gives", "speed": out}
     for units, measured in timing.items():

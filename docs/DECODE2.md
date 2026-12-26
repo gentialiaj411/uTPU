@@ -27,9 +27,7 @@ the PC keeps the guesses that match ([study](SPECDEC_STUDY.md)).
 | `kv_scale_err` | A KV scale did not fit its 24 bits. Survives an abort, clears when a text starts at position 0 |
 | `rst` | Also aborts a pass. The KV cache stays, so the pass can be repeated from the same `pos` |
 
-**Connecting the serial controller (`rtl/board2`):** requests and results match its interface document. Two things to know:
-`logit_valid` rises for every token, so connect `logit_valid && logit_slot == 0` if only the first token's logits are wanted. And an
-abort should reset the decoder but not the flash reader ([known issues](KNOWN_ISSUES.md)).
+**The serial controller and the flash reader are joined to it in `rtl/board2/joined_core.sv`** ([JOINED.md](JOINED.md)).
 
 ## Other changes from the first design
 
@@ -38,6 +36,7 @@ abort should reset the decoder but not the flash reader ([known issues](KNOWN_IS
 | Declarations moved up, enum casts made explicit | `top_decode.sv`, `vec_alu.sv`, `attention.sv` | Icarus 13 and Yosys refuse the first design |
 | Flash FIFO of 16 KiB instead of 4 (`FIFO_DEPTH`) | `top_decode.sv` | The flash keeps loading weights during vector work |
 | Intermediate vectors share space: 1,824 words per token instead of 3,264 | `sa` in `top_decode.sv`, `scratch_ram.sv` | Saves about 2 block RAMs with one token, more with several |
+| Pipelined vector units ([VEC2.md](VEC2.md)); `FAST_UNITS=0` selects the first design's | `attention_fast.sv`, `rmsnorm_fast.sv`, `vec_alu_fast.sv` | One number per cycle instead of one every several cycles |
 | KV scales stored in 24 bits (`KV_SCALE_BITS`) | `attention.sv` | A cache word is then 216 bits, exactly three block RAM slices. Saves 2.5 |
 
 ## Checked in simulation
@@ -48,25 +47,22 @@ timed flash chip model, about half a byte per cycle.
 
 | run | passes | tokens rejected | passes aborted | logits compared | wrong |
 |---|---:|---:|---:|---:|---:|
-| 260K, whole 64-token context, 1 token per pass, ideal stream | 64 | 0 | 0 | 32,768 | 0 |
-| the same behind the flash model | 64 | 0 | 0 | 32,768 | 0 |
-| 2 tokens per pass, flash model | 32 | 0 | 0 | 32,768 | 0 |
-| 3 tokens per pass, flash model | 22 | 0 | 0 | 32,768 | 0 |
-| 4 tokens per pass, flash model | 16 | 0 | 0 | 32,768 | 0 |
-| 4 tokens per pass, ideal stream | 16 | 0 | 0 | 32,768 | 0 |
+| 260K, whole 64-token context, 1 token per pass, flash model | 64 | 0 | 0 | 32,768 | 0 |
+| 2, 3 and 4 tokens per pass, flash model | 70 | 0 | 0 | 98,304 | 0 |
+| Designs built for 1, 2, 3 and 4 tokens, ideal stream or flash model | 441 | 83 | 37 | 403,952 | 0 |
 | 2, 3 and 4 tokens per pass, all rejected, flash model | 187 | 358 | 0 | 281,600 | 0 |
-| Mixed, up to 4 tokens, 3 seeds of 4 texts, flash model | 426 | 264 | 24 | 631,840 | 0 |
-| Mixed, designs built for 2 and for 3 tokens, flash model | 275 | 83 | 32 | 275,776 | 0 |
-| Mixed, memories filled with random values, ideal stream | 259 | 88 | 25 | 278,016 | 0 |
+| Mixed, up to 4 tokens, 3 seeds, flash model | 426 | 264 | 28 | 628,112 | 0 |
+| Mixed, memories filled with random values, ideal stream | 259 | 88 | 28 | 274,416 | 0 |
 | **15M, whole 128-token context, 4 tokens per pass, flash model** | 32 | 0 | 0 | 1,048,576 | 0 |
-| 15M, mixed over the whole context, flash model | 66 | 43 | 8 | 1,636,416 | 0 |
+| 15M, mixed over the whole context, flash model | 66 | 43 | 8 | 1,673,712 | 0 |
 | 15M, 4 positions, 1 token per pass, flash model | 4 | 0 | 0 | 32,768 | 0 |
+| The first design's units, 260K and 15M, flash model | 221 | 93 | 9 | 417,584 | 0 |
 
 - **Mixed** runs use random sizes, wrong guesses, repeated passes, passes aborted by a reset, and a second `start` during a pass.
 - **All rejected** runs guess wrong every time, so every pass but the last is followed by one that overwrites its guesses.
 - Contexts end with a partial pass where the size does not divide them (3 tokens into 64 leaves 1). Requests past the end are refused.
 
-**One token per pass takes exactly as long as in step 4a:** the same cycles at all 64 positions of the 260K model with both streams, and at the 4 positions of the 15M model.
+**With the first design's units every pass takes exactly the cycles it took before the fast units existed.** So the parameter really selects them.
 
 **Planted faults: 27 of 27 caught**, among them swapped tokens, old KV entries kept after a rejection, tokens sharing memory, and
 `xb_placed_over_x`, which Windows had blocked in step 4a. The two "old KV" faults do not show when every guess is right, which is why
@@ -86,26 +82,31 @@ a word that another buffer has taken, a write outside the token's own space, a F
 
 15M model with 8,192 tokens of vocabulary, flash model, from `tools/specdec/measured.py` (`bench/results/decode2_speed.json`):
 
-| most tokens per pass | tokens kept per pass | predicted speedup | **from measured cycles** | on 40 other prompts |
+| most tokens per pass | tokens kept per pass | first design's units | **fast units** | fast units, 40 other prompts |
 |---:|---:|---:|---:|---:|
-| 2 | 1.488 | 1.411x | 1.412x | 1.374x |
-| 3 | 1.692 | 1.525x | 1.525x | 1.463x |
-| **4** | **1.757** | **1.554x** | **1.555x** | **1.477x** |
+| 1 | 1 | 1.03x | 1.08x | 1.08x |
+| 2 | 1.488 | 1.41x | 1.59x | 1.55x |
+| 3 | 1.726 | 1.52x | 1.82x | 1.74x |
+| **4** | **1.839** | 1.55x | **1.91x** | **1.80x** |
+
+Where the time goes with four tokens per pass and the fast units, in milliseconds per token at 50 MHz:
+
+| | decoder | serial line | PC | together | first design |
+|---|---:|---:|---:|---:|---:|
+| story openings | 150.12 | 1.4 | 0.04 | 151.56 | 288.71 |
+| other prompts | 159.36 | 1.48 | 0.04 | 160.89 | 288.87 |
 
 - **What is measured and what is not.** Pass times are clock cycles from RTL simulation. Tokens kept per pass come from the study's replay of
-  real guesses. The speedup is calculated from both, with link and PC time included and USB delay left out. No board was involved.
+  real guesses. The speedup is calculated from both. The PC's time was measured. The serial line is counted from the frames' lengths, and the USB adapter's delay is
+  left out. No board was involved.
 - **The comparison is with the first design at one token per pass.** Its times come from the study's cycle model, which was within 0.01% of the
   simulation at the four positions step 4a compared. Later positions rest on
-  an earlier simulation of all 128 with an ideal stream. Against the second design at one token per pass the gain is 1.511x.
-- **97 different passes were simulated.** Those are 13% of the passes in the replay. The rest use the model plus the measured error, which is
-  safe because the error is the same at every position.
-- **There is almost no gap, and it is explained.** The model is at most 0.075% too slow. It charged two cycles per number for RMSNorm, but later
-  tokens reuse the weights and need one: 288 numbers x 13 norms = 3,744 cycles less per extra token. Every pass also spends about 595
-  cycles on flash seeks that the model leaves out.
-- **One pass of four tokens costs 14.6 M cycles at the start of a text and 20.7 M at the end,** against 13.2 M and 14.7 M for one token. The
-  growth is attention, once per token. The whole context takes 565.0 M cycles (565.3 M predicted).
-- **Later in the text the vector units are the limit, not the flash.** Over the whole context the FIFO is full for 25% of the cycles. Faster
-  attention and RMSNorm units (step 4c) help exactly there.
+  an earlier simulation of all 128 with an ideal stream. Against this same design at one token per pass the gain is 1.76x.
+- **97 different passes were simulated**, 15% of the passes in the replay. The rest use the cycle model, which was at most 0.02% away from any
+  simulated pass.
+- **A pass of four tokens now costs 13.6 M cycles at the start of a text and 14.1 M at the end.** With the first design's units it was 14.6 M and
+  20.7 M. The whole context takes 442.7 M cycles instead of 565.0 M.
+- **The flash is the limit again.** Four tokens cost 5% more than one (1.839 kept), so better guesses would now pay almost in full.
 
 Step 4a on its own (16 KiB FIFO, one token per pass) gave 1.0255x at positions 0 to 3, where 1.0256x was predicted. On the 260K model it
 gave 1.115x, because that model does more vector work per weight byte.
@@ -119,12 +120,15 @@ Yosys, synthesis only (`tools/engine/yosys_count.py`), 15M model with a 128-toke
 | First design, Vivado (placed and routed) | 20,300 | 9,221 | 73 | 67 |
 | First design, Yosys | 21,163 | 13,995 | 106 | 69.5 |
 | Second design, one token, Yosys | 21,146 | 14,068 | 105 | 68.5 |
-| **Second design, four tokens, Yosys** | **22,157** | **14,246** | **105** | **74.5** |
+| Second design, four tokens, first design's units, Yosys | 22,157 | 14,246 | 105 | 74.5 |
+| **Second design, four tokens, fast units, Yosys** | **21,961** | **13,033** | **92** | **73** |
+| the same with serial controller and flash reader (joined), Yosys | 22,804 | 13,579 | 92 | 73 |
 
-- **74.5 is below the chip's 75, so the fallback (a 4 KiB FIFO) is not used.** It is close. Whether the design fits needs Vivado.
+- **73 is below the chip's 75, so the fallback (a 4 KiB FIFO, 70) is not used.** It is close. Whether the design fits needs Vivado.
+- **The fast units save 1.5 block RAMs, 13 DSPs and about 200 LUTs.** Nobody has checked their clock speed.
 - **Yosys is good enough for block RAMs and LUTs, not for DSPs or flip-flops.** It counts 2.5 more block RAMs than Vivado on the first
   design. It puts the position (RoPE) table in block RAM (3), which Vivado builds from LUTs, and packs the old scratch half a block tighter.
-- **On Vivado's scale four tokens should need about 71 blocks, the [budget](SPECDEC_MEMORY_BUDGET.md)'s number.** One token should need
+- **On Vivado's scale four tokens should need about 71 blocks, the [budget](SPECDEC_MEMORY_BUDGET.md)'s number, or 69.5 with the fast units.** One token should need
   65.5: 67, less 2.5 (KV scales), less 2 (scratch), plus 3 (FIFO). Memory for four adds 5.5, or 6 in Yosys, which spends a whole block on
   the last scratch bank where Vivado can use half.
 - **The control logic for several tokens costs about 125 LUTs and no block RAM.** Yosys counted 22,032 LUTs when only the memories were

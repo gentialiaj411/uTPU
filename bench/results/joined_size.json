@@ -1,0 +1,83 @@
+{
+ "label": "Yosys 0.72, synthesis only, tools/engine/yosys_count.py. Not Vivado: LUTs can be 20% off, DSPs and flip-flops more. joined = rtl/board2/joined_core.sv, without clock and pads",
+ "chip": {
+  "lut": 32600,
+  "dsp": 120,
+  "bram36": 75
+ },
+ "rows": [
+  {
+   "rtl": "decode2",
+   "model": "15m",
+   "parameters": [
+    "TOKENS=4"
+   ],
+   "defines": [],
+   "lut": 21961,
+   "ff": 13033,
+   "dsp": 92,
+   "bram36": 73.0
+  },
+  {
+   "rtl": "joined",
+   "parameters": [],
+   "lut": 22804,
+   "ff": 13579,
+   "dsp": 92,
+   "bram36": 73.0
+  },
+  {
+   "rtl": "joined",
+   "parameters": [
+    "FIFO_DEPTH=4096"
+   ],
+   "lut": 22739,
+   "ff": 13573,
+   "dsp": 92,
+   "bram36": 70.0
+  },
+  {
+   "rtl": "joined",
+   "parameters": [
+    "TOKENS=3",
+    "FIFO_DEPTH=4096"
+   ],
+   "lut": 22438,
+   "ff": 13491,
+   "dsp": 92,
+   "bram36": 68.0
+  },
+  {
+   "rtl": "joined",
+   "parameters": [
+    "TOKENS=2",
+    "FIFO_DEPTH=4096"
+   ],
+   "lut": 22152,
+   "ff": 13433,
+   "dsp": 92,
+   "bram36": 66.0
+  },
+  {
+   "rtl": "joined",
+   "parameters": [
+    "TOKENS=1",
+    "FIFO_DEPTH=4096"
+   ],
+   "lut": 21839,
+   "ff": 13395,
+   "dsp": 92,
+   "bram36": 64.0
+  },
+  {
+   "rtl": "joined",
+   "parameters": [
+    "FAST_UNITS=0"
+   ],
+   "lut": 23038,
+   "ff": 14801,
+   "dsp": 105,
+   "bram36": 74.5
+  }
+ ]
+}
