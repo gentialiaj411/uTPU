@@ -25,19 +25,47 @@ PC: board_client.cpp ── serial line ── batch_ctrl ── top_decode ─�
 is simulated bit by bit, the real controller, decoder and reader, and the timed flash chip model. Every text must equal the C++ engine's.
 Results: `bench/results/system_sim.json`.
 
-@TABLE@
+| build | what | texts | passes | wrong guesses | line faults | aborts | resets | stopped | **wrong texts** |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `fast_260k` | fast units, 4 tokens | 60 | 1,356 | 308 | 257 | 47 | 15 | 0 | 0 |
+| `old_units_260k` | first design's units | 12 | 285 | 80 | 0 | 0 | 0 | 0 | 0 |
+| `one_token_260k` | built for 1 token | 10 | 359 | 0 | 105 | 0 | 2 | 0 | 0 |
+| `two_tokens_260k` | built for 2 tokens | 12 | 351 | 21 | 82 | 0 | 2 | 0 | 0 |
+| `three_tokens_260k` | built for 3 tokens | 14 | 367 | 57 | 54 | 0 | 2 | 0 | 0 |
+| `small_fifo_260k` | 4 KiB FIFO | 12 | 330 | 73 | 13 | 10 | 3 | 0 | 0 |
+| `narrow_scales_260k` | KV scales with too few bits | 6 | 39 | 0 | 0 | 0 | 0 | 6 | 0 |
+| `random_aborts_260k` | passes ended at random moments | 12 | 470 | 59 | 0 | 219 | 0 | 3 | 0 |
+| `real_clock_260k` | the board's clock and serial speed | 12 | 285 | 80 | 0 | 0 | 0 | 0 | 0 |
+| `story_15m` | **15M model, real prompts, real guess table, real clock** | 2 | 132 | 131 | 0 | 0 | 0 | 0 | 0 |
+| together | | 152 | 3,974 | 809 | 511 | 276 | 24 | 9 | 0 |
 
 - Most runs use a serial line with 8 clocks per bit instead of 50. That shortens the time limits, not the decoder's work.
   `real_clock_260k` and `story_15m` use the board's real numbers.
 - **Line faults:** bytes changed, lost, added or cut off, in both directions. **Aborts:** weight streams that stop or lose bytes, and resets.
 - "Stopped" texts end with an error message on the PC. A wrong text is never acceptable, a stopped one is.
 - `narrow_scales_260k` stores KV scales in too few bits on purpose. Some passes work before error 0A arrives at the PC and stops the text.
+- **The two 15M stories took 14.3 s for 123 tokens and 21.9 s for 119, in simulated time at 50 MHz,** 0.13 and 0.19 s of it outside the decoder. The first
+  opens like a TinyStories story, so more guesses were right. Two texts are no average: for that see [DECODE2.md](DECODE2.md).
 - **`random_aborts_260k` ends passes at random moments,** often within a few clocks of their natural end. In the other builds an abort only meets
   a decoder that has long been waiting for weights.
 
 **Planted faults.** Each connection fault is switched on alone. It must change a signal, and a test must then fail:
 
-@FAULTS@
+| fault | caught by |
+|---|---|
+| 1. an abort does not reset the decoder | `aborts` |
+| 2. an abort also resets the flash reader | `aborts` |
+| 3. every token's logits reach the controller | `clean`, by a rule built into the simulation |
+| 4. the image's place in the flash is not added | `clean` |
+| 5. the KV scale error is not connected | `scale` |
+| 6. the controller never gets the flash pins | `in_a_row` |
+| 7. the flash's answer is read from the wrong pin | `in_a_row` |
+| 8. the tokens of a pass are in the wrong slots | `clean` |
+| 9. the top bit of the position is lost | `clean` |
+| 10. the number of tokens is not passed on | `clean` |
+| 11. the reset button does not reset the decoder | `aborts` |
+| 12. the flash reader is never told to wait | `clean` |
+| 13. results arrive one clock late | `clean` |
 
 Fault 3 shows only in a rule built into the simulation: a T frame has one token, so the extra logits could not change an answer today. The rule
 is there for the day that changes.

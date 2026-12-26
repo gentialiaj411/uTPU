@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at_utc": "2026-12-25T16:32:09.772280+00:00",
-    "artifact_count": 129,
+    "generated_at_utc": "2026-12-26T03:15:36.261854+00:00",
+    "artifact_count": 132,
     "claim_count": 86,
     "artifacts": [
       "bench/results/_buffer_resident_fashion_rtl20.json",
@@ -35,6 +35,7 @@
       "bench/results/decode2_icarus.json",
       "bench/results/decode2_speed.json",
       "bench/results/decode2_step4a_cycles.json",
+      "bench/results/decode2_step4b_cycles.json",
       "bench/results/decode_act_quant_rtl.json",
       "bench/results/decode_attention15_rtl.json",
       "bench/results/decode_attention_rtl.json",
@@ -70,6 +71,7 @@
       "bench/results/gptq_sanity.json",
       "bench/results/int4_study.json",
       "bench/results/isa_opcode_audit.json",
+      "bench/results/joined_size.json",
       "bench/results/latency_determinism.json",
       "bench/results/latency_determinism_vs_gpu.json",
       "bench/results/learned_cost_model_comparison.json",
@@ -113,6 +115,7 @@
       "bench/results/steady_state_attribution.json",
       "bench/results/stream_pack.json",
       "bench/results/superopt_payoff.json",
+      "bench/results/system_sim.json",
       "bench/results/systolic_characterization.json",
       "bench/results/tiling_correctness.json",
       "bench/results/timing_closure_sweep.json",

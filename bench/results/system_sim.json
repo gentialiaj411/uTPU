@@ -1,0 +1,1223 @@
+{
+  "status": "pass",
+  "simulated": "RTL in Verilator with the flash model and a simulated serial line. No board, no Vivado.",
+  "sources": {
+    "rtl/decode2/decode_pkg.sv": "feb1c78dda92aed8916291d0560d96b0c64507922f811b2c11ed0590506bc01d",
+    "rtl/decode2/scratch_ram.sv": "23db591ddf1d4405b4ededbc41337ecd29d9530a2c246d08d2d95f6c8cabec4d",
+    "rtl/decode2/rne_pipe.sv": "dacd8927c2ac8a531576b7d03e1f9e98718dd090844c67c4d048ae0ac51edc41",
+    "rtl/decode2/rmsnorm_fast.sv": "23e171339dd3166cffef307dc344ab85bdfb381ac6bfeea205b288dfc1f1d75e",
+    "rtl/decode2/vec_alu_fast.sv": "b8ce53b84e70f624c8202ff312842b174b0315e1dac1ae702c0c7f67341f1268",
+    "rtl/decode2/attention_fast.sv": "49b49bec21eabce2e64410051197f4bf6d591af46b2fcc2307fc12182a4a8886",
+    "rtl/decode2/seq_mul.sv": "f9aadb368b2fbb784a01e4f771165320bcb75dd04c2a50f8c168be7ff9c38b2d",
+    "rtl/decode2/mul_pipe.sv": "635d879b52692ca6c35f579e00a9bc45af2d20ee00c2f486ec52fd528789086d",
+    "rtl/decode2/div_const_pipe.sv": "a879eeb669a1e37c5ddc9c67b4b73b38a04b416f805884cc981fe5d56ef4eb7c",
+    "rtl/decode2/gemv_unit.sv": "428ba02cbd61fbe1742cc7f4e28efcdc4dd1aad2cecb63167ac200e7764491bc",
+    "rtl/decode2/act_quant.sv": "ba7a58c2d414fea72e239718a8ae438ff54a489260af31978b416625c9e37c44",
+    "rtl/decode2/rmsnorm.sv": "a7b60b01f7e7100b03eaf9008d98eb1dceebc85950a80b645f21f2e8c75bc077",
+    "rtl/decode2/vec_alu.sv": "3b27afbcee0445c76de94bac5d1ab6707a0df06b611b0a8936be1f154bed967b",
+    "rtl/decode2/attention.sv": "ff50e212ab7b7aebeccc712ccd2debc6cab9d2c8a02defe5da549a52e57989b2",
+    "rtl/decode2/top_decode.sv": "a156ce359733a268b1117ecbc62c1f804f49378e4e0b10498c180b3b12218d5b",
+    "rtl/decode2/qspi_reader.sv": "c46d66cb17c9d0423a740bb41732e3059623b604bb23d79b58e7352cc2e3f6c5",
+    "rtl/board/uart_rx.sv": "5c49019524ef282374eeb148d296b16eb19be003b823870abf8a5d11303aba17",
+    "rtl/board/uart_tx.sv": "1947759999bcfee390fd02ae820f1ed708b1ecfa67bf38f5879dc7ef81d13360",
+    "rtl/board/qspi_pad_regs.sv": "a2a288b8ac3f45f278a4b0f825b379a672667e3d1ccee2da88b0f9611551bdbe",
+    "rtl/board2/batch_ctrl.sv": "f33240515837ccb00adb36d969d845059b9ee4097ad6a14dd434a8ffb4e74382",
+    "rtl/board2/batch_board_core.sv": "a3294ee6d6bbc5aebcefe00aaf546688bcc0751d216791257244a736fbb4b5b4",
+    "rtl/board2/joined_core.sv": "3078be18613058356d385f084a5192eccbaf903dfd511adb9f0c838ceb3e7f22",
+    "tools/decode/tb/qspi_flash_model.sv": "fd704a452cf68283c3bbb0c6659940d4ef13600f0121416e02b752ebc475ccb1",
+    "tools/board2/sim/system_tb.sv": "07e3505730eaabcf2c6f3fe27d3d41c6884d135605844090580d10dd61eece3c",
+    "tools/board2/sim/system_test.cpp": "c994d1c233c1e1ad122ff25c6d0586ff4bdbb5e224e0b9dd736e983e466bd446",
+    "tools/board2/sim/serial_line.hpp": "fda586e515508f2bd3f32c5fcf3bc2cf12d886e6a41ba86d35c387f0e9698a95",
+    "engine/src/board_client.cpp": "7fe6c69ac063aeaf30def5b850d4d2fe5fbeed1def5c53b654e24de72ee56ccc",
+    "engine/src/speculative.cpp": "b7ef928f870cc75debe3357ec7d8eb891683374cc7100ff8523d6daa5001b59e",
+    "engine/src/protocol.hpp": "10e6637a080eba3d3a9e504efb2cc7ee48b8fb6a8889c51224f2a77e46612d07",
+    "engine/src/aligned.hpp": "4d998bb4af36ad693535992fc2d733fafe57703d1aad1d9e40d4db0edcd086e0",
+    "engine/src/board_client.hpp": "8d34ecf1e82993bbb2aaf05e73fd00f6709df099fc6f7fb95d0158f78d6a4f83",
+    "engine/src/connection.hpp": "8a2a1c104c557389b7cb7730fc5b317babbc379f15e1a80cc79321d56f8e49ef",
+    "engine/src/drafter.cpp": "14c44bbc650937c779cb37c4f47961c2070f78486d889fe99450658575d04982",
+    "engine/src/drafter.hpp": "021ef7e093d207533720637192c33811b50e85a551517b293e4cb49baa1d3c70",
+    "engine/src/engine.cpp": "0a613affa5556b2bac2a7de1887b6678c43a97025df2cc774b7a854f59caf797",
+    "engine/src/engine.hpp": "d151a982f5e51370e58dea1c64ac7d2f176aa7bc6e2b153c213b329f1428bd77",
+    "engine/src/kernels.cpp": "1d1b57e2aaa66aa8df07ed0d067a4e134a38a90428cc212f787c73e365f44913",
+    "engine/src/kernels.hpp": "7f8ff2100c08ae36f0040c9daf8254e1b390e04eec0ca09fa42695c97be93b12",
+    "engine/src/kernels_avx2.cpp": "aaa17bd68c6008c73e47550e74455c4f2ffc7a465292a4b38125854f8e42927c",
+    "engine/src/kernels_avxvnni.cpp": "68b8bbd96240d02fe5083bada28f751bf72f27fbabdca25f18fb8e01c5959ce5",
+    "engine/src/kernels_x86.inl": "b5444f2984ffb18d23f8e48cd4ef671f8b42ead057b0ca71d7bf09ed3fc7f12a",
+    "engine/src/model.cpp": "447ae16eaff75dc651cce6fabe1ebd3012ddcf863e2f2868c52b3e984be63cd0",
+    "engine/src/model.hpp": "c49b6ad5ff9e05ff92e3b9c42f9cb6acbb223317a82743749f867bd248abbd59",
+    "engine/src/serial_port.cpp": "4029dfb5f6a73ebde6a6301d3158832a01b8f8da1608f4ccb3fd83ecc5a53256",
+    "engine/src/serial_port.hpp": "3be8dfd2ecbc76fa1c9b698d113ed7b8eb37876036c567445aeecf849d9ea47c",
+    "engine/src/sim_board.cpp": "e5aa03139db447cea70843e320cf06e789fdae684138a2d48e6bf3d263e852ff",
+    "engine/src/sim_board.hpp": "e2d7202d62279f847769a0d3f54f1cf27eb142a6ea92d87bbb78d18c8aa2cfc3",
+    "engine/src/speculative.hpp": "02e32e1c6027718afa7ef167b0d1e9af376fa08450b11536599f38e28c8a56be",
+    "engine/src/thread_pool.cpp": "03c1a38e60a436297c67f800f6266ca6c4eb49b047de24c30153e6c3f83c2e42",
+    "engine/src/thread_pool.hpp": "d6cc4e2531dc82ddaffb9f7ff0eff5c758936d8d7a3c6ae00eb8bd9c0737c6e0",
+    "engine/src/vocabulary.cpp": "225949cb2e7bc67f996f8ea418bbcfa9a01a58e9cfaa0536aba70fbd9102a1b1",
+    "engine/src/vocabulary.hpp": "a367807031f8f3f8cf5882c9ea694af1b73146919912cf64359bb566f1a26e2a",
+    "engine/include/utpu/fixed.hpp": "deff22efc0b20a56a1c09575c36b420f3ccb32af400c51bc4443a81a90b18944",
+    "tools/engine/bundle.py": "8189049ceaac6d40a9ac2f63f0d482458ac0a0f0a8d8d7e638c0cd28210b63cd",
+    "tools/engine/cosim.py": "288f8e738880476db1781b0c7a7c67dc91e7349253c2a9d52ce30b589dc2a3f0",
+    "tools/decode/pack_decode_image.py": "525ab2e8a4c588a7d92ecc330bf98aa4420092607ec8237b5108bd78507d09b7"
+  },
+  "verilator": "Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261112",
+  "builds": {
+    "fast_260k": {
+      "model": "260k",
+      "parameters": {},
+      "status": "pass",
+      "groups": {
+        "clean": {
+          "checks": 7,
+          "failures": 0
+        },
+        "in_a_row": {
+          "checks": 25,
+          "failures": 0
+        },
+        "faults": {
+          "checks": 3,
+          "failures": 0
+        },
+        "aborts": {
+          "checks": 4,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 6,
+          "frames": 220,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 220,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 2 per pass",
+          "texts": 6,
+          "frames": 126,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 126,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 78,
+          "wrong_guesses": 32,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 3 per pass",
+          "texts": 6,
+          "frames": 100,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 100,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 118,
+          "wrong_guesses": 53,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 4 per pass",
+          "texts": 6,
+          "frames": 81,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 81,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 132,
+          "wrong_guesses": 72,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "texts in a row on one board",
+          "texts": 12,
+          "frames": 157,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 169,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 83,
+          "wrong_guesses": 45,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "every line fault, 2% each",
+          "texts": 12,
+          "frames": 404,
+          "faults": 191,
+          "retries": 132,
+          "board_errors": 31,
+          "passes": 325,
+          "aborts": 1,
+          "resets": 4,
+          "right_guesses": 117,
+          "wrong_guesses": 62,
+          "rereads": 4,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "aborted passes and resets",
+          "texts": 12,
+          "frames": 346,
+          "faults": 66,
+          "retries": 57,
+          "board_errors": 56,
+          "passes": 335,
+          "aborts": 46,
+          "resets": 11,
+          "right_guesses": 102,
+          "wrong_guesses": 44,
+          "rereads": 10,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 1306,
+      "broken_rules": 0,
+      "failures": [],
+      "ran": "{} clean,in_a_row,faults,aborts --texts 6"
+    },
+    "old_units_260k": {
+      "model": "260k",
+      "parameters": {
+        "FAST_UNITS": 0
+      },
+      "status": "pass",
+      "groups": {
+        "clean": {
+          "checks": 7,
+          "failures": 0
+        },
+        "in_a_row": {
+          "checks": 9,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 2,
+          "frames": 94,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 94,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 2 per pass",
+          "texts": 2,
+          "frames": 49,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 49,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 35,
+          "wrong_guesses": 9,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 3 per pass",
+          "texts": 2,
+          "frames": 45,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 45,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 55,
+          "wrong_guesses": 24,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 4 per pass",
+          "texts": 2,
+          "frames": 35,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 35,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 59,
+          "wrong_guesses": 34,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "texts in a row on one board",
+          "texts": 4,
+          "frames": 58,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 62,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 30,
+          "wrong_guesses": 13,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 208,
+      "broken_rules": 0,
+      "failures": [],
+      "ran": "{'FAST_UNITS': 0} clean,in_a_row --texts 2"
+    },
+    "one_token_260k": {
+      "model": "260k",
+      "parameters": {
+        "TOKENS": 1
+      },
+      "status": "pass",
+      "groups": {
+        "clean": {
+          "checks": 1,
+          "failures": 0
+        },
+        "in_a_row": {
+          "checks": 9,
+          "failures": 0
+        },
+        "faults": {
+          "checks": 3,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 2,
+          "frames": 94,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 94,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "texts in a row on one board",
+          "texts": 4,
+          "frames": 96,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 100,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "every line fault, 2% each",
+          "texts": 4,
+          "frames": 208,
+          "faults": 105,
+          "retries": 66,
+          "board_errors": 11,
+          "passes": 165,
+          "aborts": 0,
+          "resets": 2,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 2,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 377,
+      "broken_rules": 0,
+      "failures": [],
+      "ran": "{'TOKENS': 1} clean,in_a_row,faults --texts 2"
+    },
+    "two_tokens_260k": {
+      "model": "260k",
+      "parameters": {
+        "TOKENS": 2
+      },
+      "status": "pass",
+      "groups": {
+        "clean": {
+          "checks": 3,
+          "failures": 0
+        },
+        "in_a_row": {
+          "checks": 9,
+          "failures": 0
+        },
+        "faults": {
+          "checks": 3,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 2,
+          "frames": 94,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 94,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 2 per pass",
+          "texts": 2,
+          "frames": 49,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 49,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 35,
+          "wrong_guesses": 9,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "texts in a row on one board",
+          "texts": 4,
+          "frames": 80,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 84,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 12,
+          "wrong_guesses": 6,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "every line fault, 2% each",
+          "texts": 4,
+          "frames": 158,
+          "faults": 82,
+          "retries": 51,
+          "board_errors": 10,
+          "passes": 124,
+          "aborts": 0,
+          "resets": 2,
+          "right_guesses": 19,
+          "wrong_guesses": 6,
+          "rereads": 2,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 320,
+      "broken_rules": 0,
+      "failures": [],
+      "ran": "{'TOKENS': 2} clean,in_a_row,faults --texts 2"
+    },
+    "three_tokens_260k": {
+      "model": "260k",
+      "parameters": {
+        "TOKENS": 3
+      },
+      "status": "pass",
+      "groups": {
+        "clean": {
+          "checks": 5,
+          "failures": 0
+        },
+        "in_a_row": {
+          "checks": 9,
+          "failures": 0
+        },
+        "faults": {
+          "checks": 3,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 2,
+          "frames": 94,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 94,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 2 per pass",
+          "texts": 2,
+          "frames": 49,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 49,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 35,
+          "wrong_guesses": 9,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 3 per pass",
+          "texts": 2,
+          "frames": 45,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 45,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 55,
+          "wrong_guesses": 24,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "texts in a row on one board",
+          "texts": 4,
+          "frames": 70,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 74,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 16,
+          "wrong_guesses": 8,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "every line fault, 2% each",
+          "texts": 4,
+          "frames": 130,
+          "faults": 54,
+          "retries": 35,
+          "board_errors": 4,
+          "passes": 105,
+          "aborts": 0,
+          "resets": 2,
+          "right_guesses": 40,
+          "wrong_guesses": 16,
+          "rereads": 2,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 309,
+      "broken_rules": 0,
+      "failures": [],
+      "ran": "{'TOKENS': 3} clean,in_a_row,faults --texts 2"
+    },
+    "small_fifo_260k": {
+      "model": "260k",
+      "parameters": {
+        "FIFO_DEPTH": 4096
+      },
+      "status": "pass",
+      "groups": {
+        "clean": {
+          "checks": 7,
+          "failures": 0
+        },
+        "aborts": {
+          "checks": 4,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 2,
+          "frames": 94,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 94,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 2 per pass",
+          "texts": 2,
+          "frames": 49,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 49,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 35,
+          "wrong_guesses": 9,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 3 per pass",
+          "texts": 2,
+          "frames": 45,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 45,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 55,
+          "wrong_guesses": 24,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 4 per pass",
+          "texts": 2,
+          "frames": 35,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 35,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 59,
+          "wrong_guesses": 34,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "aborted passes and resets",
+          "texts": 4,
+          "frames": 109,
+          "faults": 13,
+          "retries": 13,
+          "board_errors": 12,
+          "passes": 107,
+          "aborts": 10,
+          "resets": 3,
+          "right_guesses": 27,
+          "wrong_guesses": 6,
+          "rereads": 2,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 226,
+      "broken_rules": 0,
+      "failures": [],
+      "ran": "{'FIFO_DEPTH': 4096} clean,aborts --texts 2"
+    },
+    "narrow_scales_260k": {
+      "model": "260k",
+      "parameters": {
+        "KV_SCALE_BITS": 15
+      },
+      "ran": "{'KV_SCALE_BITS': 15} scale --texts 6",
+      "status": "pass",
+      "groups": {
+        "scale": {
+          "checks": 2,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "KV scales with too few bits",
+          "texts": 6,
+          "frames": 39,
+          "faults": 0,
+          "retries": 30,
+          "board_errors": 36,
+          "passes": 39,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 6,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 32,
+      "broken_rules": 0,
+      "failures": []
+    },
+    "random_aborts_260k": {
+      "model": "260k",
+      "parameters": {},
+      "ran": "{} clean,in_a_row --texts 2",
+      "status": "pass",
+      "groups": {
+        "clean": {
+          "checks": 7,
+          "failures": 4
+        },
+        "in_a_row": {
+          "checks": 9,
+          "failures": 1
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 2,
+          "frames": 162,
+          "faults": 0,
+          "retries": 68,
+          "board_errors": 68,
+          "passes": 162,
+          "aborts": 68,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 2 per pass",
+          "texts": 2,
+          "frames": 100,
+          "faults": 0,
+          "retries": 51,
+          "board_errors": 51,
+          "passes": 100,
+          "aborts": 51,
+          "resets": 0,
+          "right_guesses": 35,
+          "wrong_guesses": 9,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 3 per pass",
+          "texts": 2,
+          "frames": 50,
+          "faults": 0,
+          "retries": 26,
+          "board_errors": 27,
+          "passes": 50,
+          "aborts": 27,
+          "resets": 0,
+          "right_guesses": 20,
+          "wrong_guesses": 11,
+          "rereads": 0,
+          "stopped": 1,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 4 per pass",
+          "texts": 2,
+          "frames": 55,
+          "faults": 0,
+          "retries": 29,
+          "board_errors": 30,
+          "passes": 55,
+          "aborts": 30,
+          "resets": 0,
+          "right_guesses": 39,
+          "wrong_guesses": 28,
+          "rereads": 0,
+          "stopped": 1,
+          "wrong": 0
+        },
+        {
+          "name": "texts in a row on one board",
+          "texts": 4,
+          "frames": 99,
+          "faults": 0,
+          "retries": 42,
+          "board_errors": 43,
+          "passes": 103,
+          "aborts": 43,
+          "resets": 0,
+          "right_guesses": 23,
+          "wrong_guesses": 11,
+          "rereads": 0,
+          "stopped": 1,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 262,
+      "broken_rules": 0,
+      "failures": [],
+      "random_aborts": 219
+    },
+    "real_clock_260k": {
+      "model": "260k",
+      "parameters": {
+        "CLK_HZ": 50000000
+      },
+      "status": "pass",
+      "groups": {
+        "clean": {
+          "checks": 7,
+          "failures": 0
+        },
+        "in_a_row": {
+          "checks": 9,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 2,
+          "frames": 94,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 94,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 2 per pass",
+          "texts": 2,
+          "frames": 49,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 49,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 35,
+          "wrong_guesses": 9,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 3 per pass",
+          "texts": 2,
+          "frames": 45,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 45,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 55,
+          "wrong_guesses": 24,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 4 per pass",
+          "texts": 2,
+          "frames": 35,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 35,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 59,
+          "wrong_guesses": 34,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "texts in a row on one board",
+          "texts": 4,
+          "frames": 58,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 62,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 30,
+          "wrong_guesses": 13,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 1168,
+      "broken_rules": 0,
+      "failures": [],
+      "ran": "{'CLK_HZ': 50000000} clean,in_a_row --texts 2"
+    },
+    "story_15m": {
+      "model": "15m",
+      "parameters": {
+        "CLK_HZ": 50000000
+      },
+      "ran": "{'CLK_HZ': 50000000} stories --texts 2",
+      "status": "pass",
+      "groups": {
+        "stories": {
+          "checks": 2,
+          "failures": 0
+        }
+      },
+      "campaigns": [],
+      "stories": [
+        {
+          "prompt": "Once upon a time",
+          "tokens": 128,
+          "new": 123,
+          "passes": 52,
+          "right_guesses": 72,
+          "wrong_guesses": 35,
+          "total_ms": 14298.439,
+          "decoder_ms": 14171.42
+        },
+        {
+          "prompt": "The robot wanted to learn how to paint",
+          "tokens": 128,
+          "new": 119,
+          "passes": 80,
+          "right_guesses": 41,
+          "wrong_guesses": 96,
+          "total_ms": 21852.215,
+          "decoder_ms": 21661.356
+        }
+      ],
+      "million_clocks": 1807,
+      "broken_rules": 0,
+      "failures": []
+    }
+  },
+  "planted_faults": {
+    "status": "pass",
+    "faults": {
+      "1": {
+        "fault": "an abort does not reset the decoder",
+        "switched_on": true,
+        "caught_by": [
+          "aborts"
+        ],
+        "first_message": "aborted passes and resets: 1 wrong texts"
+      },
+      "2": {
+        "fault": "an abort also resets the flash reader",
+        "switched_on": true,
+        "caught_by": [
+          "aborts"
+        ],
+        "first_message": "[80026260000] %Error: qspi_flash_model.sv:133: Assertion failed in TOP.system_tb.flash: FLASH-DDR: CS# raised mid-byte (high nibble out, low nibble not launched)"
+      },
+      "3": {
+        "fault": "every token's logits reach the controller",
+        "switched_on": true,
+        "caught_by": [
+          "clean"
+        ],
+        "first_message": "CHECK logit 0 reached the controller instead of 16"
+      },
+      "4": {
+        "fault": "the image's place in the flash is not added",
+        "switched_on": true,
+        "caught_by": [
+          "clean"
+        ],
+        "first_message": "clean line, 1 per pass: 2 wrong, "
+      },
+      "5": {
+        "fault": "the KV scale error is not connected",
+        "switched_on": true,
+        "caught_by": [
+          "scale"
+        ],
+        "first_message": "a wrong token was shown although a KV scale did not fit"
+      },
+      "6": {
+        "fault": "the controller never gets the flash pins",
+        "switched_on": true,
+        "caught_by": [
+          "in_a_row"
+        ],
+        "first_message": "the flash chip's identity comes back through the pins"
+      },
+      "7": {
+        "fault": "the flash's answer is read from the wrong pin",
+        "switched_on": true,
+        "caught_by": [
+          "in_a_row"
+        ],
+        "first_message": "the flash chip's identity comes back through the pins"
+      },
+      "8": {
+        "fault": "the tokens of a pass are in the wrong slots",
+        "switched_on": true,
+        "caught_by": [
+          "clean"
+        ],
+        "first_message": "[3230000] %Error: qspi_flash_model.sv:256: Assertion failed in TOP.system_tb.flash.unnamedblk3: FLASH-DDR: address 2728340 beyond the image (487668 bytes)"
+      },
+      "9": {
+        "fault": "the top bit of the position is lost",
+        "switched_on": true,
+        "caught_by": [
+          "clean"
+        ],
+        "first_message": "clean line, 1 per pass: 1 wrong, "
+      },
+      "10": {
+        "fault": "the number of tokens is not passed on",
+        "switched_on": true,
+        "caught_by": [
+          "clean"
+        ],
+        "first_message": "[3606000] %Error: qspi_flash_model.sv:256: Assertion failed in TOP.system_tb.flash.unnamedblk3: FLASH-DDR: address 2728340 beyond the image (487668 bytes)"
+      },
+      "11": {
+        "fault": "the reset button does not reset the decoder",
+        "switched_on": true,
+        "caught_by": [
+          "aborts"
+        ],
+        "first_message": "CHECK the controller started a pass while the decoder was busy"
+      },
+      "12": {
+        "fault": "the flash reader is never told to wait",
+        "switched_on": true,
+        "caught_by": [
+          "clean"
+        ],
+        "first_message": "clean line, 2 per pass: 0 wrong, gave up at position 32 after 6 attempts: the board reported error 10 (a KV scale does not fit the board's memory)"
+      },
+      "13": {
+        "fault": "results arrive one clock late",
+        "switched_on": true,
+        "caught_by": [
+          "clean"
+        ],
+        "first_message": "clean line, 1 per pass: 0 wrong, gave up at position 0 after 6 attempts: the board reported error 4 (the pass took too long)"
+      }
+    },
+    "without_a_fault": {
+      "status": "pass",
+      "groups": {
+        "clean": {
+          "checks": 7,
+          "failures": 0
+        },
+        "in_a_row": {
+          "checks": 9,
+          "failures": 0
+        },
+        "aborts": {
+          "checks": 4,
+          "failures": 0
+        },
+        "faults": {
+          "checks": 3,
+          "failures": 0
+        }
+      },
+      "campaigns": [
+        {
+          "name": "no faults, 1 per pass",
+          "texts": 2,
+          "frames": 94,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 94,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 0,
+          "wrong_guesses": 0,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 2 per pass",
+          "texts": 2,
+          "frames": 49,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 49,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 35,
+          "wrong_guesses": 9,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 3 per pass",
+          "texts": 2,
+          "frames": 45,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 45,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 55,
+          "wrong_guesses": 24,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "no faults, 4 per pass",
+          "texts": 2,
+          "frames": 35,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 35,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 59,
+          "wrong_guesses": 34,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "texts in a row on one board",
+          "texts": 4,
+          "frames": 58,
+          "faults": 0,
+          "retries": 0,
+          "board_errors": 0,
+          "passes": 62,
+          "aborts": 0,
+          "resets": 0,
+          "right_guesses": 30,
+          "wrong_guesses": 13,
+          "rereads": 0,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "aborted passes and resets",
+          "texts": 4,
+          "frames": 109,
+          "faults": 13,
+          "retries": 13,
+          "board_errors": 12,
+          "passes": 107,
+          "aborts": 10,
+          "resets": 3,
+          "right_guesses": 27,
+          "wrong_guesses": 6,
+          "rereads": 2,
+          "stopped": 0,
+          "wrong": 0
+        },
+        {
+          "name": "every line fault, 2% each",
+          "texts": 4,
+          "frames": 157,
+          "faults": 82,
+          "retries": 50,
+          "board_errors": 10,
+          "passes": 123,
+          "aborts": 0,
+          "resets": 1,
+          "right_guesses": 20,
+          "wrong_guesses": 13,
+          "rereads": 1,
+          "stopped": 0,
+          "wrong": 0
+        }
+      ],
+      "stories": [],
+      "million_clocks": 460,
+      "switched_on": false,
+      "broken_rules": 0,
+      "failures": []
+    }
+  }
+}
