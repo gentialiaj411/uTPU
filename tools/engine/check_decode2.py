@@ -147,7 +147,9 @@ def bench_files(simulator: str) -> list[Path]:
     """Everything besides the RTL that a saved result depends on."""
     own = ("engine/cosim/cosim.cpp",) if simulator == "verilator" else ("tools/engine/passes_icarus.py",)
     return [ROOT / f for f in (*own, "tools/engine/cosim.py", "tools/engine/bundle.py", "tools/decode/pack_decode_image.py", "rtl/board/qspi_pad_regs.sv",
-                               "tools/decode/tb/qspi_flash_model.sv", *(f"engine/src/{n}" for n in ("engine.cpp", "kernels.cpp", "model.cpp")))]
+                               "tools/decode/tb/qspi_flash_model.sv", *(f"engine/src/{n}" for n in ("engine.cpp", "engine.hpp", "kernels.cpp", "kernels.hpp", "kernels_avx2.cpp", "kernels_avxvnni.cpp", "kernels_x86.inl",
+                                 "model.cpp", "model.hpp", "thread_pool.cpp", "thread_pool.hpp", "aligned.hpp")),
+                               "engine/include/utpu/fixed.hpp", *(f"rtl/decode/luts/{n}.mem" for n in ("exp_q15", "sigmoid_q15", "rope_cs_q15_h8", "rope_cs_q15_h48_p128")))]
 
 
 def cosim(name: str, rtl: Path, arguments: tuple[str, ...], key: str) -> dict:

@@ -86,7 +86,7 @@ The 15M model, synthesis and board steps are in [docs/REPRODUCE_DECODE.md](docs/
 | idea | result | decision |
 |---|---|---|
 | [Smaller vocabulary](docs/VOCAB_PRUNE_STUDY.md) | 1.60x faster, 0.36% worse bits per byte | Adopted |
-| [Speculative decoding](docs/SPECDEC_STUDY.md) | 1.91x faster with four tokens per pass and [faster vector units](docs/VEC2.md) (calculated from [simulated cycles](docs/DECODE2.md); 1.80x on unfamiliar prompts) | Adopted. The [joined design](docs/JOINED.md) works in simulation with the real PC code. Never through Vivado or on a board |
+| [Speculative decoding](docs/SPECDEC_STUDY.md) | 1.91x faster with four tokens per pass and [faster vector units](docs/VEC2.md) (calculated from [simulated cycles](docs/DECODE2.md); 1.80x on unfamiliar prompts; assumes 50 MHz, which the new units have not been shown to reach) | Adopted. The [joined design](docs/JOINED.md) works in simulation with the real PC code. Never through Vivado or on a board |
 | [INT4 for more weights](docs/INT4_STUDY.md) | 25% fewer bytes, 4.9% worse bits per byte | Rejected without retraining |
 | [Weight compression](docs/WEIGHT_COMPRESSION_STUDY.md) | 5.7% faster at best with the small vocabulary | Rejected |
 | [Faster flash clock](docs/QSPI_FASTCLK_STUDY.md) | Could double bandwidth, needs calibration on the board | Waiting for the board |

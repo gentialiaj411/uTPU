@@ -31,6 +31,10 @@ RTL = [ROOT / "rtl/board2/batch_ctrl.sv", ROOT / "rtl/board2/batch_board_core.sv
 OLD_RTL = [ROOT / "rtl/board" / name for name in ("uart_rx.sv", "uart_tx.sv", "board_ctrl.sv")]
 SIM = ROOT / "tools/board2/sim"
 
+# The engine's sources and the maker of the model file: compiled into the libraries the test links.
+INPUTS = [*sorted(p for p in (ROOT / "engine/src").iterdir() if p.name not in ("known_answers.hpp", "capi.cpp")), ROOT / "engine/include/utpu/fixed.hpp",
+          ROOT / "engine/tests/toy.hpp", ROOT / "tools/engine/bundle.py", ROOT / "tools/decode/pack_decode_image.py"]
+
 SCALED = 921_600        # eight clocks per bit: a six-second timeout takes a fraction of a second to simulate
 RULES = ["examples", "commands", "guesses", "errors", "quiet", "timeouts", "positions", "old_frames", "busy", "known_gaps", "texts", "scale_error"]
 # name: (parameters, groups, extra arguments)
@@ -202,7 +206,7 @@ def main() -> int:
     everything = not (args.only or args.mutants is not None or args.area or args.combine)
 
     result: dict = {"status": "pass", "simulated": "RTL in Verilator with a stand-in decoder. No board, no Vivado.", "sources": {
-        p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in (*RTL, *OLD_RTL, SIM / "board2_tb.sv", SIM / "rtl_board.hpp", SIM / "serial_line.hpp", SIM / "board2_test.cpp")}}
+        p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in (*RTL, *OLD_RTL, SIM / "board2_tb.sv", SIM / "rtl_board.hpp", SIM / "serial_line.hpp", SIM / "board2_test.cpp", *INPUTS)}}
     try:        # results for exactly these sources are kept, so that builds can be run one by one
         saved = json.loads(args.output.read_text(encoding="utf-8"))
         if saved["sources"] == result["sources"]:
@@ -222,7 +226,7 @@ def main() -> int:
         r = run(build(name, parameters), args.groups.split(",") if args.groups else groups, extra, BUILD / name / "run.log")
         builds = result.setdefault("builds", {})
         if r["status"] != "blocked" or name not in builds:      # a refused start says nothing about these sources
-            builds[name] = {"parameters": parameters, **r}
+            builds[name] = {"parameters": parameters, **r} | ({"shortened": True} if args.groups or args.texts else {})
         texts, wrong, stopped = (sum(c[k] for c in r["campaigns"]) for k in ("texts", "wrong", "stopped"))
         print(f"{name}: {r['status']}, {sum(g['checks'] for g in r['groups'].values())} checks, {texts} texts ({wrong} wrong, {stopped} stopped with an error), {r.get('seconds')} s", flush=True)
         for f in r["failures"]:
@@ -243,10 +247,12 @@ def main() -> int:
                              "controller with the fault switches built in and none selected."] if unconfirmed else []
     states = [b["status"] for b in result.get("builds", {}).values()] + [result[k]["status"] for k in ("planted_faults",) if k in result]
     result["status"] = "pass" if all(s == "pass" for s in states) else "blocked" if all(s in ("pass", "blocked") for s in states) else "fail"
+    if result["status"] == "pass" and any("shortened" in b for b in result.get("builds", {}).values()):
+        result["status"] = "shortened"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(result["status"])
-    return 0 if result["status"] == "pass" else 1
+    return 0 if result["status"] in ("pass", "shortened") else 1
 
 
 if __name__ == "__main__":

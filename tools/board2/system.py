@@ -32,6 +32,9 @@ RTL = [ROOT / "rtl/decode2" / s for s in (SOURCES[0], *EXTRA, *SOURCES[1:], "qsp
     *(ROOT / "rtl/board" / s for s in ("uart_rx.sv", "uart_tx.sv", "qspi_pad_regs.sv")), *(ROOT / "rtl/board2" / s for s in ("batch_ctrl.sv", "batch_board_core.sv", "joined_core.sv"))]
 BENCH = [ROOT / "tools/decode/tb/qspi_flash_model.sv", SIM / "system_tb.sv"]
 CPP = [SIM / "system_test.cpp", SIM / "serial_line.hpp", *(ROOT / "engine/src" / s for s in ("board_client.cpp", "speculative.cpp", "protocol.hpp"))]
+# Compiled into the engine's libraries, or used to make the model files. The saved results depend on them too.
+INPUTS = [*sorted(p for p in (ROOT / "engine/src").iterdir() if p.name not in ("known_answers.hpp", "capi.cpp") and p not in CPP), *(ROOT / f for f in (
+    "engine/include/utpu/fixed.hpp", "tools/engine/bundle.py", "tools/engine/cosim.py", "tools/decode/pack_decode_image.py"))]
 KEEP = ROOT / "tools/vocabprune/idmaps/idmap_8192.json"
 # name: (model, parameters, groups, arguments)
 CONFIGS = {
@@ -41,7 +44,8 @@ CONFIGS = {
     "two_tokens_260k": ("260k", {"TOKENS": 2}, ["clean", "in_a_row", "faults"], ["--texts", "2"]),
     "three_tokens_260k": ("260k", {"TOKENS": 3}, ["clean", "in_a_row", "faults"], ["--texts", "2"]),
     "small_fifo_260k": ("260k", {"FIFO_DEPTH": 4096}, ["clean", "aborts"], ["--texts", "2"]),
-    "narrow_scales_260k": ("260k", {"KV_SCALE_BITS": 14}, ["scale"], ["--texts", "6"]),
+    "narrow_scales_260k": ("260k", {"KV_SCALE_BITS": 15}, ["scale"], ["--texts", "6"]),
+    "random_aborts_260k": ("260k", {}, ["clean", "in_a_row"], ["--texts", "2"]),
     "real_clock_260k": ("260k", {"CLK_HZ": 50_000_000}, ["clean", "in_a_row"], ["--texts", "2"]),
     "story_15m": ("15m", {"CLK_HZ": 50_000_000}, ["stories"], ["--texts", "2"]),
 }
@@ -52,6 +56,19 @@ FAULTS = {
     10: "the number of tokens is not passed on", 11: "the reset button does not reset the decoder", 12: "the flash reader is never told to wait",
     13: "results arrive one clock late",
 }
+# In this build the controller's time limit is random for M frames: anywhere in the pass, and often within a few clocks of its natural end. In all other
+# builds an abort only meets a decoder that has long been waiting for weights. (From the review of this design.)
+RANDOM_LIMIT = (
+    ("    logic [31:0] cyc;", "    logic [31:0] cyc, limit; logic [31:0] usual [8]; initial for (int i = 0; i < 8; i++) usual[i] = 100000;"),
+    ("cyc <= '0; nres <= '0; accepted", """case (is_m ? $urandom_range(0, 8) : 8)
+                    0: limit <= $urandom_range(1, 40);
+                    1, 2: limit <= $urandom_range(1, usual[count] + 2);
+                    3: limit <= usual[count] - 6 + $urandom_range(0, 12);
+                    default: limit <= 32'(WDOG);
+                endcase
+                cyc <= '0; nres <= '0; accepted"""),
+    ("else if (cyc >= 32'(WDOG) && !`BUG(13)) st <= S_ABORT;", """else if (cyc >= limit) begin st <= S_ABORT; if (limit < 32'(WDOG)) $display("ABORT after %0d of about %0d clocks", cyc, usual[count]); end
+                if (dec_done) usual[count] <= cyc;"""))
 FAULT_GROUPS = ["clean", "in_a_row", "aborts", "faults"]
 
 
@@ -77,6 +94,20 @@ def build(name: str, model: str, extra: dict) -> tuple[Path, list[str]]:
     for library in libraries:
         if not library.exists():
             raise SystemExit(f"{library} is missing: build the engine first")
+    # up to date with the sources whose hashes are saved
+    made = subprocess.run(["cmake", "--build", str(ROOT / "build/engine"), "--target", "utpu_host"], cwd=ROOT, capture_output=True, text=True, env=environment())
+    if made.returncode:
+        raise SystemExit("the engine's libraries could not be built\n" + (made.stdout + made.stderr)[-2000:])
+    rtl = list(RTL)
+    if name == "random_aborts_260k":
+        source = ROOT / "rtl/board2/batch_ctrl.sv"
+        text = source.read_text(encoding="utf-8")
+        for old, new in RANDOM_LIMIT:
+            if text.count(old) != 1:
+                raise SystemExit(f"{name}: this text must occur once in batch_ctrl.sv: {old}")
+            text = text.replace(old, new)
+        (work / "batch_ctrl.sv").write_text(text, encoding="utf-8")
+        rtl[rtl.index(source)] = work / "batch_ctrl.sv"
     settings = {"CLK_HZ": SCALED, "TOKENS": 4, **extra}
     base = 0x280000 if model == "15m" else 0x040000 + 0x1234         # any address will do; a small one keeps the flash model small
     model_line = "".join(f", .{k}({v})" for k, v in parameters.items())
@@ -89,7 +120,7 @@ def build(name: str, model: str, extra: dict) -> tuple[Path, list[str]]:
                "-LDFLAGS", " ".join(p.as_posix() for p in libraries) + (" -static" if os.name == "nt" else " -pthread"),
                "-DJOIN_TEST", "-DDECODE_CHECK", *[f"-G{k}={v}" for k, v in settings.items()], f"-GFLASH_BASE={base}", f"-GFLASH_SIZE={base + len(image)}",
                f'-GIMG="{(files / "flash.mem").as_posix()}"',
-               *[p.as_posix() for p in ((work / "model.svh"), *RTL, *BENCH, CPP[0])], "-o", "system-test" + (".exe" if os.name == "nt" else "")]
+               *[p.as_posix() for p in ((work / "model.svh"), *rtl, *BENCH, CPP[0])], "-o", "system-test" + (".exe" if os.name == "nt" else "")]
     built = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, env=environment())
     (work / "build.log").write_text(built.stdout + built.stderr, encoding="utf-8")
     if built.returncode:
@@ -118,6 +149,34 @@ def run(exe: Path, groups: list[str], arguments: list[str], log: Path, timeout: 
             "stories": [{"prompt": m[1], **{k: float(v) if "." in v else int(v) for k, v in re.findall(r"(\w+)=([\d.]+)", m[2])}} for m in re.finditer(r'^STORY prompt="([^"]+)" (.*)$', text, re.M)],
             "million_clocks": sum(map(int, re.findall(r"^CLOCKS \w+ (\d+) million", text, re.M))), "switched_on": "SWITCHED fault" in text,
             "broken_rules": len(rules), "failures": (re.findall(r"^FAIL (.*)$", text, re.M) + rules)[:4] + ([text[-400:]] if status == "error" else [])}
+
+
+def hashes() -> dict[str, str]:
+    return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in (*RTL, *BENCH, *CPP, *INPUTS)}
+
+
+def judge(name: str, r: dict, log: Path) -> None:
+    """Two builds need more than "no check failed"."""
+    if name == "random_aborts_260k" and r["status"] == "fail":
+        # Here retries are the point, and a text may stop after six aborts of one frame. The checks that ask for none of that are the only ones that may fail.
+        cuts = [int(n) for n in re.findall(r"^ABORT after (\d+) of", log.read_text(encoding="utf-8", errors="replace"), re.M)]
+        fine = all(re.match(r"(clean line, \d per pass|texts in a row): 0 wrong, ", f) for f in re.findall(r"^FAIL (.*)$", log.read_text(encoding="utf-8", errors="replace"), re.M))
+        r |= {"random_aborts": len(cuts), "status": "pass" if fine and len(cuts) >= 50 and not r["broken_rules"] and sum(c["wrong"] for c in r["campaigns"]) == 0 else "fail"}
+        if r["status"] == "pass":
+            r["failures"] = []
+    if name == "narrow_scales_260k" and r["status"] == "pass" and not all(c["passes"] > c["board_errors"] > 0 for c in r["campaigns"]):
+        r |= {"status": "fail", "failures": ["no pass worked before the first scale that did not fit, so nothing could have been shown"]}
+
+
+def complete(result: dict) -> bool:
+    """Every build ran as CONFIGS says, not with fewer groups or texts, and every fault was planted."""
+    builds = result.get("builds", {})
+    return set(builds) == set(CONFIGS) and all(b.get("ran") == ran(n) for n, b in builds.items()) and set(result.get("planted_faults", {}).get("faults", {})) == set(map(str, FAULTS))
+
+
+def ran(name: str, groups: str | None = None, texts: int | None = None) -> str:
+    _, parameters, usual, arguments = CONFIGS[name]
+    return f"{parameters} {groups or ','.join(usual)} {' '.join(arguments if texts is None else ['--texts', str(texts)])}"
 
 
 def planted(numbers: list[int]) -> dict:
@@ -161,7 +220,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=ROOT / "bench/results/system_sim.json")
     args = parser.parse_args()
     everything = not args.only and args.faults is None
-    sources = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in (*RTL, *BENCH, *CPP)}
+    sources = hashes()
     result: dict = {"status": "pass", "simulated": "RTL in Verilator with the flash model and a simulated serial line. No board, no Vivado.", "sources": sources}
     try:
         saved = json.loads(args.output.read_text(encoding="utf-8"))
@@ -177,7 +236,8 @@ def main() -> int:
             files += ["--vocab", str(ROOT / "build/engine/stories_8192.vocab"), "--ngram", str(ROOT / "build/engine/stories_8192.ngram")]
         r = run(exe, args.groups.split(",") if args.groups else groups, [*files, *arguments, *(["--texts", str(args.texts)] if args.texts else [])], BUILD / name / "run.log")
         r.pop("switched_on", None)
-        result.setdefault("builds", {})[name] = {"model": model, "parameters": parameters, **r}
+        judge(name, r, BUILD / name / "run.log")
+        result.setdefault("builds", {})[name] = {"model": model, "parameters": parameters, "ran": ran(name, args.groups, args.texts), **r}
         print(f"{name}: {r['status']}, {sum(c['texts'] for c in r.get('campaigns', []))} texts, {sum(c['wrong'] for c in r.get('campaigns', []))} wrong, {r.get('million_clocks')} million clocks", flush=True)
         for f in r["failures"]:
             print("  " + f)
@@ -185,10 +245,14 @@ def main() -> int:
         result["planted_faults"] = planted(args.faults or list(FAULTS))
     states = [b["status"] for b in result.get("builds", {}).values()] + ([result["planted_faults"]["status"]] if "planted_faults" in result else [])
     result["status"] = "pass" if all(s == "pass" for s in states) else "blocked" if all(s in ("pass", "blocked") for s in states) else "fail"
+    if result["status"] == "pass" and not complete(result):
+        result["status"] = "incomplete"
+    if hashes() != sources:
+        raise SystemExit("a source file changed during the run, so the result belongs to neither version and is not saved")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(result["status"])
-    return 0 if result["status"] == "pass" else 1
+    return 0 if result["status"] in ("pass", "incomplete") else 1
 
 
 if __name__ == "__main__":

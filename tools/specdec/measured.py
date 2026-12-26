@@ -16,7 +16,7 @@ import numpy as np
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "decode")]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "decode"), str(ROOT / "tools" / "ci")]
 CONTEXT, NEW_FIFO = 128, 16384 - 2
 
 
@@ -54,6 +54,7 @@ class Nothing:
 
 
 def main() -> None:
+    from made_from import made_from
     from tools.specdec import study
     from tools.specdec.cost import CLOCK, FIFO, Costs, fast_costs, frame_cycles
     from tools.specdec.drafters import Calibrated, NgramTable
@@ -129,6 +130,8 @@ def main() -> None:
                          "mean_error_by_tokens": {c: round(float(np.mean(rows)), 6) for c, rows in sorted(errors.items())},
                          "share_of_replayed_passes_simulated": round(measured.used[0] / sum(measured.used), 3)}
         print(units, {k: v for k, v in result[units].items() if k != "passes_simulated"})
+    result["made_from"] = made_from("tools/specdec/measured.py", "tools/specdec/cost.py", "tools/specdec/study.py", "tools/specdec/drafters.py",
+                                    *(f"bench/results/{n}.json" for n in ("vec2", "decode2_check", "decode2_step4b_cycles", "decode_position_cycles", "specdec_written_prompts")))
     (study.RESULTS / "decode2_speed.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
 
 

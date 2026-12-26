@@ -35,7 +35,7 @@ set sources {
 # In this order: the second file changes the flash input timing of the first to double data rate.
 set constraints {constraints/boolean_xc7s50.xdc constraints/boolean_xc7s50_qspi_ddr.xdc}
 
-foreach f [concat $sources $constraints rtl/decode/luts/rope_cs_q15_h48_p128.mem $image] {
+foreach f [concat $sources $constraints {rtl/decode/luts/rope_cs_q15_h48_p128.mem rtl/decode/luts/exp_q15.mem rtl/decode/luts/sigmoid_q15.mem} $image] {
     if {![file exists $f]} { error "$f is missing. Run this from the repository root, after the two python commands above" }
 }
 if {[file size $image] != $image_bytes} { error "$image has [file size $image] bytes instead of $image_bytes: it does not belong to this design" }
@@ -46,17 +46,17 @@ proc worst_slack {kind} {
     return [get_property SLACK $paths]
 }
 
-# Returns nothing if the variant is good, else the reason why not. Errors from Vivado itself are caught by the caller.
+# Returns nothing if the variant is good, else the reason why not. A smaller design can only cure errors from opt_design on, such as a design that does not
+# fit. An error before that (a file, a constraint, the RTL) stops the script, and so does one in a report.
 proc implement {tokens fifo out} {
     global part sources constraints
     foreach f $sources { read_verilog -sv $f }
     foreach f $constraints { read_xdc $f }
     synth_design -top boolean_batch_top -part $part -generic TOKENS=$tokens -generic FIFO_DEPTH=$fifo
     report_utilization -file $out/synth_util.rpt
-    opt_design
-    place_design
-    phys_opt_design
-    route_design
+    foreach step {opt_design place_design phys_opt_design route_design} {
+        if {[catch {$step} reason]} { return "$step stopped: [lindex [split $reason \n] 0]" }
+    }
     write_checkpoint -force $out/routed.dcp
     report_utilization -file $out/util.rpt
     report_utilization -hierarchical -hierarchical_depth 4 -file $out/util_hier.rpt
@@ -86,7 +86,7 @@ foreach variant [lrange $variants [expr {$first - 1}] end] {
     set out build/joined/$name
     file mkdir $out
     create_project -in_memory -part $part
-    if {[catch {implement $tokens $fifo $out} reason]} { set reason "Vivado stopped: [lindex [split $reason \n] 0]" }
+    set reason [implement $tokens $fifo $out]
     if {$reason eq ""} { set reason "good"; set chosen $name }
     puts "$name: $reason"
     puts $summary "$name: $reason"

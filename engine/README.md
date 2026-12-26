@@ -52,8 +52,8 @@ filled is updated as tokens arrive. In a batch, each token keeps its own copy of
 ## The PC side of the board
 
 The board spends nearly all its time reading weights, so the PC guesses up to three tokens and the board checks them in one pass
-([study](../docs/SPECDEC_STUDY.md)). The decoder for this works in simulation ([DECODE2.md](../docs/DECODE2.md)), but nothing has run on a
-board. Everything below runs against a simulated board.
+([study](../docs/SPECDEC_STUDY.md)). The hardware for this works in simulation, together with this code ([JOINED.md](../docs/JOINED.md)), but nothing has run on a
+board. Everything below runs against a board simulated in software.
 
 ```bash
 python tools/specdec/build_drafter.py                # once, 2 minutes: guess table and vocabulary
@@ -66,6 +66,7 @@ python tools/specdec/check_host.py                   # against the study, 9 minu
 |---|---|
 | `src/speculative.cpp` | The loop: guess, send, keep what was right, continue from there |
 | `src/board_client.cpp` | The PC's end of the [serial messages](../docs/SERIAL_BATCH_PROTOCOL.md): checks, timeouts, repeats |
+| `src/known_answers.hpp` | Refuses a real board that computes with wrong weights, before the first text |
 | `src/drafter.cpp` | The 5-gram guess table |
 | `src/connection.hpp` | The interface between the client and any byte pipe, with its own clock |
 | `src/serial_port.cpp` | The real port, for Windows and Linux |

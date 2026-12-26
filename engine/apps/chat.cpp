@@ -29,6 +29,7 @@
 #include <unistd.h>
 #endif
 
+#include "known_answers.hpp"
 #include "serial_port.hpp"
 #include "sim_board.hpp"
 #include "speculative.hpp"
@@ -46,6 +47,9 @@ constexpr const char* kUsage = R"(usage: utpu-chat PROMPT [options]
   --table FILE         guess table         (default: build/engine/stories_8192.ngram)
   --vocab FILE         vocabulary          (default: build/engine/stories_8192.vocab)
   --model FILE         model for the simulated board (default: build/engine/specdec_15m_8192_kv4_ctx128.utpu)
+  --answers FILE       known answers, compared before the first text on a real board (default: engine/data/stories_8192.answers)
+  --no-check           leave that out
+  --record FILE        write such a file for PROMPT from the simulated board, and stop
   --pace               simulated board: print at the speed estimated for the real one
   --faults P           simulated board: damage this share of messages, for example 0.1
   --no-color           do not mark accepted guesses in green
@@ -57,7 +61,8 @@ struct Arguments {
     int tokens = 0, tokens_per_pass = 4, old_board = 0;
     std::optional<double> min_chance;
     double faults = 0;
-    bool pace = false, color = true;
+    std::string answers = "engine/data/stories_8192.answers", record;
+    bool pace = false, color = true, check = true;
 };
 
 // Windows passes main() text in the system's old code page, which loses characters. The wide command line does not.
@@ -104,6 +109,9 @@ Arguments parse(const std::vector<std::string>& args) {
         else if (s == "--table") a.table = value();
         else if (s == "--vocab") a.vocab = value();
         else if (s == "--model") a.model = value();
+        else if (s == "--answers") a.answers = value();
+        else if (s == "--no-check") a.check = false;
+        else if (s == "--record") a.record = value();
         else if (s == "--pace") a.pace = true;
         else if (s == "--faults") a.faults = real();
         else if (s == "--no-color") a.color = false;
@@ -190,6 +198,16 @@ int run(int argc, char** argv) {
     }
     BoardClient client(link, client_options);
     client.connect(vocabulary.size());
+    if (!a.record.empty()) {
+        if (!board) throw std::invalid_argument("--record takes its answers from the simulated board, not from a real one");
+        std::ofstream out(file(a.record));
+        for (const KnownAnswer& k : record_known_answers(client, prompt)) out << k.token << ' ' << k.next << ' ' << k.logit << '\n';
+        out.close();
+        if (!out) throw std::runtime_error("cannot write " + a.record);
+        return EXIT_SUCCESS;
+    }
+    // An old board's replies do not carry the logit.
+    if (!board && a.check && client.info().batches) check_known_answers(client, load_known_answers(file(a.answers)));
 
     GenerateOptions options;
     options.limit = a.tokens;

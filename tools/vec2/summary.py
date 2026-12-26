@@ -11,8 +11,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "specdec"))
+sys.path[:0] = [str(ROOT / "tools" / "specdec"), str(ROOT / "tools" / "ci")]
 import study  # noqa: E402
+from made_from import made_from  # noqa: E402
 from cost import DIM, HIDDEN, LAYERS, Costs, fast_costs  # noqa: E402
 
 BUILD, RESULTS = ROOT / "build/vec2", ROOT / "bench/results"
@@ -89,6 +90,7 @@ def main() -> None:
                                                             "checked_against_simulated_positions": len(attention_saved)},
                        "cycles_per_token": steps, "cycles_per_pass": passes},
     }
+    result["made_from"] = made_from("rtl/decode2/*.sv", "tools/vec2/*.py", "tools/vec2/tb/*", "tools/specdec/cost.py")
     (RESULTS / "vec2.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({"estimated": result["estimated"]["decoder_after_change"], "difference": difference, "calculated": result["calculated"]}, indent=1))
 

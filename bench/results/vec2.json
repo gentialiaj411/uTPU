@@ -3270,5 +3270,34 @@
     "speedup": 1.277
    }
   }
+ },
+ "made_from": {
+  "rtl/decode2/act_quant.sv": "ba7a58c2d414fea72e239718a8ae438ff54a489260af31978b416625c9e37c44",
+  "rtl/decode2/attention.sv": "ff50e212ab7b7aebeccc712ccd2debc6cab9d2c8a02defe5da549a52e57989b2",
+  "rtl/decode2/attention_fast.sv": "49b49bec21eabce2e64410051197f4bf6d591af46b2fcc2307fc12182a4a8886",
+  "rtl/decode2/decode_pkg.sv": "feb1c78dda92aed8916291d0560d96b0c64507922f811b2c11ed0590506bc01d",
+  "rtl/decode2/div_const_pipe.sv": "a879eeb669a1e37c5ddc9c67b4b73b38a04b416f805884cc981fe5d56ef4eb7c",
+  "rtl/decode2/gemv_unit.sv": "428ba02cbd61fbe1742cc7f4e28efcdc4dd1aad2cecb63167ac200e7764491bc",
+  "rtl/decode2/mul_pipe.sv": "635d879b52692ca6c35f579e00a9bc45af2d20ee00c2f486ec52fd528789086d",
+  "rtl/decode2/qspi_reader.sv": "c46d66cb17c9d0423a740bb41732e3059623b604bb23d79b58e7352cc2e3f6c5",
+  "rtl/decode2/rmsnorm.sv": "a7b60b01f7e7100b03eaf9008d98eb1dceebc85950a80b645f21f2e8c75bc077",
+  "rtl/decode2/rmsnorm_fast.sv": "23e171339dd3166cffef307dc344ab85bdfb381ac6bfeea205b288dfc1f1d75e",
+  "rtl/decode2/rne_pipe.sv": "dacd8927c2ac8a531576b7d03e1f9e98718dd090844c67c4d048ae0ac51edc41",
+  "rtl/decode2/scratch_ram.sv": "23db591ddf1d4405b4ededbc41337ecd29d9530a2c246d08d2d95f6c8cabec4d",
+  "rtl/decode2/seq_mul.sv": "f9aadb368b2fbb784a01e4f771165320bcb75dd04c2a50f8c168be7ff9c38b2d",
+  "rtl/decode2/top_decode.sv": "a156ce359733a268b1117ecbc62c1f804f49378e4e0b10498c180b3b12218d5b",
+  "rtl/decode2/vec_alu.sv": "3b27afbcee0445c76de94bac5d1ab6707a0df06b611b0a8936be1f154bed967b",
+  "rtl/decode2/vec_alu_fast.sv": "b8ce53b84e70f624c8202ff312842b174b0315e1dac1ae702c0c7f67341f1268",
+  "tools/specdec/cost.py": "07bfbbe9506c4c7fc4c724bfc5c7fff6739898bfc2760fadd35454a0874f2c7f",
+  "tools/vec2/area.py": "6462dc9b84977122788f29c3206b8c634c8a0d5bc5ff6cef09676018005de705",
+  "tools/vec2/check.py": "ec68eadeb50a04bffe19ae8bfb773106eb3971f24f3baf63bf6183d07a0ba908",
+  "tools/vec2/summary.py": "1973d122f74023ded683a4c0307638e7a71040c7954a686dd516bd7903fafc1e",
+  "tools/vec2/tb/attention_test.cpp": "93d3ac0b711198e99a6c64727e07b4cd379d027041dada5c04acf718f93cd0d7",
+  "tools/vec2/tb/common.hpp": "4581f3145d6e98d38b8a1748cdc5a6b697ed552adaf07a7e1ecb281bf44eeca8",
+  "tools/vec2/tb/pair_attention.sv": "4ab981d7a777f3591573353e27cd2f2497977a60553fd173042dfa7a082aae96",
+  "tools/vec2/tb/pair_rmsnorm.sv": "2004f84e66d18bd7aa0a76570e00941ef241504c115c418889c8ea7b7235a83d",
+  "tools/vec2/tb/pair_vec_alu.sv": "08fcc17d3c0dd3e7647e706cb144fdb761f0869ea7645caf6ffb2d1d72ff49a8",
+  "tools/vec2/tb/rmsnorm_test.cpp": "27017db5e8d270d463d454e52da457ab0084cd300b0ef4712ac4a10438f09feb",
+  "tools/vec2/tb/vec_alu_test.cpp": "592fa8f1be43c852b047444003733ade190a58021c823f5f243f7e5f6f1f97b7"
  }
 }

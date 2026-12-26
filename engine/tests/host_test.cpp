@@ -12,6 +12,7 @@
 #include <string>
 
 #include "board_client.hpp"
+#include "known_answers.hpp"
 #include "protocol.hpp"
 #include "sim_board.hpp"
 #include "speculative.hpp"
@@ -208,6 +209,35 @@ void test_clean_line() {
         if (i % 4 == 3) for (const Pass& p : o.result.passes) { passes += p.written > 0; tokens += p.written; }
     }
     check(tokens > passes * 3 / 2, "guesses are used");
+}
+
+// A board with other weights than the PC expects must be refused before it writes a text.
+void test_known_answers() {
+    const auto ask = [](BoardModel& model, const std::vector<KnownAnswer>* answers) {
+        SimBoard board(model);
+        SimulatedLink link(board);
+        BoardClient client(link);
+        client.connect(8192);
+        if (answers) check_known_answers(client, *answers);
+        const std::vector<int32_t> tokens{1, 100, 200, 300, 400, 500, 600, 700, 800, 900};
+        return record_known_answers(client, tokens);
+    };
+    struct OtherLogit final : BoardModel {        // right choices, one unit more on the logit
+        toy::Model right{8192, 128};
+        void run(int position, std::span<const int32_t> tokens, std::span<int32_t> best, std::span<int32_t> logit) override {
+            right.run(position, tokens, best, logit);
+            for (int32_t& l : logit) ++l;
+        }
+        int vocab() const override { return 8192; }
+        int context() const override { return 128; }
+    } other;
+    toy::Model model(8192, 128);
+    const auto answers = ask(model, nullptr);
+    check(answers.size() == 10, "an answer for every token");
+    try { ask(model, &answers); } catch (const std::exception& e) { check(false, std::string("the right weights are accepted: ") + e.what()); }
+    bool refused = false;
+    try { ask(other, &answers); } catch (const std::runtime_error& e) { refused = std::string(e.what()).find("wrong numbers") != std::string::npos; }
+    check(refused, "wrong weights are noticed");
 }
 
 struct Tally { int texts = 0, wrong = 0, stopped = 0, restarts = 0; uint64_t faults = 0, frames = 0, stale = 0; std::string error; };
@@ -553,6 +583,7 @@ int main(int argc, char** argv) {
     test_crc_distance();
     test_clean_line();
     test_situations();
+    test_known_answers();
     test_faults();
     test_first_draft_fails();
     test_texts_in_a_row();

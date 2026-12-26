@@ -31,11 +31,21 @@ Results: `bench/results/system_sim.json`.
   `real_clock_260k` and `story_15m` use the board's real numbers.
 - **Line faults:** bytes changed, lost, added or cut off, in both directions. **Aborts:** weight streams that stop or lose bytes, and resets.
 - "Stopped" texts end with an error message on the PC. A wrong text is never acceptable, a stopped one is.
-- `narrow_scales_260k` stores KV scales in too few bits on purpose, to see error 0A arrive at the PC.
+- `narrow_scales_260k` stores KV scales in too few bits on purpose. Some passes work before error 0A arrives at the PC and stops the text.
+- **`random_aborts_260k` ends passes at random moments,** often within a few clocks of their natural end. In the other builds an abort only meets
+  a decoder that has long been waiting for weights.
 
 **Planted faults.** Each connection fault is switched on alone. It must change a signal, and a test must then fail:
 
 @FAULTS@
+
+Fault 3 shows only in a rule built into the simulation: a T frame has one token, so the extra logits could not change an answer today. The rule
+is there for the day that changes.
+
+**What these tests cannot see:** a board with wrong weights. If the flash holds another image, or is read wrongly, the controller still
+answers in perfect order and every text is wrong (fault 4 shows it). The PC therefore checks a real board before the first text:
+it lets the board read 15 known tokens and compares choices and logits with the C++ engine's (`engine/src/known_answers.hpp`). That finds
+a wrong image or a flash that is read wrongly throughout. It may miss a single wrong byte, and errors that start later.
 
 The decoder's own tests are in [DECODE2.md](DECODE2.md), the controller's in [SERIAL_BATCH_PROTOCOL.md](SERIAL_BATCH_PROTOCOL.md).
 
@@ -45,6 +55,13 @@ python tools/board2/system.py                          # everything, many hours
 python tools/board2/system.py --only fast_260k --texts 2
 python -m pytest tests/test_joined.py
 ```
+
+## Reviewed
+
+A fresh reviewer tried to break the design: 175 aborts at random moments, other scale widths, and a reading of every state for a hang or a wrong
+text. It found no wrong text and no hang. What it did find is fixed: no protection against wrong weights, a flash setup tool that refused this build,
+saved results that could survive changes to their inputs, a scale test that could not fail, and a Vivado script that would have
+hidden missing tables.
 
 ## Vivado: prepared, never run
 
@@ -69,10 +86,13 @@ The script tries the variants in this order, and stops at the first that fits an
 | 5 | 1 | 4 KiB | 21,839 | 92 | 64 | 1.07x | 1.07x |
 
 - Sizes are Yosys counts without clock and pads. The chip has 32,600 LUTs, 120 DSPs and 75 block RAMs.
-- Speeds are calculated from simulated cycles for the first row, and from the cycle model for the others. They compare with the first design.
+- Speeds are calculated. The first row uses simulated pass times where there are some (15% of the passes) and the cycle model for the rest, the
+  other rows only the model. They compare with the first design, and assume that both reach 50 MHz.
 - **Constraints:** the two existing files, `constraints/boolean_xc7s50.xdc` and then `boolean_xc7s50_qspi_ddr.xdc`. The pins and the flash
   timing are the same, and the module and register names they look for were kept, so there is no new file.
 - **The most likely surprises:** block RAM, the clock speed of the fast vector units (nobody has ever timed them), and the flash input timing.
+- An error in the sources or constraints stops the script. Only a design that does not fit, or misses timing, moves it to the next variant.
 - If timing fails, a smaller variant hardly helps. Read `build/joined/<variant>/timing.rpt` first. `FAST_UNITS=0` tells whether the fast units are
   to blame.
-- The weights end at address 0x280000 + 6,981,696. The board needs the flash's QUAD bit ([bring-up](BRINGUP_BOOLEAN.md)).
+- **The flash's QUAD bit must be set once**, or every answer is wrong: `python tools/board2/board_host.py --port COM5 enable-quad`. The
+  older `tools/board/boolean_host.py` in the [bring-up page](BRINGUP_BOOLEAN.md) refuses this build. Then `utpu-chat --port COM5`.

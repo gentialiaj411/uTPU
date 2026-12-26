@@ -45,7 +45,7 @@ set round 0
 proc note {args} { lappend ::log $args }
 foreach c {read_verilog read_xdc opt_design phys_opt_design route_design write_checkpoint report_utilization report_timing_summary report_timing
            check_timing report_methodology report_cdc report_drc write_cfgmem set_property create_project close_project} { proc $c {args} "note $c {*}\$args" }
-proc synth_design {args} { incr ::round; note synth_design {*}$args }
+proc synth_design {args} { incr ::round; note synth_design {*}$args; if {[fate] eq "rtl"} { error "module not found" } }
 proc fate {} { return [lindex $::fates [expr {$::round - 1}]] }
 proc place_design {} { if {[fate] eq "place"} { error "Placer could not fit the design\nmore text" } }
 proc get_ports {x} { return $x }
@@ -75,6 +75,22 @@ def test_vivado_script_falls_back_in_order(tmp_path, fates, first, built, count)
     if built:
         tokens, fifo = re.match(r"t(\d)_fifo(\d+)k", built).groups()
         assert f"TOKENS={tokens} -generic FIFO_DEPTH={int(fifo) * 1024}" in out.split("LOG synth_design")[-1]
+
+
+def test_vivado_script_stops_at_an_error_no_smaller_design_can_cure(tmp_path):
+    tclsh = shutil.which("tclsh") or shutil.which("tclsh8.6")
+    if not tclsh:
+        pytest.skip("needs tclsh")
+    for change, message in (("set fates {rtl good}", "module not found"), ('rename file f2; proc file {what args} { if {[string match *exp_q15.mem [lindex $args 0]]} { return 0 }; return [f2 $what {*}$args] }', "exp_q15.mem is missing")):
+        run = tmp_path / "run.tcl"
+        run.write_text(MOCK + f"set argv {{}}\nset fates {{good}}\n{change}\ncatch {{source {{{SCRIPT.as_posix()}}}}} message\nputs \"RESULT $message\"\nputs \"ROUNDS $round\"\n", encoding="utf-8")
+        out = subprocess.run([tclsh, str(run)], cwd=tmp_path, capture_output=True, text=True).stdout
+        assert message in out and "ROUNDS 2" not in out, out
+
+
+def test_flash_setup_knows_this_build():
+    done = subprocess.run([sys.executable, str(ROOT / "tools/board2/board_host.py"), "selftest"], capture_output=True, text=True)
+    assert done.returncode == 0 and "selftest ok" in done.stdout, done.stdout + done.stderr
 
 
 def test_vivado_script_reads_the_simulated_files():
@@ -134,9 +150,17 @@ def test_client_writes_right_texts_through_the_whole_system(tmp_path):
 def test_saved_results_belong_to_these_sources():
     import system
     saved = json.loads(SAVED.read_text(encoding="utf-8"))
-    assert saved["status"] == "pass" and set(saved["builds"]) == set(system.CONFIGS)
+    assert saved["status"] == "pass" and system.complete(saved)          # nothing shortened, nothing left out
     assert all(b["status"] == "pass" and b["broken_rules"] == 0 for b in saved["builds"].values())
     faults = saved["planted_faults"]["faults"]
     assert set(map(int, faults)) == set(system.FAULTS) and all(f["switched_on"] and f["caught_by"] for f in faults.values())
-    for name, digest in saved["sources"].items():
-        assert hashlib.sha256((ROOT / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == digest, f"{name} changed: run tools/board2/system.py again"
+    now = system.hashes()
+    changed = [name for name in {**now, **saved["sources"]} if now.get(name) != saved["sources"].get(name)]
+    assert not changed, f"run tools/board2/system.py again: {changed}"
+
+
+@pytest.mark.parametrize("name,tool", [("vec2", "tools/vec2/summary.py"), ("decode2_speed", "tools/specdec/measured.py"), ("joined_size", "tools/engine/yosys_count.py --save")])
+def test_calculated_results_belong_to_these_files(name, tool):
+    files = json.loads((ROOT / f"bench/results/{name}.json").read_text(encoding="utf-8"))["made_from"]
+    changed = [f for f, digest in files.items() if hashlib.sha256((ROOT / f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != digest]
+    assert files and not changed, f"run {tool} again: {changed}"

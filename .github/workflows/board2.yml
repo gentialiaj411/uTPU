@@ -47,7 +47,7 @@ jobs:
 
   whole-system:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v7
 

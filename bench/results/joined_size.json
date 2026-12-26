@@ -1,5 +1,5 @@
 {
- "label": "Yosys 0.72, synthesis only, tools/engine/yosys_count.py. Not Vivado: LUTs can be 20% off, DSPs and flip-flops more. joined = rtl/board2/joined_core.sv, without clock and pads",
+ "label": "Yosys, synthesis only, tools/engine/yosys_count.py. Not Vivado: LUTs can be 20% off, DSPs and flip-flops more. joined = rtl/board2/joined_core.sv, without clock and pads",
  "chip": {
   "lut": 32600,
   "dsp": 120,
@@ -79,5 +79,30 @@
    "dsp": 105,
    "bram36": 74.5
   }
- ]
+ ],
+ "made_from": {
+  "rtl/board/qspi_pad_regs.sv": "a2a288b8ac3f45f278a4b0f825b379a672667e3d1ccee2da88b0f9611551bdbe",
+  "rtl/board/uart_rx.sv": "5c49019524ef282374eeb148d296b16eb19be003b823870abf8a5d11303aba17",
+  "rtl/board/uart_tx.sv": "1947759999bcfee390fd02ae820f1ed708b1ecfa67bf38f5879dc7ef81d13360",
+  "rtl/board2/batch_board_core.sv": "a3294ee6d6bbc5aebcefe00aaf546688bcc0751d216791257244a736fbb4b5b4",
+  "rtl/board2/batch_ctrl.sv": "f33240515837ccb00adb36d969d845059b9ee4097ad6a14dd434a8ffb4e74382",
+  "rtl/board2/boolean_batch_top.sv": "ce2290406fde89deb53d7a594be48cc6cf44917bbbe2c0d7a15f1e6cc56dfc84",
+  "rtl/board2/joined_core.sv": "3078be18613058356d385f084a5192eccbaf903dfd511adb9f0c838ceb3e7f22",
+  "rtl/decode2/act_quant.sv": "ba7a58c2d414fea72e239718a8ae438ff54a489260af31978b416625c9e37c44",
+  "rtl/decode2/attention.sv": "ff50e212ab7b7aebeccc712ccd2debc6cab9d2c8a02defe5da549a52e57989b2",
+  "rtl/decode2/attention_fast.sv": "49b49bec21eabce2e64410051197f4bf6d591af46b2fcc2307fc12182a4a8886",
+  "rtl/decode2/decode_pkg.sv": "feb1c78dda92aed8916291d0560d96b0c64507922f811b2c11ed0590506bc01d",
+  "rtl/decode2/div_const_pipe.sv": "a879eeb669a1e37c5ddc9c67b4b73b38a04b416f805884cc981fe5d56ef4eb7c",
+  "rtl/decode2/gemv_unit.sv": "428ba02cbd61fbe1742cc7f4e28efcdc4dd1aad2cecb63167ac200e7764491bc",
+  "rtl/decode2/mul_pipe.sv": "635d879b52692ca6c35f579e00a9bc45af2d20ee00c2f486ec52fd528789086d",
+  "rtl/decode2/qspi_reader.sv": "c46d66cb17c9d0423a740bb41732e3059623b604bb23d79b58e7352cc2e3f6c5",
+  "rtl/decode2/rmsnorm.sv": "a7b60b01f7e7100b03eaf9008d98eb1dceebc85950a80b645f21f2e8c75bc077",
+  "rtl/decode2/rmsnorm_fast.sv": "23e171339dd3166cffef307dc344ab85bdfb381ac6bfeea205b288dfc1f1d75e",
+  "rtl/decode2/rne_pipe.sv": "dacd8927c2ac8a531576b7d03e1f9e98718dd090844c67c4d048ae0ac51edc41",
+  "rtl/decode2/scratch_ram.sv": "23db591ddf1d4405b4ededbc41337ecd29d9530a2c246d08d2d95f6c8cabec4d",
+  "rtl/decode2/seq_mul.sv": "f9aadb368b2fbb784a01e4f771165320bcb75dd04c2a50f8c168be7ff9c38b2d",
+  "rtl/decode2/top_decode.sv": "a156ce359733a268b1117ecbc62c1f804f49378e4e0b10498c180b3b12218d5b",
+  "rtl/decode2/vec_alu.sv": "3b27afbcee0445c76de94bac5d1ab6707a0df06b611b0a8936be1f154bed967b",
+  "rtl/decode2/vec_alu_fast.sv": "b8ce53b84e70f624c8202ff312842b174b0315e1dac1ae702c0c7f67341f1268"
+ }
 }

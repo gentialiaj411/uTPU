@@ -7,7 +7,8 @@ FPGA checks them all in one read of the weights, how much faster is it?
 token per pass. That is on prompts that open like the TinyStories stories. On 40 other prompts it is **1.47x** (1.42 to 1.51).
 The guesses come from a lookup table on the PC, and the output text is identical to ordinary decoding.
 
-All speeds here are calculated from simulated cycle counts. Nothing has been built or run on a board yet.
+All speeds here are calculated from simulated cycle counts. Nothing has been run on a board yet. This page describes the design before
+its vector units were made faster. With them the gain is 1.91x and 1.80x over the first design ([DECODE2.md](DECODE2.md)).
 
 ## Results
 

@@ -12,11 +12,15 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 import time
 from pathlib import Path
 
 from cosim import BOARD_CONTEXT, EXTRA, ROOT, SOURCES, rtl_parameters
 from bundle import load_export
+
+sys.path.insert(0, str(ROOT / "tools" / "ci"))
+from made_from import made_from  # noqa: E402
 
 LUTS = {**{f"LUT{n}": 1 for n in range(1, 7)}, "RAM32M": 4, "RAM64M": 4, "RAM32X1D": 2, "RAM64X1D": 2, "RAM128X1D": 4,
         "RAM32X1S": 1, "RAM64X1S": 1, "RAM128X1S": 2, "RAM256X1S": 4, "SRL16E": 1, "SRLC32E": 1}
@@ -42,6 +46,26 @@ tee -o {here}/stat.txt stat -tech xilinx
             "dsp": cells.get("DSP48E1", 0), "bram36": cells.get("RAMB36E1", 0) + cells.get("RAMB18E1", 0) / 2, "seconds": round(time.time() - began)}
 
 
+MADE_FROM = ("rtl/decode2/*.sv", "rtl/board2/*.sv", "rtl/board/uart_*.sv", "rtl/board/qspi_pad_regs.sv")
+
+
+def report(row: dict, save: Path | None) -> None:
+    """Prints a count, and with --save adds it to a file. Counts of other sources in that file are thrown away."""
+    print(json.dumps(row))
+    if save is None:
+        return
+    row = {k: v for k, v in row.items() if k != "seconds"}
+    old = json.loads(save.read_text(encoding="utf-8")) if save.exists() else {}
+    same = lambda r: all(r.get(k) == row.get(k) for k in ("rtl", "model", "parameters", "defines"))       # noqa: E731
+    now = made_from(*MADE_FROM)
+    rows = [r for r in old.get("rows", []) if not same(r)] if old.get("made_from") == now else []
+    save.write_text(json.dumps({"label": LABEL, "chip": {"lut": 32600, "dsp": 120, "bram36": 75}, "rows": [*rows, row], "made_from": now}, indent=1) + "\n", encoding="utf-8")
+
+
+LABEL = ("Yosys, synthesis only, tools/engine/yosys_count.py. Not Vivado: LUTs can be 20% off, DSPs and flip-flops more. "
+         "joined = rtl/board2/joined_core.sv, without clock and pads")
+
+
 def joined(args) -> None:
     work = ROOT / "build/yosys" / "_".join(["joined", *(item.replace("=", "") for item in args.parameter)])
     work.mkdir(parents=True, exist_ok=True)
@@ -50,7 +74,7 @@ def joined(args) -> None:
     sets = "".join(f"-G {item} " for item in args.parameter)
     # Yosys 0.72 stops with an internal error when it recodes the state machines of the joined design, so they stay as written.
     cells = count(args.yosys, work.relative_to(ROOT).as_posix(), f"{sets}--top joined_core {' '.join(sources)}", "joined_core", 'setattr -set fsm_encoding "none" w:*')
-    print(json.dumps({"rtl": "joined", "parameters": args.parameter, **cells}))
+    report({"rtl": "joined", "parameters": args.parameter, **cells}, args.save)
 
 
 def main() -> None:
@@ -62,6 +86,7 @@ def main() -> None:
     parser.add_argument("--define", action="append", default=[],
                         help="Verilog define")
     parser.add_argument("--joined", action="store_true", help="count the whole design without clock and pads, rtl/board2/joined_core.sv, with its own parameters")
+    parser.add_argument("--save", type=Path, help="add the count to this file, for example bench/results/joined_size.json")
     args = parser.parse_args()
     if args.joined:
         return joined(args)
@@ -85,7 +110,7 @@ endmodule
 """, encoding="utf-8")
     defines = "".join(f"-D {d} " for d in args.define)
     cells = count(args.yosys, here, f"{defines}--top count_top {' '.join(sources)} {here}/top.sv", "count_top")
-    print(json.dumps({"rtl": args.rtl.name, "model": args.model, "parameters": args.parameter, "defines": args.define, **cells}))
+    report({"rtl": args.rtl.name, "model": args.model, "parameters": args.parameter, "defines": args.define, **cells}, args.save)
 
 
 if __name__ == "__main__":

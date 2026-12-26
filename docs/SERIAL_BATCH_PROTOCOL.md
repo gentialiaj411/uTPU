@@ -162,3 +162,5 @@ Joining the two halves showed two more gaps. Format 2 closes them:
   in 256 times. It then also has to fit the position.
 - **Replies carry the tag but no text number.** A reply is taken for another frame's only if it is exactly 256 frames late.
 - **Damage that the CRC misses,** about once in 65,000 heavily damaged frames, as before.
+- **Wrong weights.** No frame can show that the board computed with a wrong flash image. `utpu-chat` compares 15 known answers before the first text
+  ([what that finds](JOINED.md)).
